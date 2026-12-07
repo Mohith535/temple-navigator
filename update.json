@@ -1,0 +1,103 @@
+{
+ "version": "1.4.0",
+ "nativeMin": 5,
+ "date": "2026-12-07",
+ "notes": {
+  "ta": "கோயில் வண்ணங்கள், தொடர்புகள் (அழைப்பு, WhatsApp), கோயில் விவரம் (கும்பாபிஷேகம், திருவிழா, சிலைகள், நிலம்), நினைவூட்டல்கள், செயலிக்குள் மேம்படுத்தல்.",
+  "en": "Temple colours, contacts with Call and WhatsApp, temple details (kumbabishekam, festivals, idols, land), reminders, in-app updates."
+ },
+ "files": [
+  {
+   "p": "app.js",
+   "h": "efeecb6e3093e8b0cb72ed48b4e98d001bf94f0bc9588c1cffde55e0e9175761"
+  },
+  {
+   "p": "core.js",
+   "h": "8be8b6a39bbbfffff888340d68ba0ecb01abd2bc8c55089d64b61cd7c5bf173c"
+  },
+  {
+   "p": "demo.js",
+   "h": "fe7060c258c81248aa995d6b459186b3d191c04daeaae0f8d8d59a5f6daa8802"
+  },
+  {
+   "p": "guide.js",
+   "h": "e234fc396abfea6a24363af44770c467f4bfe22c89de0875e128c7ead004d10d"
+  },
+  {
+   "p": "icon.svg",
+   "h": "648c19ae8bac6a5ae15564e950c41f4bf17911220c7394a014b2a0d5a422d262"
+  },
+  {
+   "p": "index.html",
+   "h": "2a512aadcbbc8e27e99a50a9cc52186d2f6a31a48368ca155a606677d776704c"
+  },
+  {
+   "p": "lib/maplibre-gl.css",
+   "h": "576b085fdd9487a65a19215328c1e086c07ce5bf6da09b666b3806d3d008dae9"
+  },
+  {
+   "p": "lib/maplibre-gl.js",
+   "h": "be9633c4d870e26fb37f1cfe5c5a77181667114003ea16207ac7850d8da8add1"
+  },
+  {
+   "p": "manifest.webmanifest",
+   "h": "0aafe142197655bd9a7151a4d5c6ddbde283ca72e845226e0cf73b6ca8b95a38"
+  },
+  {
+   "p": "native.js",
+   "h": "d7101ca9281f6854a222823e5db65737e2dcec5e166e91d69f1679d482b36b4a"
+  },
+  {
+   "p": "plan.js",
+   "h": "03f00599ba200f63215fc04ccdc2c8ecd5b0009012fef01a7030d42a8e69f29a"
+  },
+  {
+   "p": "route.js",
+   "h": "41c878d931de75d0ce08b9eb77c340656a58dcd424e0b41457d22babef8c973f"
+  },
+  {
+   "p": "store.js",
+   "h": "9a78d79b4fe6357b60196bf0ce49d386ad7cff37d4cd80ee1916ebedc19fc055"
+  },
+  {
+   "p": "style.css",
+   "h": "01dcdd9191aa1b3a15ac93abeebf06db5a151f284212cc975505b5ce19cbd851"
+  },
+  {
+   "p": "sw.js",
+   "h": "09a21867526c82deb9fb67e2e486b0b369d182e057e1d4954093e0f9e7e53024"
+  },
+  {
+   "p": "ui-details.js",
+   "h": "6e8602e0c2a5098e0cec8a34f0b72dd33b38f972081d8b382349fe65e715f12a"
+  },
+  {
+   "p": "ui-more.js",
+   "h": "a5d73c7bcd28b87ecf792f4b359f6ad01b4c6e1ca45d6a0dfa7597e847841df3"
+  },
+  {
+   "p": "ui-nav.js",
+   "h": "f06871915f9458e00d01200fdbc8c633218ed2d3a63370750280cddf049dfb47"
+  },
+  {
+   "p": "ui-plan.js",
+   "h": "03e803b38961d11959386b6419103316df31d2f64b5261ad8601f29248b63b55"
+  },
+  {
+   "p": "ui-temple.js",
+   "h": "08ac2fe69bd091758a6a04f1ea3d86e0e637fd78e34d89dedab2577f0257542f"
+  },
+  {
+   "p": "ui-tour.js",
+   "h": "a3db026e5b440b3efff4862d317a5683ed87c421abf1a61ed720462608e422a5"
+  },
+  {
+   "p": "ui-visit.js",
+   "h": "cfc0334366a88b84683806412f82006b27f5844db1a6d0f2c25c673a9ee86526"
+  },
+  {
+   "p": "xlsxw.js",
+   "h": "37cbf7d3d12605a148f7b9dd46f26a8be5be28e0e895a3b62a62630d497c27fa"
+  }
+ ]
+}

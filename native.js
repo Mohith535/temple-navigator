@@ -1,0 +1,120 @@
+/* Android-app shims (Capacitor). Does nothing in a normal browser.
+   Plugins are reached through window.Capacitor.Plugins.<Name>, which Capacitor's Android bridge injects for every installed
+   plugin (this app has no bundler, so @capacitor/core's registerPlugin is NOT available — do not use it).
+   - Exports/printing: WebViews ignore blob downloads and window.open(''), so files go to the system Share sheet.
+   - Voice: Android WebView has no speechSynthesis, so navigation speech uses the native text-to-speech plugin.
+   - Keep the screen on while navigating. Hardware Back button: closes sheets / ends navigation / goes Home instead of quitting.
+   - Reminders (local notifications) and the in-app update (new web files without a new APK).
+   Each shim is wired separately so one missing plugin cannot break the others. */
+(function () {
+  const C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+  const plug = name => (C.Plugins && C.Plugins[name]) || null;
+  const call = (p, m, o) => Promise.resolve().then(() => p[m](o || {})); // some bridge methods return a callback id, not a promise
+  const safely = (what, fn) => { try { fn(); } catch (e) { console.warn('native shim failed: ' + what, e); } };
+
+  safely('share', () => {
+    const FS = plug('Filesystem'), SH = plug('Share'); if (!FS || !SH) return;
+    const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+    App.download = async (name, data, type) => {
+      try {
+        const blob = data instanceof Blob ? data : new Blob([data], { type }), safe = String(name).replace(/[\\/:*?"<>|]+/g, '-');
+        await call(FS, 'writeFile', { path: safe, data: await b64(blob), directory: 'CACHE' });
+        const { uri } = await call(FS, 'getUri', { path: safe, directory: 'CACHE' });
+        await call(SH, 'share', { title: safe, dialogTitle: 'Save or send ' + safe, url: uri });
+      } catch (e) { if (!/cancel/i.test(String(e && e.message))) App.toast('Could not save file: ' + (e && e.message || e)); }
+    };
+    // Print / PDF: the app writes an HTML page into window.open(''); here it becomes a shared .html file (open it in Chrome, then Print > Save as PDF).
+    const open = window.open.bind(window);
+    window.open = (url, target, feat) => {
+      if (url) return open(url, target, feat);
+      const buf = []; return { document: { write: s => buf.push(s), close: () => App.download('temple-report.html', buf.join('').replace(/<script>[\s\S]*?<\/script>/g, ''), 'text/html') } };
+    };
+  });
+
+  safely('voice', () => {
+    const TTS = plug('TextToSpeech'); if (!TTS) return;
+    const has = {}, ok = async l => { if (has[l] == null) { try { has[l] = !!(await call(TTS, 'isLanguageSupported', { lang: l })).supported; } catch (e) { has[l] = false; } } return has[l]; };
+    App.voiceOk = lang => ok(lang === 'ta' ? 'ta-IN' : 'en-IN');
+    App.speak = async (text, lang) => {
+      const l = lang === 'ta' ? 'ta-IN' : (await ok('en-IN')) ? 'en-IN' : 'en-US';
+      try { await call(TTS, 'stop'); await call(TTS, 'speak', { text, lang: l, rate: 0.95, volume: 1.0, category: 'playback' }); } catch (e) { /* speech failed; the screen still shows the instruction */ }
+    };
+  });
+
+  safely('keep-awake', () => { const KA = plug('KeepAwake'); if (KA) App.keepAwake = on => call(KA, on ? 'keepAwake' : 'allowSleep').catch(() => {}); });
+
+  safely('back button', () => {
+    const AP = plug('App'); if (!AP) return;
+    AP.addListener('backButton', () => {
+      if (!document.querySelector('#sheet').hidden) return App.closeSheet();
+      if (App.NV && App.NV.on) { if (confirm('End navigation?')) App.navEnd(); return; }
+      if (App.placing) return document.querySelector('#placeNo').click();
+      if (App.view !== 'home') return App.go('home');
+      call(AP, 'minimizeApp').catch(() => {});
+    });
+  });
+
+  // Festival / kumbabishekam reminders. App.reminders() (ui-details.js) lists them; here they become Android notifications.
+  // Without the exact-alarm permission Android may deliver a little late — fine for "N days before".
+  safely('reminders', () => {
+    const LN = plug('LocalNotifications'); if (!LN) return; let asked = false;
+    App.notify = async list => {
+      try {
+        let p = (await call(LN, 'checkPermissions')).display;
+        if (p !== 'granted' && list.length && !asked) { asked = true; p = (await call(LN, 'requestPermissions')).display; } // asked once per app start, only when there is something to remind
+        const old = (await call(LN, 'getPending')).notifications || [];
+        if (old.length) await call(LN, 'cancel', { notifications: old.map(n => ({ id: n.id })) });
+        if (p !== 'granted') { if (list.length && !App.notify.warned) { App.notify.warned = true; App.toast(App.t('notifOff')); } return; }
+        if (list.length) await call(LN, 'schedule', { notifications: list.map(r => ({ id: r.id, title: r.title, body: r.body, schedule: { at: r.at.toISOString(), allowWhileIdle: true } })) });
+      } catch (e) { console.warn('reminders', e); }
+    };
+  });
+
+  // App update without a new APK. The published site holds update.json {version, nativeMin, files:[{p, h(sha-256)}], notes} and the files.
+  // The files are written to a folder in the app's own storage and the WebView is pointed at it (same https://localhost origin, so all
+  // saved data stays). The new folder is only made permanent after the new version has started cleanly; if it does not, the next start
+  // goes back to the old files. Installing a new APK goes back to the APK's own files (Capacitor resets the folder on a new build).
+  safely('updater', () => {
+    const FS = plug('Filesystem'), WV = plug('WebView'), AP = plug('App'); if (!FS || !WV || !AP) return;
+    const KEY = 'tn.upd.pending', BASE = () => App.UPDATE_BASE;
+    const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+    const sha = async buf => [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('');
+    const get = async url => { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(url.split('/').pop() + ' ' + r.status); return r.arrayBuffer(); };
+    App.updater = {
+      apply: async (u, prog) => {
+        const info = await call(AP, 'getInfo'); if (+info.build < (+u.nativeMin || 0)) throw new Error(App.t('updApk'));
+        if (!/^\d+(\.\d+)*$/.test(u.version) || !Array.isArray(u.files) || !u.files.some(f => f.p === 'index.html')) throw new Error('update.json');
+        const dir = 'www-' + u.version; let n = 0;
+        await call(FS, 'rmdir', { path: dir, directory: 'DATA', recursive: true }).catch(() => {});
+        for (const f of u.files) {
+          if (!/^[\w.-]+(\/[\w.-]+)*$/.test(f.p) || f.p.includes('..')) throw new Error('bad path ' + f.p);
+          let buf = null;
+          try { const b = await get(f.p); if (await sha(b) === f.h) buf = b; } catch (e) { /* not on this phone yet */ } // unchanged file: reuse the copy already here
+          if (!buf) { buf = await get(BASE() + f.p + '?v=' + u.version); if (await sha(buf) !== f.h) throw new Error(f.p + ': download damaged'); }
+          await call(FS, 'writeFile', { path: dir + '/' + f.p, data: b64(buf), directory: 'DATA', recursive: true });
+          prog(++n, u.files.length);
+        }
+        const { uri } = await call(FS, 'getUri', { path: dir, directory: 'DATA' });
+        localStorage.setItem(KEY, u.version);
+        await call(WV, 'setServerBasePath', { path: decodeURIComponent(uri.replace(/^file:\/\//, '')) }); // reloads the app from the new folder
+      },
+    };
+    // After a start: keep the new version if it came up, and remove update folders no longer used.
+    addEventListener('load', () => setTimeout(async () => {
+      try {
+        const pend = localStorage.getItem(KEY);
+        if (pend) {
+          localStorage.removeItem(KEY);
+          if (pend !== App.VERSION || !document.querySelector('#v-home').innerHTML.trim()) return; // did not come up: the next start uses the old files, which stay
+          await call(WV, 'persistServerBasePath'); App.toast(App.t('updDone').replace('{v}', pend));
+        }
+        const { path } = await call(WV, 'getServerBasePath'), keep = (/www-[\d.]+/.exec(path || '') || [''])[0];
+        const { files } = await call(FS, 'readdir', { path: '', directory: 'DATA' });
+        for (const f of files || []) { const name = f.name || f; if (/^www-[\d.]+$/.test(name) && name !== keep) call(FS, 'rmdir', { path: name, directory: 'DATA', recursive: true }).catch(() => {}); }
+      } catch (e) { console.warn('updater', e); }
+    }, 4000));
+  });
+
+  // Android's file picker greys out files whose type it does not know (e.g. .kml/.kmz) — let any file be chosen; the app checks the type itself.
+  safely('file picker', () => new MutationObserver(() => document.querySelectorAll('input[type=file][accept]:not([accept^="image"])').forEach(i => i.removeAttribute('accept'))).observe(document.body, { childList: true, subtree: true }));
+})();

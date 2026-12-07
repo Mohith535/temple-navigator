@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d3a">
+<title>Temple Navigator</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><span class="logo" aria-hidden="true">◈</span><b data-t="app">Temple Navigator</b></div>
+  <button id="modeBtn" class="pill" aria-label="Switch dataset"></button>
+</header>
+<div id="banner" hidden></div>
+<main id="views">
+  <section id="v-home" class="view"></section>
+  <section id="v-map" class="view">
+    <div id="map"></div>
+    <div class="maptop">
+      <div class="searchbar">
+        <input id="q" type="search" placeholder="Search temples or places…" autocomplete="off" enterkeyhint="search" aria-label="Search temples or places">
+        <button id="filterBtn" class="btn" aria-label="Filters">☰ <span data-t="filters">Filters</span><i id="filterCount"></i></button>
+      </div>
+      <div id="sres" hidden></div>
+      <div id="chips"></div>
+      <div id="mapNote" class="mapnote" hidden></div>
+    </div>
+    <div class="fabs">
+      <button id="zinBtn" class="fab" aria-label="Zoom in">+</button>
+      <button id="zoutBtn" class="fab" aria-label="Zoom out">−</button>
+      <button id="locBtn" class="fab" aria-label="Show my location">◎</button>
+      <button id="addBtn" class="fab" aria-label="Add a temple pin">📍</button>
+      <button id="legBtn" class="fab" aria-label="What the colours mean">?</button>
+    </div>
+    <button id="dirBtn" class="btn primary dirbtn" data-act="goRoute">🧭 <span data-t="directions">Directions</span></button>
+    <div id="legend" hidden></div>
+    <div id="ovbar" hidden></div>
+    <div id="place" hidden><div class="cross" aria-hidden="true">＋</div>
+      <div class="placebar"><span id="placeMsg"></span><button id="placeNo" class="btn" data-t="cancel">Cancel</button><button id="placeOk" class="btn primary" data-t="placeHere">Place here</button></div></div>
+    <div id="navui" hidden><div id="nvTop"></div><div id="nvBot"></div></div>
+  </section>
+  <section id="v-list" class="view">
+    <div class="searchbar">
+      <input id="q2" type="search" placeholder="Search temples…" autocomplete="off" aria-label="Search temples">
+      <button id="filterBtn2" class="btn" aria-label="Filters">⚙︎ <span data-t="filters">Filters</span></button>
+    </div>
+    <div id="chips2"></div>
+    <div id="list"></div>
+  </section>
+  <section id="v-plan" class="view"></section>
+  <section id="v-more" class="view"></section>
+  <section id="v-import" class="view"></section>
+  <section id="v-sub" class="view"></section>
+</main>
+<nav id="nav" aria-label="Main">
+  <button data-v="home"><i>⌂</i><span data-t="home">Home</span></button>
+  <button data-v="map"><i>◉</i><span data-t="map">Map</span></button>
+  <button data-v="list"><i>☰</i><span data-t="navT">Temples</span></button>
+  <button data-v="plan"><i>▦</i><span data-t="plan">Plan</span></button>
+  <button data-v="more"><i>⋯</i><span data-t="more">More</span></button>
+</nav>
+<div id="sheet" hidden><div class="scrim"></div><div class="panel" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="lib/maplibre-gl.js"></script>
+<script src="core.js"></script>
+<script src="plan.js"></script>
+<script src="route.js"></script>
+<script src="guide.js"></script>
+<script src="xlsxw.js"></script>
+<script src="store.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+<script src="ui-temple.js"></script>
+<script src="ui-visit.js"></script>
+<script src="ui-plan.js"></script>
+<script src="ui-tour.js"></script>
+<script src="ui-more.js"></script>
+<script src="ui-nav.js"></script>
+<script src="ui-details.js"></script>
+<script src="native.js"></script>
+<script>App.start();</script>
+</body>
+</html>
