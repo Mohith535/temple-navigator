@@ -4,7 +4,7 @@
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '1.4.0'; // the web-code version; publish.js reads it, the update check compares it
+const VERSION = '1.4.1'; // the web-code version; publish.js reads it, the update check compares it
 const K = { demo: 'tn.v1.demo', real: 'tn.v1.real', mode: 'tn.v1.mode', set: 'tn.v1.settings' };
 const PRIORITIES = ['normal', 'high', 'very high', 'critical'], PRIO_TA = { normal: 'சாதாரணம்', high: 'அதிகம்', 'very high': 'மிக அதிகம்', critical: 'மிக அவசரம்' };
 const TXT = {
@@ -17,7 +17,7 @@ const TXT = {
     m_name: 'name', m_village: 'village', m_taluk: 'taluk', m_district: 'district', m_location: 'map position', m_locVerified: 'location check on site', m_nameVerified: 'name check', m_contacts: 'contacts' },
   ta: { app: 'கோயில் வழிகாட்டி', plan: 'திட்டம்', calendar: 'நாட்காட்டி', home: 'முகப்பு', map: 'வரைபடம்', temples: 'கோயில்கள்', import: 'இறக்குமதி', more: 'மேலும்', filters: 'வடிகட்டி', cancel: 'ரத்து', placeHere: 'இங்கே வை', save: 'சேமி', edit: 'திருத்து', navigate: 'செல்', directions: 'வழிகள்', searchAll: 'கோயில் அல்லது இடம் தேடு…', search: 'கோயில் தேடு…', district: 'மாவட்டம்', taluk: 'வட்டம்', village: 'கிராமம்', clear: 'வடிகட்டியை அழி', show: 'காட்டு', direct: 'நேரடிப் பொறுப்பு', special: 'சிறப்பு முன்னுரிமை', noloc: 'இடம் இல்லை', unverified: 'சரிபார்க்கப்படாதது', archive: 'காப்பகம்', close: 'மூடு',
     secWhere: 'இருப்பிடம்', secInsp: 'ஆய்வு', secRec: 'பதிவுகள்', fromMap: 'OpenStreetMap வரைபடத்திலிருந்து', notRec: 'பதிவு இல்லை', willFill: 'வரைபடத்திலிருந்து தானாக நிரப்பப்படும்', address: 'முகவரி', mapPos: 'வரைபட இடம்',
-    onSite: 'நேரில் சரிபார்க்கப்பட்டது', notOnSite: 'இன்னும் நேரில் சரிபார்க்கவில்லை', lastVisit: 'கடைசி ஆய்வு', freq: 'எத்தனை நாளுக்கு ஒருமுறை', every: '{n} நாளுக்கு ஒருமுறை', notSet: 'அமைக்கவில்லை', nextDue: 'அடுத்த ஆய்வு', priority: 'முன்னுரிமை', officer: 'அலுவலர் (பட்டியல்)',
+    onSite: 'நேரில் பார்த்தது', notOnSite: 'இன்னும் நேரில் சரிபார்க்கவில்லை', lastVisit: 'கடைசி ஆய்வு', freq: 'எத்தனை நாளுக்கு ஒருமுறை', every: '{n} நாளுக்கு ஒருமுறை', notSet: 'அமைக்கவில்லை', nextDue: 'அடுத்த ஆய்வு', priority: 'முன்னுரிமை', officer: 'அலுவலர் (பட்டியல்)',
     yes: 'ஆம்', no: 'இல்லை', altNames: 'மற்ற பெயர்கள்', lists: 'Google Maps பட்டியல்கள்', cats: 'வகைகள்', notes: 'குறிப்புகள்', ids: 'எண்கள்', nameChk: 'பெயர்', nameOk: 'சரிபார்க்கப்பட்டது', nameNo: 'இன்னும் சரிபார்க்கவில்லை', complete: 'விவரம் {c}% முழுமை', toAdd: 'சேர்க்க வேண்டியவை', addNow: 'சேர் ›', inspect: 'ஆய்வு', movePin: 'இடம் மாற்று', setLoc: 'வரைபடத்தில் இடம் வை',
     tab_overview: 'சுருக்கம்', tab_inspect: 'ஆய்வு', tab_people: 'நபர்கள்', tab_assets: 'சொத்துகள்', tab_finance: 'நிதி', tab_fest: 'திருவிழாக்கள்', tab_fields: 'கூடுதல் விவரம்',
     checkSpot: 'இந்தக் குறி கோயிலில் அல்ல, கிராமம் அல்லது சாலையில் சேமிக்கப்பட்டது. அங்கு செல்லும்போது குறியைக் கோயிலில் வைக்கவும் (இடம் மாற்று), பிறகு திருத்து → “Location verified” டிக் செய்யவும்.',
@@ -442,7 +442,9 @@ addEventListener('online', () => { chrome(); fillAdmin(); }); addEventListener('
 document.addEventListener('visibilitychange', () => { if (!document.hidden) fillAdmin(); }); // back from a locked screen: carry on with the village/taluk/district lookups
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (placing) endPlace(false); else closeSheet(); } });
 const start = () => { init(); chrome(); go('home'); App.afterStart && App.afterStart(); setTimeout(fillAdmin, 3000);
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); };
+  const native = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  // In the Android app the files come from the phone itself (and from the update folder), so no offline cache: remove any left by an older version.
+  if ('serviceWorker' in navigator) { if (native) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {}); else if (location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {}); } };
 window.App = { VERSION, views: {}, TABS, ACT, start, esc, $, $$, toast, sheet, closeSheet, go, render, chrome, showTemple, refreshTab, nm, t, tx, prio, save, K,
   get D() { return D; }, get mode() { return mode; }, get cur() { return cur(); }, get S() { return S; }, saveS: () => localStorage.setItem(K.set, JSON.stringify(S)), get view() { return view; },
   get adminRun() { return adminRun; }, fillAdmin, TXT, ckDot, newTemple, setPosition, overviewHtml, get F() { return F; }, setF: f => { F = Object.assign({ q: '' }, f); shown = 150; }, startPlace, drawOverlay, clearOverlay, dirUrl, get map() { return map; }, get mapReady() { return mapReady; }, updateMap, today: () => Plan.ymd(new Date()), PRIORITIES, get placing() { return placing; } };

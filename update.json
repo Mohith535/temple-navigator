@@ -1,15 +1,15 @@
 {
- "version": "1.4.0",
+ "version": "1.4.1",
  "nativeMin": 5,
  "date": "2026-12-07",
  "notes": {
-  "ta": "கோயில் வண்ணங்கள், தொடர்புகள் (அழைப்பு, WhatsApp), கோயில் விவரம் (கும்பாபிஷேகம், திருவிழா, சிலைகள், நிலம்), நினைவூட்டல்கள், செயலிக்குள் மேம்படுத்தல்.",
-  "en": "Temple colours, contacts with Call and WhatsApp, temple details (kumbabishekam, festivals, idols, land), reminders, in-app updates."
+  "ta": "தமிழில்: “எங்கே செல்ல” வழி தேடல், சேமித்த இடங்கள், காப்புப் பிரதி, அறிக்கைகள், வழிகாட்டல் செய்திகள்.",
+  "en": "Tamil for the Go-to route finder, saved places, backup, reports and navigation messages."
  },
  "files": [
   {
    "p": "app.js",
-   "h": "efeecb6e3093e8b0cb72ed48b4e98d001bf94f0bc9588c1cffde55e0e9175761"
+   "h": "301d4b9e6f6a607656e55d6381389b51ec6a11cc618a4c50a0886594ba024dda"
   },
   {
    "p": "core.js",
@@ -61,23 +61,23 @@
   },
   {
    "p": "style.css",
-   "h": "01dcdd9191aa1b3a15ac93abeebf06db5a151f284212cc975505b5ce19cbd851"
+   "h": "2d49e8f1956b3f2c90384c0794f54aab33cb9e57ed947c2dfc1ef0b670604530"
   },
   {
    "p": "sw.js",
-   "h": "09a21867526c82deb9fb67e2e486b0b369d182e057e1d4954093e0f9e7e53024"
+   "h": "8e4f6277481f08f34094178d885a7fd285661e81406d72a324bc6e5e5ecd4c35"
   },
   {
    "p": "ui-details.js",
-   "h": "6e8602e0c2a5098e0cec8a34f0b72dd33b38f972081d8b382349fe65e715f12a"
+   "h": "3bb8eda74ed46c1709fe8d3d79d4db60cb98fd784c284d5ac9ea70f918a200f4"
   },
   {
    "p": "ui-more.js",
-   "h": "a5d73c7bcd28b87ecf792f4b359f6ad01b4c6e1ca45d6a0dfa7597e847841df3"
+   "h": "dfe0ca2dd922c80af49e92325d78ef241787879a17d4764418b40f81f5d64b3a"
   },
   {
    "p": "ui-nav.js",
-   "h": "f06871915f9458e00d01200fdbc8c633218ed2d3a63370750280cddf049dfb47"
+   "h": "3e9406575efb4f72210c5a6f4bc91f967664772b370fa0507c2333b2c8f4ecd6"
   },
   {
    "p": "ui-plan.js",
@@ -89,7 +89,7 @@
   },
   {
    "p": "ui-tour.js",
-   "h": "a3db026e5b440b3efff4862d317a5683ed87c421abf1a61ed720462608e422a5"
+   "h": "d3773a1eb25ad9374121e74f64d723d1cb9e524423030e36716faf22f6bdc104"
   },
   {
    "p": "ui-visit.js",

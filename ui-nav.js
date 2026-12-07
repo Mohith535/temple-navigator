@@ -24,7 +24,7 @@ async function awake(on) {
 }
 
 // ---------- map layers ----------
-const whenMap = () => new Promise((ok, no) => { let n = 0; const h = setInterval(() => { if (A.map && A.mapReady) { clearInterval(h); ok(A.map); } else if (++n > 150) { clearInterval(h); no(new Error('Map did not load')); } }, 100); });
+const whenMap = () => new Promise((ok, no) => { let n = 0; const h = setInterval(() => { if (A.map && A.mapReady) { clearInterval(h); ok(A.map); } else if (++n > 150) { clearInterval(h); no(new Error(tx('Map did not load', 'வரைபடம் ஏறவில்லை'))); } }, 100); });
 function layers(map) {
   if (map.getSource('nav')) return;
   map.addSource('nav', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -61,7 +61,7 @@ A.navTo = async (stops, o = {}) => {
   document.body.classList.add('nav-on'); A.closeSheet(); A.go('map'); $('#navui').hidden = false; draw();
   try { layers(await whenMap()); } catch (e) { return fail(e.message); }
   awake(true); stopMarkers();
-  NV.vlang = lang(); if (NV.vlang === 'ta' && A.voiceOk && !(await A.voiceOk('ta'))) { NV.vlang = 'en'; toast('No Tamil voice on this phone, so directions are spoken in English. To get Tamil: phone Settings → Text-to-speech → install Tamil.'); }
+  NV.vlang = lang(); if (NV.vlang === 'ta' && A.voiceOk && !(await A.voiceOk('ta'))) { NV.vlang = 'en'; toast(tx('No Tamil voice on this phone, so directions are spoken in English. To get Tamil: phone Settings → Text-to-speech → install Tamil.', 'இந்த போனில் தமிழ்க் குரல் இல்லை, அதனால் வழி ஆங்கிலத்தில் சொல்லப்படும். தமிழுக்கு: போன் Settings → Text-to-speech → Tamil நிறுவவும்.')); }
   try { NV.here = NV.from || await A.P.getHere(); } catch (e) { return fail(e.message, true); }
   if (!(await routeFrom(NV.here, true))) return;
   if (!NV.from) watch();
@@ -168,7 +168,7 @@ Object.assign(ACT, {
   navContinue: () => { NV.arrived = null; draw(); },
   navSkip: () => { NV.reached++; NV.arrived = null; stopMarkers(); if (NV.here) { NV.lastReroute = 0; reroute(NV.here); } },
   navInspect: e => { const id = e.dataset.id, s = NV.stops.find(x => x.templeId === id); A.inspect(id, s && s.visitId); },
-  navSim: () => simulate(), navDemoFromOffice: () => { const o = A.cur.places.find(p => p.kind === 'office'); if (!o) return toast('Set an office first (More → Saved places)'); const s = NV.stops, t = NV.title, pid = NV.planId; A.navTo(s, { title: t, planId: pid, from: { lat: o.lat, lng: o.lng, label: o.name } }).then(() => simulate()); },
+  navSim: () => simulate(), navDemoFromOffice: () => { const o = A.cur.places.find(p => p.kind === 'office'); if (!o) return toast(tx('Set an office first (More → Saved places)', 'முதலில் அலுவலக இடத்தை அமைக்கவும் (மேலும் → சேமித்த இடங்கள்)')); const s = NV.stops, t = NV.title, pid = NV.planId; A.navTo(s, { title: t, planId: pid, from: { lat: o.lat, lng: o.lng, label: o.name } }).then(() => simulate()); },
   goT: e => { const t = A.cur.temples.find(x => x.id === e.dataset.id); if (t) A.navTo([A.stopOf(t)], { title: A.nm(t) }); },
 });
 A.stopOf = (t, visitId) => ({ lat: t.lat, lng: t.lng, label: A.nm(t), templeId: t.id, visitId });

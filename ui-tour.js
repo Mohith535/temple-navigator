@@ -2,6 +2,7 @@
 (function () {
 'use strict';
 const A = App, { esc, $, toast, ACT } = A, U = A.U, R = Route, P = Plan, X = A.P, PS = X.PS, { km, hm, resolvePt, ptSelect, notice, srcLabel } = X;
+const tx = (en, ta) => A.tx(en, ta), L = k => A.t(k);
 const d = () => A.cur, T = id => d().temples.find(x => x.id === id), nm = x => A.nm(x), today = () => A.today();
 const TSET = () => Object.assign({ name: '', date: P.addDays(today(), 1), mode: 'area', district: '', taluk: '', village: '', ids: [], direct: false, days: 'auto', from: '09:00', to: '17:30', inspMin: 30, lunchAt: '13:00', lunchMin: 45, teaAt: '11:00', teaMin: 15, pref: 'time', start: 'office', end: 'same', over: 'none' }, A.S.tour);
 let TS = null, draft = null, busy = '';
@@ -162,32 +163,32 @@ Object.assign(ACT, { prPrev: () => { PR.i--; presBar(); }, prNext: () => { PR.i+
 
 // ---------- ROUTE & NEARBY (any destination + temples along the way) ----------
 const RS = { origin: 'here', dest: null, q: '', results: [], routes: [], sel: 0, stops: [], width: 2, show: true, filter: 'all', ignore: new Set(), cands: [], busy: '', msg: '' };
-const FILTERS = [['all', 'All temples'], ['direct', 'Directly controlled'], ['special', 'Special priority'], ['unvisited', 'Unvisited'], ['overdue', 'Overdue / missed'], ['visited', 'Previously visited'], ['tour', 'In an official tour']];
+const FILTERS = () => [['all', tx('All temples', 'எல்லாக் கோயில்களும்')], ['direct', tx('Directly controlled', 'நேரடிப் பொறுப்பு')], ['special', tx('Special priority', 'சிறப்பு முன்னுரிமை')], ['unvisited', tx('Unvisited', 'இதுவரை செல்லாதவை')], ['overdue', tx('Overdue / missed', 'தாமதம் / தவறியவை')], ['visited', tx('Previously visited', 'முன்பு சென்றவை')], ['tour', tx('In an official tour', 'அலுவல் பயணத்தில் உள்ளவை')]];
 A.renderRoute = () => {
   const r = RS.routes[RS.sel], c = RS.cands;
-  $('#pbody').innerHTML = `<div class="card"><h3 style="margin:0 0 4px">Go somewhere</h3><p class="mute" style="margin:0 0 6px">Any destination — a hospital, bank, hotel, address, saved place or temple. Temples from your own directory near the way are suggested.</p>
-   ${ptSelect('r-org', 'rorg', RS.origin, false, 'From')}
-   <label class="f"><span>To</span><input id="r-q" type="search" enterkeyhint="search" placeholder="Hospital, bank, address, temple…" value="${esc(RS.q)}"></label>
-   <div class="row" style="margin:-2px 0 10px"><button class="btn primary" style="flex:1" data-act="rSearch">🔎 Search</button><button class="btn" style="flex:1" data-act="rMapDest">📍 Pick on map</button></div>
-   ${RS.dest ? `<div class="warn" style="background:#e7efe9;border-color:var(--green2)">Destination: <b>${esc(RS.dest.label)}</b></div>` : ''}
+  $('#pbody').innerHTML = `<div class="card"><h3 style="margin:0 0 4px">${tx('Go somewhere', 'எங்கே செல்ல வேண்டும்?')}</h3><p class="mute" style="margin:0 0 6px">${tx('Any destination — a hospital, bank, hotel, address, saved place or temple. Temples from your own directory near the way are suggested.', 'எந்த இடமும் — மருத்துவமனை, வங்கி, உணவகம், முகவரி, சேமித்த இடம் அல்லது கோயில். வழியில் அருகில் உள்ள உங்கள் கோயில்கள் பரிந்துரைக்கப்படும்.')}</p>
+   ${ptSelect('r-org', 'rorg', RS.origin, false, tx('From', 'எங்கிருந்து'))}
+   <label class="f"><span>${tx('To', 'எங்கே')}</span><input id="r-q" type="search" enterkeyhint="search" placeholder="${tx('Hospital, bank, address, temple…', 'மருத்துவமனை, வங்கி, முகவரி, கோயில்…')}" value="${esc(RS.q)}"></label>
+   <div class="row" style="margin:-2px 0 10px"><button class="btn primary" style="flex:1" data-act="rSearch">🔎 ${tx('Search', 'தேடு')}</button><button class="btn" style="flex:1" data-act="rMapDest">📍 ${tx('Pick on map', 'வரைபடத்தில்')}</button></div>
+   ${RS.dest ? `<div class="warn" style="background:#e7efe9;border-color:var(--green2)">${tx('Destination', 'செல்லும் இடம்')}: <b>${esc(RS.dest.label)}</b></div>` : ''}
    ${RS.results.length ? RS.results.map((x, i) => `<button class="t" data-act="rPick" data-i="${i}"><div class="m"><div class="n">${esc(x.name)}</div><div class="s">${esc(x.src)}</div></div></button>`).join('') : ''}
    <div id="rerr">${RS.msg ? `<div class="warn err">${esc(RS.msg)}</div>` : ''}</div>
-   <button class="btn primary" style="width:100%" data-act="rGo" ${RS.dest && !RS.busy ? '' : 'disabled'}>${RS.busy || 'Find routes'}</button></div>
-   ${RS.routes.length ? `<div class="card"><h3 style="margin:0 0 4px">Routes</h3>${notice(r.note)}${RS.routes.map((x, i) => `<label class="chk"><input type="radio" name="rr" data-act="rSel" data-i="${i}" ${i === RS.sel ? 'checked' : ''}> ${km(x.distM)} · ${P.fmtDur(x.durS)}${i === 0 ? ' (fastest)' : ''} <span class="mute">${x.src}</span></label>`).join('')}
-    ${RS.stops.length ? `<h4 style="margin:8px 0 2px">Your stops</h4>${RS.stops.map((s, i) => `<div class="row sp"><span>${i + 1}. ${esc(nm(T(s.id)))}</span><button class="btn sm" data-act="rStopRm" data-id="${s.id}">✕</button></div>`).join('')}` : ''}
+   <button class="btn primary" style="width:100%" data-act="rGo" ${RS.dest && !RS.busy ? '' : 'disabled'}>${RS.busy || tx('Find routes', 'வழிகளைக் காட்டு')}</button></div>
+   ${RS.routes.length ? `<div class="card"><h3 style="margin:0 0 4px">${tx('Routes', 'வழிகள்')}</h3>${notice(r.note)}${RS.routes.map((x, i) => `<label class="chk"><input type="radio" name="rr" data-act="rSel" data-i="${i}" ${i === RS.sel ? 'checked' : ''}> ${km(x.distM)} · ${P.fmtDur(x.durS)}${i === 0 ? tx(' (fastest)', ' (விரைவானது)') : ''} <span class="mute">${x.src}</span></label>`).join('')}
+    ${RS.stops.length ? `<h4 style="margin:8px 0 2px">${tx('Your stops', 'இடையில் நிற்கும் இடங்கள்')}</h4>${RS.stops.map((s, i) => `<div class="row sp"><span>${i + 1}. ${esc(nm(T(s.id)))}</span><button class="btn sm" data-act="rStopRm" data-id="${s.id}">✕</button></div>`).join('')}` : ''}
     ${RS.msg2 ? `<div class="warn" style="background:#e7efe9;border-color:var(--green2)">${esc(RS.msg2)}</div>` : ''}
-    <div class="row" style="margin-top:8px"><button class="btn primary big" style="flex:1" data-act="rNav">▶ Start navigation</button><button class="btn" data-act="rMap">Show on map</button></div></div>
-   <div class="card"><div class="row sp"><h3 style="margin:0">Temples along my route</h3><label class="chk"><input type="checkbox" id="r-show" ${RS.show ? 'checked' : ''}> ${RS.show ? 'ON' : 'OFF'}</label></div>
-    ${RS.show ? `<div class="row"><label class="f" style="flex:1"><span>Distance from route</span><select id="r-w">${[1, 2, 5].map(k => `<option value="${k}"${RS.width === k ? ' selected' : ''}>${k} km</option>`).join('')}<option value="c"${![1, 2, 5].includes(RS.width) ? ' selected' : ''}>Custom${![1, 2, 5].includes(RS.width) ? ' (' + RS.width + ' km)' : '…'}</option></select></label><label class="f" style="flex:1"><span>Show</span><select id="r-f">${FILTERS.map(([k, l]) => `<option value="${k}"${RS.filter === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
-    <div class="mute">Corridor search is on your own temple coordinates; extra time is the approximate out-and-back road detour from the nearest point on the route (exact figure appears after you add a stop).</div>
-    ${c.length ? c.slice(0, 25).map((z, i) => candRow(z, i)).join('') : '<p class="mute">No temples within that distance with this filter.</p>'}` : ''}</div>` : ''}`;
+    <div class="row" style="margin-top:8px"><button class="btn primary big" style="flex:1" data-act="rNav">▶ ${tx('Start navigation', 'வழிகாட்டத் தொடங்கு')}</button><button class="btn" data-act="rMap">${tx('Show on map', 'வரைபடத்தில் காட்டு')}</button></div></div>
+   <div class="card"><div class="row sp"><h3 style="margin:0">${tx('Temples along my route', 'வழியில் உள்ள கோயில்கள்')}</h3><label class="chk"><input type="checkbox" id="r-show" ${RS.show ? 'checked' : ''}> ${RS.show ? tx('ON', 'காட்டு') : tx('OFF', 'மறை')}</label></div>
+    ${RS.show ? `<div class="row"><label class="f" style="flex:1"><span>${tx('Distance from route', 'வழியிலிருந்து தூரம்')}</span><select id="r-w">${[1, 2, 5].map(k => `<option value="${k}"${RS.width === k ? ' selected' : ''}>${k} km</option>`).join('')}<option value="c"${![1, 2, 5].includes(RS.width) ? ' selected' : ''}>${tx('Custom', 'வேறு')}${![1, 2, 5].includes(RS.width) ? ' (' + RS.width + ' km)' : '…'}</option></select></label><label class="f" style="flex:1"><span>${tx('Show', 'காட்டு')}</span><select id="r-f">${FILTERS().map(([k, l]) => `<option value="${k}"${RS.filter === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    <div class="mute">${tx('Corridor search is on your own temple coordinates; extra time is the approximate out-and-back road detour from the nearest point on the route (exact figure appears after you add a stop).', 'உங்கள் கோயில்களின் இடங்களைக் கொண்டு தேடப்படுகிறது. கூடுதல் நேரம் = வழியின் அருகிலுள்ள புள்ளியிலிருந்து சென்று திரும்ப ஆகும் தோராய நேரம் (நிறுத்தமாகச் சேர்த்த பின் சரியான நேரம் தெரியும்).')}</div>
+    ${c.length ? c.slice(0, 25).map((z, i) => candRow(z, i)).join('') : `<p class="mute">${tx('No temples within that distance with this filter.', 'இந்தத் தூரத்தில் கோயில் எதுவும் இல்லை.')}</p>`}` : ''}</div>` : ''}`;
   const set = (id, fn) => { const e = $(id); if (e) e.onchange = fn; };
   $('#r-q').onkeydown = e => { if (e.key === 'Enter') { e.target.blur(); ACT.rSearch(); } };
   set('#r-show', e => { RS.show = e.target.checked; A.renderRoute(); }); set('#r-f', e => { RS.filter = e.target.value; discover().then(A.renderRoute); });
-  set('#r-w', e => { if (e.target.value === 'c') { const v = +prompt('Distance from route in km', RS.width); if (v > 0) RS.width = Math.min(v, 50); } else RS.width = +e.target.value; discover().then(A.renderRoute); });
+  set('#r-w', e => { if (e.target.value === 'c') { const v = +prompt(tx('Distance from route in km', 'வழியிலிருந்து தூரம் (km)'), RS.width); if (v > 0) RS.width = Math.min(v, 50); } else RS.width = +e.target.value; discover().then(A.renderRoute); });
 };
-const status = t => { const i = P.dueInfo(t, d().visits, today()); return i.missedPending ? 'missed pending' : i.state === 'unscheduled' ? (i.last ? 'last ' + i.last : 'never visited') : i.state; };
-const candRow = (z, i) => `<button class="t" data-act="rCand" data-id="${z.t.id}"><div class="m"><div class="n">${esc(nm(z.t))}</div><div class="s">${(z.distM / 1000).toFixed(1)} km from route · extra ≈ ${z.extraS != null ? Math.round(z.extraS / 60) + ' min' + (z.est ? ' (est.)' : '') : '—'}</div>${z.t.direct ? '<span class="badge b-gold">mine</span>' : '<span class="badge">other</span>'}<span class="badge">${esc(z.t.priority)}</span><span class="badge">${esc(status(z.t))}</span>${z.t.special ? '<span class="badge b-bad">special</span>' : ''}</div></button>`;
+const status = t => { const i = P.dueInfo(t, d().visits, today()); return i.missedPending ? tx('missed pending', 'தவறியது — நிலுவை') : i.state === 'unscheduled' ? (i.last ? tx('last ', 'கடைசி: ') + i.last : tx('never visited', 'இதுவரை செல்லவில்லை')) : tx(i.state, { overdue: 'தாமதம்', due: 'இன்று ஆய்வு', upcoming: 'வரவிருக்கிறது' }[i.state] || i.state); };
+const candRow = (z, i) => `<button class="t" data-act="rCand" data-id="${z.t.id}"><div class="m"><div class="n">${esc(nm(z.t))}</div><div class="s">${(z.distM / 1000).toFixed(1)} km ${tx('from route', 'வழியிலிருந்து')} · ${tx('extra', 'கூடுதல்')} ≈ ${z.extraS != null ? Math.round(z.extraS / 60) + ' min' + (z.est ? tx(' (est.)', ' (தோராயம்)') : '') : '—'}</div>${z.t.direct ? `<span class="badge b-gold">${tx('mine', 'என் பொறுப்பு')}</span>` : `<span class="badge">${tx('other', 'மற்றவை')}</span>`}<span class="badge">${esc(A.prio(z.t.priority))}</span><span class="badge">${esc(status(z.t))}</span>${z.t.special ? `<span class="badge b-bad">${tx('special', 'சிறப்பு')}</span>` : ''}</div></button>`;
 const dir = a => a;
 function passes(t) {
   const D = d(), vs = D.visits.filter(v => v.templeId === t.id), info = P.dueInfo(t, D.visits, today());
@@ -202,31 +203,31 @@ async function discover() {
 Object.assign(ACT, {
   rSearch: async () => {
     RS.q = $('#r-q').value.trim(); if (!RS.q) return; RS.msg = ''; const q = Core.norm(RS.q), out = [];
-    Core.filterTemples(d().temples.filter(t => t.lat != null), { q: RS.q }).slice(0, 5).forEach(t => out.push({ name: nm(t) + ' (temple)', lat: t.lat, lng: t.lng, src: 'your directory' }));
-    d().places.filter(p => Core.norm(p.name).includes(q)).slice(0, 5).forEach(p => out.push({ name: p.name + ' (saved place)', lat: p.lat, lng: p.lng, src: 'your saved places' }));
-    try { out.push(...await R.geocode(RS.q)); } catch (e) { RS.msg = 'Address search unavailable (' + e.message + '). Saved places, temples and “lat,lng” still work.'; }
-    RS.results = out; if (!out.length && !RS.msg) RS.msg = 'Nothing found.'; A.renderRoute();
+    Core.filterTemples(d().temples.filter(t => t.lat != null), { q: RS.q }).slice(0, 5).forEach(t => out.push({ name: nm(t) + tx(' (temple)', ' (கோயில்)'), lat: t.lat, lng: t.lng, src: tx('your directory', 'உங்கள் கோயில் பட்டியல்') }));
+    d().places.filter(p => Core.norm(p.name).includes(q)).slice(0, 5).forEach(p => out.push({ name: p.name + tx(' (saved place)', ' (சேமித்த இடம்)'), lat: p.lat, lng: p.lng, src: tx('your saved places', 'உங்கள் சேமித்த இடங்கள்') }));
+    try { out.push(...await R.geocode(RS.q)); } catch (e) { RS.msg = tx('Address search unavailable (' + e.message + '). Saved places, temples and “lat,lng” still work.', 'முகவரித் தேடலுக்கு இணையம் தேவை. சேமித்த இடங்களும் கோயில்களும் இணையம் இல்லாமலும் கிடைக்கும்.'); }
+    RS.results = out; if (!out.length && !RS.msg) RS.msg = tx('Nothing found.', 'எதுவும் கிடைக்கவில்லை.'); A.renderRoute();
   },
   rPick: e => { const x = RS.results[+e.dataset.i]; RS.dest = { lat: x.lat, lng: x.lng, label: x.name }; RS.results = []; RS.routes = []; RS.stops = []; A.renderRoute(); },
-  rMapDest: () => A.startPlace(null, c => { RS.dest = { ...c, label: 'Map point' }; RS.routes = []; A.go('plan'); }, 'Move the map so the cross is on the destination'),
-  rGo: async () => { try { if ($('#r-org')) RS.origin = $('#r-org').value; RS.busy = 'Finding routes…'; RS.msg = ''; RS.msg2 = ''; A.renderRoute(); RS.o = await resolvePt(RS.origin, 'rorg'); RS.routes = await R.route([RS.o, ...RS.stops.map(s => T(s.id)), RS.dest], { alternatives: !RS.stops.length }); RS.sel = 0; await discover(); } catch (e) { RS.msg = e.message; } RS.busy = ''; A.renderRoute(); },
+  rMapDest: () => A.startPlace(null, c => { RS.dest = { ...c, label: tx('Map point', 'வரைபடப் புள்ளி') }; RS.routes = []; A.go('plan'); }, tx('Move the map so the cross is on the destination', 'செல்லும் இடத்தின் மேல் ＋ குறி வரும்படி வரைபடத்தை நகர்த்தவும்')),
+  rGo: async () => { try { if ($('#r-org')) RS.origin = $('#r-org').value; RS.busy = tx('Finding routes…', 'வழிகளைத் தேடுகிறது…'); RS.msg = ''; RS.msg2 = ''; A.renderRoute(); RS.o = await resolvePt(RS.origin, 'rorg'); RS.routes = await R.route([RS.o, ...RS.stops.map(s => T(s.id)), RS.dest], { alternatives: !RS.stops.length }); RS.sel = 0; await discover(); } catch (e) { RS.msg = e.message; } RS.busy = ''; A.renderRoute(); },
   rSel: async e => { RS.sel = +e.dataset.i; await discover(); A.renderRoute(); },
   rCand: e => candSheet(e.dataset.id),
   rStopRm: async e => { RS.stops = RS.stops.filter(s => s.id !== e.dataset.id); await ACT.rGo(); },
   rMap: () => { const r = RS.routes[RS.sel], o = RS.o; A.showOnMap({ title: `${km(r.distM)} · ${P.fmtDur(r.durS)}`, note: r.note, lines: RS.routes.map((x, i) => ({ coords: x.geometry, sel: i === RS.sel })), stops: [{ ...o, n: 'S', cls: 'start' }, ...RS.stops.map((s, i) => ({ lat: T(s.id).lat, lng: T(s.id).lng, n: i + 1, label: nm(T(s.id)) })), { ...RS.dest, n: 'E', cls: 'end' }, ...(RS.show ? RS.cands.map(z => ({ lat: z.t.lat, lng: z.t.lng, n: '', cls: 'cand', label: nm(z.t), onClick: () => candSheet(z.t.id) })) : [])] }); },
   rNav: () => A.navTo([...RS.stops.map(s => A.stopOf(T(s.id))), { ...RS.dest }], { title: RS.dest.label }),
   rAdd: async e => { const z = RS.cands.find(c => c.t.id === e.dataset.id), before = RS.routes[RS.sel]; RS.stops.push({ id: z.t.id, alongM: z.alongM }); RS.stops.sort((a, b) => a.alongM - b.alongM); A.closeSheet();
-    await ACT.rGo(); const now = RS.routes[RS.sel]; RS.msg2 = `Added ${nm(z.t)}: ${now.durS >= before.durS ? '+' : ''}${Math.round((now.durS - before.durS) / 60)} min, ${now.distM >= before.distM ? '+' : ''}${((now.distM - before.distM) / 1000).toFixed(1)} km. New ETA ${P.fmtDur(now.durS)}.`; A.renderRoute(); },
-  rLater: e => { T(e.dataset.id).wish = true; A.save(); RS.ignore.add(e.dataset.id); A.closeSheet(); toast('Saved for another day — it will be offered in your next plan'); discover().then(A.renderRoute); },
+    await ACT.rGo(); const now = RS.routes[RS.sel]; RS.msg2 = `${tx('Added', 'சேர்க்கப்பட்டது:')} ${nm(z.t)}: ${now.durS >= before.durS ? '+' : ''}${Math.round((now.durS - before.durS) / 60)} min, ${now.distM >= before.distM ? '+' : ''}${((now.distM - before.distM) / 1000).toFixed(1)} km. ${tx('New travel time', 'புதிய பயண நேரம்')} ${P.fmtDur(now.durS)}.`; A.renderRoute(); },
+  rLater: e => { T(e.dataset.id).wish = true; A.save(); RS.ignore.add(e.dataset.id); A.closeSheet(); toast(tx('Saved for another day — it will be offered in your next plan', 'வேறு நாளுக்குச் சேமிக்கப்பட்டது — அடுத்த திட்டத்தில் வரும்')); discover().then(A.renderRoute); },
   rIgnore: e => { RS.ignore.add(e.dataset.id); A.closeSheet(); discover().then(A.renderRoute); },
 });
 A.routeTo = p => { RS.dest = { lat: p.lat, lng: p.lng, label: p.label }; RS.q = p.label; RS.results = []; RS.routes = []; RS.stops = []; PS.tab = 'route'; A.closeSheet(); A.go('plan'); ACT.rGo(); };
 function candSheet(id) {
   const z = RS.cands.find(c => c.t.id === id), t = z ? z.t : T(id); if (!z) return A.showTemple(id);
-  A.sheet(`<div class="row sp"><h2 style="margin:0">${esc(nm(t))}</h2><button class="btn sm" data-act="closeSheet">Close</button></div>
-   <div>${t.direct ? '<span class="badge b-gold">Under my responsibility</span>' : '<span class="badge">Not mine</span>'}<span class="badge">priority ${esc(t.priority)}</span><span class="badge">${esc(status(t))}</span></div>
-   <dl class="kv"><dt>From route</dt><dd>${(z.distM / 1000).toFixed(1)} km</dd><dt>Extra time</dt><dd>≈ ${Math.round(z.extraS / 60)} min${z.est ? ' (estimate)' : ''} out and back</dd><dt>Village</dt><dd>${esc(t.village || '—')}</dd></dl>
-   <div class="row"><button class="btn primary" data-act="rAdd" data-id="${t.id}">＋ Add as stop</button><button class="btn" data-act="goT" data-id="${t.id}">▶ Go</button><button class="btn" data-act="showT" data-id="${t.id}">Details</button></div>
-   <div class="row" style="margin-top:8px"><button class="btn" data-act="rLater" data-id="${t.id}">Save for another day</button><button class="btn" data-act="rIgnore" data-id="${t.id}">Ignore</button></div><p class="mute">A temple is never added to your route without your approval.</p>`);
+  A.sheet(`<div class="row sp"><h2 style="margin:0">${esc(nm(t))}</h2><button class="btn sm" data-act="closeSheet">${L('close')}</button></div>
+   <div>${t.direct ? `<span class="badge b-gold">${tx('Under my responsibility', 'என் பொறுப்பில்')}</span>` : `<span class="badge">${tx('Not mine', 'என் பொறுப்பு அல்ல')}</span>`}<span class="badge">${L('priority')}: ${esc(A.prio(t.priority))}</span><span class="badge">${esc(status(t))}</span></div>
+   <dl class="kv"><dt>${tx('From route', 'வழியிலிருந்து')}</dt><dd>${(z.distM / 1000).toFixed(1)} km</dd><dt>${tx('Extra time', 'கூடுதல் நேரம்')}</dt><dd>≈ ${Math.round(z.extraS / 60)} min${z.est ? tx(' (estimate)', ' (தோராயம்)') : ''} ${tx('out and back', 'சென்று திரும்ப')}</dd><dt>${L('village')}</dt><dd>${esc(t.village || '—')}</dd></dl>
+   <div class="row"><button class="btn primary" data-act="rAdd" data-id="${t.id}">＋ ${tx('Add as stop', 'வழியில் சேர்')}</button><button class="btn" data-act="goT" data-id="${t.id}">▶ ${tx('Go', 'செல்')}</button><button class="btn" data-act="showT" data-id="${t.id}">${tx('Details', 'விவரம்')}</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn" data-act="rLater" data-id="${t.id}">${tx('Save for another day', 'வேறு நாளுக்கு')}</button><button class="btn" data-act="rIgnore" data-id="${t.id}">${tx('Ignore', 'வேண்டாம்')}</button></div><p class="mute">${tx('A temple is never added to your route without your approval.', 'உங்கள் ஒப்புதல் இல்லாமல் எந்தக் கோயிலும் வழியில் சேர்க்கப்படாது.')}</p>`);
 }
 })();

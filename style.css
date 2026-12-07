@@ -179,9 +179,9 @@ section.sec{background:var(--card);border:1px solid var(--line);border-radius:va
 .card.upd{border:2px solid var(--green2)}
 .sec.det h4,.sec.care h4{font-size:1rem;color:var(--ink);text-transform:none;letter-spacing:0}
 /* never wider than the phone: Tamil words at Extra-large text */
-.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.qbtn{min-width:0;overflow-wrap:anywhere;padding:0 10px}
+.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.qbtn{min-width:0;overflow-wrap:break-word;padding:0 10px}
 nav#nav button span{font-size:min(1em,3.1vw);max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.grid>*{min-width:0;overflow-wrap:anywhere}
+.grid>*{min-width:0;overflow-wrap:break-word}
 nav#nav button{padding:0 2px}
 .qbtn{gap:6px;padding:0 8px}.qbtn i{font-size:1.3rem}
 .seg4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.seg4 button{min-width:0;line-height:1.2}
