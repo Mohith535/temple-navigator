@@ -1,15 +1,15 @@
 {
- "version": "1.4.1",
+ "version": "1.4.2",
  "nativeMin": 5,
  "date": "2026-12-07",
  "notes": {
-  "ta": "தமிழில்: “எங்கே செல்ல” வழி தேடல், சேமித்த இடங்கள், காப்புப் பிரதி, அறிக்கைகள், வழிகாட்டல் செய்திகள்.",
-  "en": "Tamil for the Go-to route finder, saved places, backup, reports and navigation messages."
+  "ta": "சிறு திருத்தங்கள்: “எங்கே செல்ல” திரையில் தொடங்கும் இடம் மாறாது; செல்லும் கோயில் வழியில் மீண்டும் வராது.",
+  "en": "Small fixes: the Go-to screen keeps your chosen start, and the destination temple is no longer suggested as a stop."
  },
  "files": [
   {
    "p": "app.js",
-   "h": "301d4b9e6f6a607656e55d6381389b51ec6a11cc618a4c50a0886594ba024dda"
+   "h": "cbf4940b9c4027327b5a70a5acdfe78d16eda5d8aab35d153529d2ff7c23645e"
   },
   {
    "p": "core.js",
@@ -45,7 +45,7 @@
   },
   {
    "p": "native.js",
-   "h": "d7101ca9281f6854a222823e5db65737e2dcec5e166e91d69f1679d482b36b4a"
+   "h": "6d1df6260ce7660e01dc92d16c9c561e27d0081b32d5337e8eff5fa494458283"
   },
   {
    "p": "plan.js",
@@ -65,7 +65,7 @@
   },
   {
    "p": "sw.js",
-   "h": "8e4f6277481f08f34094178d885a7fd285661e81406d72a324bc6e5e5ecd4c35"
+   "h": "76129e4b2a02761e771e166418617879c9c3c169347e593eb72e37c33f08ca21"
   },
   {
    "p": "ui-details.js",
@@ -89,7 +89,7 @@
   },
   {
    "p": "ui-tour.js",
-   "h": "d3773a1eb25ad9374121e74f64d723d1cb9e524423030e36716faf22f6bdc104"
+   "h": "a08cfca3a2866906c05f18f8ebde71c61b0cfc8c2f47ae4bc2d39ff8d2b67eaf"
   },
   {
    "p": "ui-visit.js",

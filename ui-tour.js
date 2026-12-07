@@ -202,14 +202,15 @@ async function discover() {
 }
 Object.assign(ACT, {
   rSearch: async () => {
+    if ($('#r-org')) RS.origin = $('#r-org').value; // keep the chosen start when the form is drawn again
     RS.q = $('#r-q').value.trim(); if (!RS.q) return; RS.msg = ''; const q = Core.norm(RS.q), out = [];
-    Core.filterTemples(d().temples.filter(t => t.lat != null), { q: RS.q }).slice(0, 5).forEach(t => out.push({ name: nm(t) + tx(' (temple)', ' (கோயில்)'), lat: t.lat, lng: t.lng, src: tx('your directory', 'உங்கள் கோயில் பட்டியல்') }));
+    Core.filterTemples(d().temples.filter(t => t.lat != null), { q: RS.q }).slice(0, 5).forEach(t => out.push({ id: t.id, name: nm(t) + tx(' (temple)', ' (கோயில்)'), lat: t.lat, lng: t.lng, src: tx('your directory', 'உங்கள் கோயில் பட்டியல்') }));
     d().places.filter(p => Core.norm(p.name).includes(q)).slice(0, 5).forEach(p => out.push({ name: p.name + tx(' (saved place)', ' (சேமித்த இடம்)'), lat: p.lat, lng: p.lng, src: tx('your saved places', 'உங்கள் சேமித்த இடங்கள்') }));
     try { out.push(...await R.geocode(RS.q)); } catch (e) { RS.msg = tx('Address search unavailable (' + e.message + '). Saved places, temples and “lat,lng” still work.', 'முகவரித் தேடலுக்கு இணையம் தேவை. சேமித்த இடங்களும் கோயில்களும் இணையம் இல்லாமலும் கிடைக்கும்.'); }
     RS.results = out; if (!out.length && !RS.msg) RS.msg = tx('Nothing found.', 'எதுவும் கிடைக்கவில்லை.'); A.renderRoute();
   },
-  rPick: e => { const x = RS.results[+e.dataset.i]; RS.dest = { lat: x.lat, lng: x.lng, label: x.name }; RS.results = []; RS.routes = []; RS.stops = []; A.renderRoute(); },
-  rMapDest: () => A.startPlace(null, c => { RS.dest = { ...c, label: tx('Map point', 'வரைபடப் புள்ளி') }; RS.routes = []; A.go('plan'); }, tx('Move the map so the cross is on the destination', 'செல்லும் இடத்தின் மேல் ＋ குறி வரும்படி வரைபடத்தை நகர்த்தவும்')),
+  rPick: e => { const x = RS.results[+e.dataset.i]; RS.dest = { id: x.id, lat: x.lat, lng: x.lng, label: x.name }; /* id: the destination temple is not offered as a stop on its own route */ RS.results = []; RS.routes = []; RS.stops = []; A.renderRoute(); },
+  rMapDest: () => { if ($('#r-org')) RS.origin = $('#r-org').value; A.startPlace(null, c => { RS.dest = { ...c, label: tx('Map point', 'வரைபடப் புள்ளி') }; RS.routes = []; A.go('plan'); }, tx('Move the map so the cross is on the destination', 'செல்லும் இடத்தின் மேல் ＋ குறி வரும்படி வரைபடத்தை நகர்த்தவும்')); },
   rGo: async () => { try { if ($('#r-org')) RS.origin = $('#r-org').value; RS.busy = tx('Finding routes…', 'வழிகளைத் தேடுகிறது…'); RS.msg = ''; RS.msg2 = ''; A.renderRoute(); RS.o = await resolvePt(RS.origin, 'rorg'); RS.routes = await R.route([RS.o, ...RS.stops.map(s => T(s.id)), RS.dest], { alternatives: !RS.stops.length }); RS.sel = 0; await discover(); } catch (e) { RS.msg = e.message; } RS.busy = ''; A.renderRoute(); },
   rSel: async e => { RS.sel = +e.dataset.i; await discover(); A.renderRoute(); },
   rCand: e => candSheet(e.dataset.id),

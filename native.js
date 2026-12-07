@@ -80,8 +80,10 @@
     const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
     const sha = async buf => [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('');
     const get = async url => { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(url.split('/').pop() + ' ' + r.status); return r.arrayBuffer(); };
+    let busy = false, cleaning = Promise.resolve(); // the start-up tidy-up must never delete a folder an update is writing
     App.updater = {
-      apply: async (u, prog) => {
+      apply: async (u, prog) => { busy = true; try {
+        await cleaning;
         const info = await call(AP, 'getInfo'); if (+info.build < (+u.nativeMin || 0)) throw new Error(App.t('updApk'));
         if (!/^\d+(\.\d+)*$/.test(u.version) || !Array.isArray(u.files) || !u.files.some(f => f.p === 'index.html')) throw new Error('update.json');
         const dir = 'www-' + u.version; let n = 0;
@@ -97,7 +99,7 @@
         const { uri } = await call(FS, 'getUri', { path: dir, directory: 'DATA' });
         localStorage.setItem(KEY, u.version);
         await call(WV, 'setServerBasePath', { path: decodeURIComponent(uri.replace(/^file:\/\//, '')) }); // reloads the app from the new folder
-      },
+      } catch (e) { busy = false; throw e; } },
     };
     // After a start: keep the new version if it came up, and remove update folders no longer used.
     addEventListener('load', () => setTimeout(async () => {
@@ -110,7 +112,8 @@
         }
         const { path } = await call(WV, 'getServerBasePath'), keep = (/www-[\d.]+/.exec(path || '') || [''])[0];
         const { files } = await call(FS, 'readdir', { path: '', directory: 'DATA' });
-        for (const f of files || []) { const name = f.name || f; if (/^www-[\d.]+$/.test(name) && name !== keep) call(FS, 'rmdir', { path: name, directory: 'DATA', recursive: true }).catch(() => {}); }
+        if (busy) return; // an update started meanwhile: tidy up at the next start instead
+        cleaning = Promise.all((files || []).map(f => f.name || f).filter(n => /^www-[\d.]+$/.test(n) && n !== keep).map(n => call(FS, 'rmdir', { path: n, directory: 'DATA', recursive: true }).catch(() => {})));
       } catch (e) { console.warn('updater', e); }
     }, 4000));
   });
