@@ -152,16 +152,28 @@ function tidyTaluks(list) {
 // ---------- contacts written in the sheet's phone column ----------
 // "நிர்வாகி-98xxxxxxxx பூசாரி-97xxxxxxxx", "அர்ச்சகர் <பெயர்> 98…", "நிர்வாகி-98… , 98…" (two numbers, one person)
 const ROLE_RE = [['poosari', /பூசாரி|அர்ச்சகர்|குருக்கள்|பட்டர்/], ['parampara', /பரம்பரை|அறங்காவலர்/], ['nirvagi', /நிர்வாகி|நிர்வாக/], ['eo', /செயல்\s*அலுவலர்|\bE\.?O\b/i]];
+// A run of digits may hold several numbers ("98… 97…") or one number written in parts ("98765 43210", "0422 2345678"):
+// a part of 10+ digits is a number of its own; shorter parts are joined until they make 10 digits (11 with a leading 0).
+function phonesIn(run) {
+  const out = []; let cur = '';
+  for (const g of run.replace(/^\+?91[\s-]+(?=\d)/, '').split(/[\s-]+/).map(x => x.replace(/\D/g, '')).filter(Boolean)) {
+    if (g.length >= 10) { if (cur && cur !== '91' && cur !== '0') out.push(cur); out.push(g); cur = ''; continue; }
+    cur += g; if (cur.length >= (cur[0] === '0' ? 11 : 10)) { out.push(cur); cur = ''; }
+  }
+  if (cur) out.push(cur);
+  return out.map(p => p.length === 12 && p.startsWith('91') ? p.slice(2) : p).filter(p => p.length >= 8);
+}
 function parseContacts(text, defRole) {
-  const out = [], s = String(text || ''), re = /(?:\+?91[\s-]?)?\d(?:[\s-]?\d){7,11}/g; let last = 0, m;
+  const out = [], s = String(text || ''), re = /(?:\+?91[\s-]?)?\d(?:[\s-]?\d){7,}/g; let last = 0, m; // 8+ digits: a short number ("2 பேர்") stays part of the label
   while ((m = re.exec(s))) {
-    let ph = m[0].replace(/\D/g, ''); if (ph.length === 12 && ph.startsWith('91')) ph = ph.slice(2);
     const lab = s.slice(last, m.index).replace(/[-–:;,/|]+/g, ' ').replace(/\s+/g, ' ').trim(); last = m.index + m[0].length;
-    const prev = out[out.length - 1];
-    if (!lab && prev && !prev.alt) { prev.alt = ph; continue; }
-    const r = ROLE_RE.find(([, x]) => x.test(lab));
-    const name = squash(lab.replace(/பூசாரி|அர்ச்சகர்|குருக்கள்|பட்டர்|பரம்பரை|அறங்காவலர்|நிர்வாகி|நிர்வாக|செயல்\s*அலுவலர்|\bE\.?O\b|\d+|[()]/gi, ' '));
-    out.push({ role: r ? r[0] : defRole || 'other', name, phone: ph, alt: '' });
+    phonesIn(m[0]).forEach((ph, i) => {
+      const prev = out[out.length - 1];
+      if ((i || !lab) && prev && !prev.alt) { prev.alt = ph; return; }
+      const l = i ? '' : lab, r = ROLE_RE.find(([, x]) => x.test(l));
+      const name = squash(l.replace(/பூசாரி|அர்ச்சகர்|குருக்கள்|பட்டர்|பரம்பரை|அறங்காவலர்|நிர்வாகி|நிர்வாக|செயல்\s*அலுவலர்|\bE\.?O\b|\d+|[()]/gi, ' '));
+      out.push({ role: r ? r[0] : defRole || 'other', name, phone: ph, alt: '' });
+    });
   }
   return out;
 }
@@ -385,8 +397,10 @@ function ensure(d) {
 const ROLES = { poosari: ['பூசாரி', 'Priest'], nirvagi: ['நிர்வாகி', 'Administrator'], parampara: ['பரம்பரை அறங்காவலர்', 'Hereditary trustee'], eo: ['செயல் அலுவலர் (EO)', 'Executive Officer (EO)'], other: ['மற்றவர்', 'Other'] };
 /** Once per temple: turn the sheet's phone-column text into contacts (name, role, two phones). Typed contacts are never replaced. */
 function sheetContacts(d) {
-  for (const t of d.temples) if (!t.contactsParsed && t.contactText) {
-    t.contactsParsed = true; if (t.contacts.length) continue;
+  for (const t of d.temples) if (t.contactsParsed !== 2 && t.contactText) {
+    // v1 of the parser glued "98… 97…" into one 12-digit number: contacts it made that were never edited are made again
+    if (t.contactsParsed === true && t.contacts.length && t.contacts.every(c => c.from === 'sheet' && !c.updated)) t.contacts = [];
+    t.contactsParsed = 2; if (t.contacts.length) continue;
     t.contacts = parseContacts(t.contactText, catOf(t).okp ? 'poosari' : 'other').map(c => ({ id: uid(d, 'c'), ...c, remarks: '', active: true, from: 'sheet', updated: '' }));
   }
 }
@@ -506,6 +520,38 @@ function planArchive(d, rows) {
   return [...hit];
 }
 function applyArchive(list) { for (const t of list) { t.archived = true; if (!t.tags.includes('other division')) t.tags.push('other division'); invalidate(t); } return list.length; }
+
+// ---------- a place sent to the app: Share → Temple Navigator (text with a link), a geo: link, a Google Maps link ----------
+const LL = '(-?\\d{1,2}(?:\\.\\d+)?)\\s*,\\s*(-?\\d{1,3}(?:\\.\\d+)?)', LLX = '(-?\\d{1,2}\\.\\d{3,})\\s*,\\s*(-?\\d{1,3}\\.\\d{3,})'; // LLX: bare text needs decimals ("No 12, 5th street" is not a place)
+const llOk = (a, b) => { const lat = +a, lng = +b; return isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng) ? { lat, lng } : null; };
+function dmsPt(s) { // 10°49'06.0"N 77°12'55.9"E (Google's own format, also in his saved notes)
+  const m = /(\d{1,2})°\s*(\d{1,2})['′]\s*([\d.]+)["″]?\s*([NS])[\s,]+(\d{1,3})°\s*(\d{1,2})['′]\s*([\d.]+)["″]?\s*([EW])/i.exec(s); if (!m) return null;
+  const v = (d, mi, se, h) => (+d + mi / 60 + se / 3600) * (/[SW]/i.test(h) ? -1 : 1); return llOk(v(m[1], m[2], m[3], m[4]), v(m[5], m[6], m[7], m[8]));
+}
+/** → { lat, lng, exact, name } when the text holds a position; { url, name } when a short link must be opened first; { query, name } for an address; {} otherwise.
+ *  Google links: !3d!4d (the place itself) or q= / ll= / destination= first; @ is only the map centre → exact: false. */
+function parseShared(raw) {
+  let s = String(raw || '').trim(); const sh = /^templenav:\/\/share\?text=([\s\S]*)$/.exec(s); if (sh) { try { s = decodeURIComponent(sh[1]); } catch (e) { s = sh[1]; } }
+  const dec = x => { try { return decodeURIComponent(x.replace(/\+/g, ' ')); } catch (e) { return x; } }, urls = s.match(/https?:\/\/[^\s<>"]+/g) || [];
+  const lines = s.split(/\r?\n/).map(x => x.trim()).filter(x => x && !/^(https?:\/\/|geo:)/i.test(x));
+  let pt = null, exact = true, name = '', query = '';
+  const g = /^geo:([^?\s]*)(?:\?(.*))?/i.exec(s); // some apps leave spaces in the label unencoded
+  if (g) {
+    const q = dec((/(?:^|&)q=([^&]*)/.exec(g[2] || '') || [])[1] || '').trim(), qm = new RegExp('^' + LL + '\\s*(?:\\((.*)\\))?$').exec(q);
+    if (qm) { pt = llOk(qm[1], qm[2]); name = qm[3] || ''; } else { const c = new RegExp('^' + LL).exec(g[1]); pt = c && llOk(c[1], c[2]); if (q) { name = q; if (!pt) query = q; } }
+  }
+  for (const u of urls) {
+    if (pt) break; const d = dec(u);
+    const a = /!3d(-?[\d.]+)!4d(-?[\d.]+)/.exec(d), b = new RegExp('[?&](?:q|query|ll|destination|daddr|center)=' + LL).exec(d), c = new RegExp('@' + LL).exec(d);
+    pt = (a && llOk(a[1], a[2])) || (b && llOk(b[1], b[2])) || null; if (!pt && c) { pt = llOk(c[1], c[2]); exact = !pt; }
+    const pl = /\/maps\/place\/([^/@?]+)/.exec(u); if (pl && !name) name = dec(pl[1]);
+    if (!pt && !query) { const q = /[?&](?:q|query)=([^&]+)/.exec(u); if (q) query = dec(q[1]); }
+  }
+  if (!pt) { const t = lines.join('\n'), x = new RegExp(LLX).exec(t); pt = dmsPt(t) || (x && llOk(x[1], x[2])); }
+  if (!name) name = lines.find(x => !new RegExp('^' + LLX + '$').test(x) && !dmsPt(x)) || query || '';
+  const short = urls.find(u => /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\//i.test(u));
+  return pt ? { ...pt, exact, name } : short ? { url: short, name } : query ? { query, name } : {};
+}
 
 // ---------- matching registry temples to map pins ----------
 const label = t => t.nameTa || t.nameEn || t.tempId || t.id;
@@ -630,6 +676,6 @@ const missing = t => CHECKS.filter(([, f]) => !f(t)).map(([k]) => k);
 
 root.Core = { norm, stripStop, hasTamil, dice, haversine, validLL, maskDigits, unzip, readXlsx, parseRegistry, parseAddress, parseKml, pinsFromCsv, pinsFromJson, parseUpload,
   newData, ensure, uid, nextId, nextTemp, blank, mergeRegistry, planPins, applyPins, suggest, mergePin, filterTemples, invalidate, uniq, completeness, missing, label, DUP_M, CHECK_TAG, ADMIN, adminKey, needsAdmin, applyAdmin, clearMapAdmin,
-  parseCsv, fold, tidyTaluks, parseContacts, ROLES, catFrom, catOf, colorKey, COLORS, linkPins, planArchive, applyArchive, pinsFromRows, DETAILS, matchScore, matchQueue, joinTwins };
+  parseCsv, fold, tidyTaluks, parseContacts, ROLES, catFrom, catOf, colorKey, COLORS, linkPins, planArchive, applyArchive, pinsFromRows, DETAILS, matchScore, matchQueue, joinTwins, parseShared };
 if (typeof module !== 'undefined') module.exports = root.Core;
 })(typeof window !== 'undefined' ? window : globalThis);

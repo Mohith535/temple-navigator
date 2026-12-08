@@ -119,5 +119,14 @@
   });
 
   // Android's file picker greys out files whose type it does not know (e.g. .kml/.kmz) — let any file be chosen; the app checks the type itself.
+  // A place sent to the app: Share → Temple Navigator (MainActivity turns the shared text into templenav://share?text=…) or a geo: link.
+  // The App plugin keeps the event until this listener exists, so a place that started the app is not lost. Needs APK v1.5 (versionCode 6).
+  safely('shared places', () => {
+    const AP = plug('App'), H = plug('CapacitorHttp'); if (!AP) return;
+    // short maps.app.goo.gl links: the final address after the redirects, plus any Google Maps links inside the page (in case it redirects by script)
+    if (H) App.resolveLink = async url => { const r = await call(H, 'request', { url, method: 'GET', connectTimeout: 10000, readTimeout: 10000 }), html = typeof r.data === 'string' ? r.data : '';
+      return [r.url || '', ...(html.match(/https:\/\/www\.google\.[a-z.]+\/maps\/[^"'\s<>\\]+/g) || []).slice(0, 5)].join('\n'); };
+    AP.addListener('appUrlOpen', e => { if (e && e.url && /^(geo:|templenav:|https?:)/i.test(e.url)) setTimeout(() => App.openShared(e.url), 300); });
+  });
   safely('file picker', () => new MutationObserver(() => document.querySelectorAll('input[type=file][accept]:not([accept^="image"])').forEach(i => i.removeAttribute('accept'))).observe(document.body, { childList: true, subtree: true }));
 })();

@@ -4,7 +4,7 @@
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '1.4.2'; // the web-code version; publish.js reads it, the update check compares it
+const VERSION = '1.5.0'; // the web-code version; publish.js reads it, the update check compares it
 const K = { demo: 'tn.v1.demo', real: 'tn.v1.real', mode: 'tn.v1.mode', set: 'tn.v1.settings' };
 const PRIORITIES = ['normal', 'high', 'very high', 'critical'], PRIO_TA = { normal: 'சாதாரணம்', high: 'அதிகம்', 'very high': 'மிக அதிகம்', critical: 'மிக அவசரம்' };
 const TXT = {
@@ -28,18 +28,36 @@ let S = Object.assign({ tiles: true, tileUrl: 'https://tile.openstreetmap.org/{z
 const t = k => (TXT[S.lang] && TXT[S.lang][k]) || TXT.en[k] || k;
 const tx = (en, ta) => S.lang === 'ta' ? ta : en; // one-off texts written in place: tx('Save', 'சேமி')
 const prio = p => tx(p, PRIO_TA[p] || p);
-let D = { demo: null, real: null }, mode = 'demo', F = { q: '' }, view = 'home', importTab = 'files', pending = null, map = null, mapReady = false, shown = 150, placing = null, matchQ = '';
+// The father sees only his real data. The fictional DEMO set (and Practice drive) is kept for testing on the PC: open the app with ?demo.
+const DEMO_OK = /[?&]demo\b/.test(location.search);
+let D = { demo: null, real: null }, mode = 'real', F = { q: '' }, view = 'home', importTab = 'files', pending = null, map = null, mapReady = false, shown = 150, placing = null, matchQ = '';
 const cur = () => D[mode];
 const load = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
 function init() {
-  D.demo = load(K.demo); if (!D.demo || D.demo.v !== 2) D.demo = window.makeDemo(); D.real = load(K.real) || Core.newData(false); Core.ensure(D.demo);
+  if (DEMO_OK) { D.demo = load(K.demo); if (!D.demo || D.demo.v !== 2) D.demo = window.makeDemo(); } else D.demo = Core.newData(true);
+  D.real = load(K.real) || Core.newData(false); Core.ensure(D.demo);
   const n0 = D.real.temples.length; Core.ensure(D.real);
   if (D.real.temples.length < n0) { // v1.4: a temple listed twice (TOTAL LIST TM0nnnnn = ITMS nnnnn) was joined — keep a copy of the data as it was, then tell him once
     const raw = localStorage.getItem(K.real); Store.Files.put(new Blob([raw], { type: 'application/json' }), { name: 'backup-before-joining-' + new Date().toISOString().slice(0, 10) + '.json', kind: 'import' })
       .then(() => { S.joinNote = n0 - D.real.temples.length; localStorage.setItem(K.set, JSON.stringify(S)); save('real'); }).catch(() => {}); // saved only once the copy exists; otherwise it is joined again next start
   }
-  mode = localStorage.getItem(K.mode) === 'real' && D.real.temples.length ? 'real' : 'demo';
-  save('demo');
+  mode = !DEMO_OK ? 'real' : localStorage.getItem(K.mode) === 'real' && D.real.temples.length ? 'real' : 'demo';
+  if (DEMO_OK) save('demo');
+}
+// The APK carries his real temple list (seed.json: the department sheet joined to his Google Maps pins, built on the PC by
+// tools/seed). It is never in app/ or on the update site, so after an online update the file is simply not there.
+let seedOffer = null;
+async function seedCheck() {
+  let j; try { const r = await fetch('seed.json', { cache: 'no-store' }); if (!r.ok) return; j = await r.json(); } catch (e) { return; }
+  if (!j || !Array.isArray(j.temples) || !j.seedId || S.seedId === j.seedId) return;
+  if (!D.real.temples.length) return useSeed(j, false);
+  seedOffer = j; if (view === 'home') render(); // he already has data: ask first (Home card)
+}
+async function useSeed(j, backupFirst) {
+  if (backupFirst) await Store.Files.put(new Blob([localStorage.getItem(K.real) || '{}'], { type: 'application/json' }), { name: 'backup-before-full-list-' + new Date().toISOString().slice(0, 10) + '.json', kind: 'import' });
+  const id = j.seedId; delete j.seedId; D.real = Core.ensure(j); S.seedId = id; seedOffer = null;
+  localStorage.setItem(K.set, JSON.stringify(S)); mode = 'real'; save('real'); F = { q: '' }; chrome(); render(); updateMap(true); fillAdmin();
+  toast(tx(`Your ${D.real.temples.length} temples are loaded`, `உங்கள் ${D.real.temples.length} கோயில்கள் ஏற்றப்பட்டன`));
 }
 function save(m) { try { localStorage.setItem(K[m || mode], JSON.stringify(D[m || mode], (k, v) => k[0] === '_' ? undefined : v)); localStorage.setItem(K.mode, mode); } catch (e) { toast('Could not save — storage is full. Export a backup in More.'); } if (window.App && App.afterSave) App.afterSave(); }
 function toast(msg) { const e = $('#toast'); e.textContent = msg; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('on'), 3200); }
@@ -53,7 +71,7 @@ function chrome() {
   $$('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   $('#q').placeholder = t('searchAll'); $('#q2').placeholder = t('search');
   const demo = mode === 'demo', off = !navigator.onLine;
-  $('#modeBtn').textContent = demo ? 'DEMO ▾' : 'REAL ▾';
+  $('#modeBtn').textContent = demo ? 'DEMO ▾' : 'REAL ▾'; $('#modeBtn').hidden = !DEMO_OK;
   const b = $('#banner'); b.hidden = !(demo || off);
   b.innerHTML = [demo ? 'DEMO DATA — NOT REAL' : '', off ? 'Offline — changes are saved on this device' : ''].filter(Boolean).join(' · ');
   const navOf = ['import', 'sub'].includes(view) ? 'more' : view; $$('#nav button').forEach(x => x.classList.toggle('on', x.dataset.v === navOf));
@@ -214,7 +232,7 @@ function endPlace(ok) {
   else { const pt = { lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6) }; App.pinChoice ? App.pinChoice(pt) : newTemple(pt); }
 }
 /** A new temple at a map point (TEMP id until it is named). */
-function newTemple(pt) { const d = cur(), x = Core.blank(d, { tempId: Core.nextTemp(d), lat: pt.lat, lng: pt.lng, sources: [{ type: 'manual', at: new Date().toISOString() }] }); d.temples.push(x); save(); updateMap(false); toast(x.tempId + ' ✓'); showTemple(x.id, true); fillAdmin(); }
+function newTemple(pt, name, tags) { const d = cur(), nm0 = (name || '').trim(), x = Core.blank(d, { tempId: Core.nextTemp(d), lat: pt.lat, lng: pt.lng, sources: [{ type: 'manual', at: new Date().toISOString() }], tags: tags || [], ...(nm0 ? (/[஀-௿]/.test(nm0) ? { nameTa: nm0 } : { nameEn: nm0 }) : {}) }); d.temples.push(x); save(); updateMap(false); toast(x.tempId + ' ✓'); showTemple(x.id, true); fillAdmin(); }
 /** Give an existing temple this map position (a temple from the sheet without one, or one whose pin was wrong). */
 function setPosition(id, pt) { const x = cur().temples.find(z => z.id === id); x.lat = pt.lat; x.lng = pt.lng; x.locVerified = false; Core.clearMapAdmin(x); save(); updateMap(false); toast(t('posSet')); showTemple(id); fillAdmin(); }
 
@@ -441,11 +459,11 @@ $('#modeBtn').onclick = () => { if (mode === 'demo' && !D.real.temples.length) {
 addEventListener('online', () => { chrome(); fillAdmin(); }); addEventListener('offline', chrome);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) fillAdmin(); }); // back from a locked screen: carry on with the village/taluk/district lookups
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (placing) endPlace(false); else closeSheet(); } });
-const start = () => { init(); chrome(); go('home'); App.afterStart && App.afterStart(); setTimeout(fillAdmin, 3000);
+const start = () => { init(); chrome(); go('home'); App.afterStart && App.afterStart(); setTimeout(fillAdmin, 3000); seedCheck();
   const native = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   // In the Android app the files come from the phone itself (and from the update folder), so no offline cache: remove any left by an older version.
   if ('serviceWorker' in navigator) { if (native) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {}); else if (location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {}); } };
 window.App = { VERSION, views: {}, TABS, ACT, start, esc, $, $$, toast, sheet, closeSheet, go, render, chrome, showTemple, refreshTab, nm, t, tx, prio, save, K,
   get D() { return D; }, get mode() { return mode; }, get cur() { return cur(); }, get S() { return S; }, saveS: () => localStorage.setItem(K.set, JSON.stringify(S)), get view() { return view; },
-  get adminRun() { return adminRun; }, fillAdmin, TXT, ckDot, newTemple, setPosition, overviewHtml, get F() { return F; }, setF: f => { F = Object.assign({ q: '' }, f); shown = 150; }, startPlace, drawOverlay, clearOverlay, dirUrl, get map() { return map; }, get mapReady() { return mapReady; }, updateMap, today: () => Plan.ymd(new Date()), PRIORITIES, get placing() { return placing; } };
+  get adminRun() { return adminRun; }, fillAdmin, DEMO_OK, get seedOffer() { return seedOffer; }, useSeed, dropSeed: () => { S.seedId = seedOffer.seedId; seedOffer = null; localStorage.setItem(K.set, JSON.stringify(S)); render(); }, TXT, ckDot, newTemple, setPosition, overviewHtml, get F() { return F; }, setF: f => { F = Object.assign({ q: '' }, f); shown = 150; }, startPlace, drawOverlay, clearOverlay, dirUrl, get map() { return map; }, get mapReady() { return mapReady; }, updateMap, today: () => Plan.ymd(new Date()), PRIORITIES, get placing() { return placing; } };
 })();

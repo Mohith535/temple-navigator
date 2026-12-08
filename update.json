@@ -1,19 +1,19 @@
 {
- "version": "1.4.2",
- "nativeMin": 5,
- "date": "2026-12-07",
+ "version": "1.5.0",
+ "nativeMin": 6,
+ "date": "2026-12-08",
  "notes": {
-  "ta": "சிறு திருத்தங்கள்: “எங்கே செல்ல” திரையில் தொடங்கும் இடம் மாறாது; செல்லும் கோயில் வழியில் மீண்டும் வராது.",
-  "en": "Small fixes: the Go-to screen keeps your chosen start, and the destination temple is no longer suggested as a stop."
+  "ta": "புதிய APK v1.5 வேண்டும்: முழுக் கோயில் பட்டியல், இடையில் நிறுத்தங்கள், அனுப்பப்பட்ட இடங்களைச் சேமித்தல்",
+  "en": "Needs the new APK v1.5: full temple list, stops on the way, save places sent to you"
  },
  "files": [
   {
    "p": "app.js",
-   "h": "cbf4940b9c4027327b5a70a5acdfe78d16eda5d8aab35d153529d2ff7c23645e"
+   "h": "a5b3a874943a1b0f48f0aaf39091f7cdc4870041f4830bfa8c85ffe71d87405b"
   },
   {
    "p": "core.js",
-   "h": "8be8b6a39bbbfffff888340d68ba0ecb01abd2bc8c55089d64b61cd7c5bf173c"
+   "h": "d80fb32d2ae84b386519988ab5f97bb9f7a9f4ca44d99165fdcf577d05f4f5e7"
   },
   {
    "p": "demo.js",
@@ -45,11 +45,11 @@
   },
   {
    "p": "native.js",
-   "h": "6d1df6260ce7660e01dc92d16c9c561e27d0081b32d5337e8eff5fa494458283"
+   "h": "859e6f3dceb850c13d9932759e31705fba57df2205baf061d772b4d9f61463e1"
   },
   {
    "p": "plan.js",
-   "h": "03f00599ba200f63215fc04ccdc2c8ecd5b0009012fef01a7030d42a8e69f29a"
+   "h": "055b546f92913c2f88f40eec10785b3edce0652c9065d99bfc1719ac5ffa4db6"
   },
   {
    "p": "route.js",
@@ -65,15 +65,15 @@
   },
   {
    "p": "sw.js",
-   "h": "76129e4b2a02761e771e166418617879c9c3c169347e593eb72e37c33f08ca21"
+   "h": "4d403b89fb98574af87e03520acd2e1281f63283d59bf9d2ed5d32203fa92339"
   },
   {
    "p": "ui-details.js",
-   "h": "3bb8eda74ed46c1709fe8d3d79d4db60cb98fd784c284d5ac9ea70f918a200f4"
+   "h": "888143b78d9188eafa7f8667f6eb853a67ad093254e3b0567462c068578f181e"
   },
   {
    "p": "ui-more.js",
-   "h": "dfe0ca2dd922c80af49e92325d78ef241787879a17d4764418b40f81f5d64b3a"
+   "h": "a59505eb6ff7a7717fff6d84a5b73b5618ddf8a9ccc15247aaa731ad6f59783f"
   },
   {
    "p": "ui-nav.js",
@@ -89,7 +89,7 @@
   },
   {
    "p": "ui-tour.js",
-   "h": "a08cfca3a2866906c05f18f8ebde71c61b0cfc8c2f47ae4bc2d39ff8d2b67eaf"
+   "h": "64487ab458056bc50bc04c3901a6615f8ddba12f41d6015274c561b954f8e983"
   },
   {
    "p": "ui-visit.js",

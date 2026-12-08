@@ -84,7 +84,7 @@ const pathCost = (M, E, pref) => order => { let at = 0, c = 0; const nd = M.dur.
 function nearestNeighbour(M, nodes) { const left = new Set(nodes), out = []; let at = 0; while (left.size) { let b = null, bd = Infinity; for (const n of left) if (M.dur[at][n] < bd) { bd = M.dur[at][n]; b = n; } out.push(b); left.delete(b); at = b; } return out; }
 /** Order nodes by preference: 'time' | 'distance' | 'balanced' | 'keep' (keep = caller's order). */
 function optimizeOrder(M, nodes, E, pref = 'time') {
-  if (pref === 'keep' || nodes.length < 3) return nodes.slice();
+  if (pref === 'keep' || nodes.length < 2) return nodes.slice(); // two stops still have two orders (start and end are fixed)
   return twoOpt(nearestNeighbour(M, nodes), pathCost(M, E, pref));
 }
 

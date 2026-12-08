@@ -274,7 +274,7 @@ Object.assign(ACT, {
 // ---------- a new pin on the map: what is it? ----------
 const isPending = x => (x.tags || []).includes('non-listed');
 A.pinChoice = pt => {
-  S.pt = pt; const n = d().temples.filter(x => x.lat == null && !x.archived).length;
+  S.pt = pt; S.shared = null; const n = d().temples.filter(x => x.lat == null && !x.archived).length;
   A.sheet(`<div class="row sp"><h2 style="margin:0 0 8px">📍 ${Le('pinQ')}</h2><button class="btn sm" data-act="closeSheet">${Le('close')}</button></div>
    <button class="bigopt" data-act="pcNew"><i>➕</i><b>${Le('pinNew')}</b><span>${Le('pinNewS')}</span></button>
    ${n ? `<button class="bigopt" data-act="pcList"><i>📋</i><b>${Le('pinList')}</b><span>${esc(L('pinListS').replace('{n}', n))}</span></button>` : ''}
@@ -283,12 +283,37 @@ A.pinChoice = pt => {
 const kmFrom = x => Plan.haversine(S.pt.lat, S.pt.lng, x.lat, x.lng) / 1000;
 Object.assign(ACT, {
   pcNew: () => { A.closeSheet(); A.newTemple(S.pt); },
-  pcList: () => A.pickTemple(L('chooseTemple'), x => A.setPosition(x.id, S.pt), x => x.lat == null && !x.archived, (a, b) => isPending(b) - isPending(a) || nm(a).localeCompare(nm(b), 'ta')),
+  pcList: () => A.pickTemple(L('chooseTemple'), x => { A.setPosition(x.id, S.pt); roughTag(x.id); }, x => x.lat == null && !x.archived, (a, b) => sim(b) - sim(a) || isPending(b) - isPending(a) || nm(a).localeCompare(nm(b), 'ta')),
   pcOld: () => A.pickTemple(L('chooseTemple'), x => {
     A.sheet(`<h2 style="margin:0 0 4px">${esc(nm(x))}</h2><div class="mute">${esc(L('kmAway').replace('{n}', kmFrom(x).toFixed(1)))}</div>
       <button class="bigopt" data-act="pcMove" data-id="${x.id}"><i>📍</i><b>${Le('moveHere')}</b></button><button class="bigopt" data-act="open" data-id="${x.id}"><i>📝</i><b>${Le('openDet')}</b></button>`);
   }, x => x.lat != null && !x.archived, (a, b) => kmFrom(a) - kmFrom(b), '', x => [x.village, L('kmAway').replace('{n}', kmFrom(x).toFixed(1))].filter(Boolean).join(' · ')),
-  pcMove: e => { const x = T(e.dataset.id); if (x.locVerified && !confirm(L('moveVerQ'))) return; A.setPosition(x.id, S.pt); },
+  pcMove: e => { const x = T(e.dataset.id); if (x.locVerified && !confirm(L('moveVerQ'))) return; A.setPosition(x.id, S.pt); roughTag(x.id); },
+});
+
+// ---------- a place sent to the app (Share → Temple Navigator, a geo: link; see native.js and MainActivity) ----------
+// The temple named in the message is offered first; a position that is only a map centre or an address search is tagged "check location".
+const sim = x => S.shared && S.shared.name && x.nameTa ? Core.matchScore(x, { nameTa: S.shared.name, nameEn: S.shared.name }, []).n : 0;
+const roughTag = id => { const x = T(id); if (S.shared && !S.shared.exact && x && !x.tags.includes(Core.CHECK_TAG)) { x.tags.push(Core.CHECK_TAG); A.save(); } };
+A.openShared = async raw => {
+  let p = Core.parseShared(raw);
+  if (p.lat == null && p.url && A.resolveLink) { A.toast(ta() ? 'இணைப்பைத் திறக்கிறது…' : 'Opening the link…'); const fin = await A.resolveLink(p.url).catch(() => ''); const q = fin ? Core.parseShared(fin) : {}; if (q.lat != null || q.query) p = { ...q, name: p.name || q.name }; }
+  if (p.lat == null && p.query) { try { const r = (await Route.geocode(p.query))[0]; if (r) p = { lat: r.lat, lng: r.lng, exact: false, name: p.name }; } catch (e) { /* no internet: told below */ } }
+  if (p.lat == null) return A.toast(ta() ? 'இந்தச் செய்தியிலிருந்து இடத்தைப் படிக்க முடியவில்லை. வரைபடத்தில் நீங்களே குறிக்கவும்.' : 'Could not read a place from this message. Mark it on the map yourself.');
+  S.pt = { lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6) }; S.shared = p;
+  const n = d().temples.filter(x => x.lat == null && !x.archived).length, near = d().temples.filter(x => x.lat != null && !x.archived && kmFrom(x) < 0.15);
+  A.sheet(`<div class="row sp"><h2 style="margin:0 0 4px">📍 ${esc(ta() ? 'உங்களுக்கு அனுப்பப்பட்ட இடம்' : 'A place sent to you')}</h2><button class="btn sm" data-act="closeSheet">${Le('close')}</button></div>
+   <div class="ctn">${esc(p.name || `${S.pt.lat}, ${S.pt.lng}`)}</div>
+   ${p.exact ? '' : `<div class="warn">${esc(ta() ? 'இது தோராயமான இடம். அங்கு சென்றதும் சரிபார்க்கவும்.' : 'This position is approximate. Check it when you are there.')}</div>`}
+   ${near.length ? `<div class="warn">${esc(ta() ? 'இந்த இடத்தில் ஏற்கெனவே: ' : 'Already at this spot: ')}${near.slice(0, 3).map(x => `<button class="lnk" data-act="open" data-id="${x.id}">${esc(nm(x))}</button>`).join(' · ')}</div>` : ''}
+   ${n ? `<button class="bigopt" data-act="pcList"><i>📋</i><b>${Le('pinList')}</b><span>${esc(L('pinListS').replace('{n}', n))}</span></button>` : ''}
+   <button class="bigopt" data-act="shNew"><i>➕</i><b>${esc(ta() ? 'புதிய கோயிலாகச் சேமி' : 'Save as a new temple')}</b><span>${esc(p.name || L('pinNewS'))}</span></button>
+   <button class="bigopt" data-act="pcOld"><i>✏️</i><b>${Le('pinOld')}</b><span>${Le('pinOldS')}</span></button>
+   <button class="bigopt" data-act="shGo"><i>▶</i><b>${esc(ta() ? 'அங்கே செல்ல வழி காட்டு' : 'Show me the way there')}</b><span>${esc(ta() ? 'சேமிக்காமல்' : 'Without saving')}</span></button>`);
+};
+Object.assign(ACT, {
+  shNew: () => { A.closeSheet(); A.newTemple(S.pt, S.shared && S.shared.name, S.shared && !S.shared.exact ? [Core.CHECK_TAG] : []); },
+  shGo: () => A.routeTo({ lat: S.pt.lat, lng: S.pt.lng, label: (S.shared && S.shared.name) || (ta() ? 'அனுப்பப்பட்ட இடம்' : 'Shared place') }),
 });
 
 // ---------- pending temples (the sheet's pending list): what is still missing ----------
@@ -327,9 +352,13 @@ Object.assign(ACT, {
 
 // ---------- Home: update banner, what is coming up, things to finish ----------
 const UP = { info: null };
-A.homeTop = () => { const u = UP.info, j = A.S.joinNote;
-  return (j ? `<div class="card upd"><b>📋 ${esc(L('joinNote').replace('{n}', j))}</b><p class="mute">${Le('joinNote2')}</p><button class="btn primary big wide" data-act="joinOk">${Le('okBtn')} ✓</button></div>` : '') + (u && u.newer ? `<div class="updbar"><div><b>⬆ ${esc(L('updNew').replace('{v}', u.version))}</b><div>${Le('updData')}</div></div><button class="btn big" data-act="updNow">${Le('updNow')}</button></div>` : ''); };
+A.homeTop = () => { const u = UP.info, j = A.S.joinNote, s = A.seedOffer;
+  return (s ? `<div class="card upd"><b>📋 ${esc(ta() ? `உங்கள் முழுக் கோயில் பட்டியல் தயார்: ${s.temples.length} கோயில்கள், OKP / நிர்வாகம் / பரம்பரை / EO விவரங்கள், தொடர்பு எண்கள், வரைபட இடங்களுடன்.` : `Your full temple list is ready: ${s.temples.length} temples with OKP / Nirvagam / Parambarai / EO details, contact numbers and map positions.`)}</b>
+     <p class="mute">${esc(ta() ? `இது இந்த போனில் உள்ள ${A.D.real.temples.length} கோயில்களுக்குப் பதிலாக வரும். இப்போதுள்ள தரவின் நகல் முதலில் சேமிக்கப்படும் (மேலும் → அமைப்புகள் → Original import files).` : `It replaces the ${A.D.real.temples.length} temples on this phone. A copy of the current data is saved first (More → Settings → Original import files).`)}</p>
+     <button class="btn primary big wide" data-act="seedYes">✓ ${esc(ta() ? 'முழுப் பட்டியலை ஏற்று' : 'Load the full list')}</button><button class="btn big wide" style="margin-top:8px" data-act="seedNo">${esc(ta() ? 'வேண்டாம், இப்போதுள்ளதே போதும்' : 'No, keep what I have')}</button></div>` : '') + (j ? `<div class="card upd"><b>📋 ${esc(L('joinNote').replace('{n}', j))}</b><p class="mute">${Le('joinNote2')}</p><button class="btn primary big wide" data-act="joinOk">${Le('okBtn')} ✓</button></div>` : '') + (u && u.newer ? `<div class="updbar"><div><b>⬆ ${esc(L('updNew').replace('{v}', u.version))}</b><div>${Le('updData')}</div></div><button class="btn big" data-act="updNow">${Le('updNow')}</button></div>` : ''); };
 ACT.joinOk = () => { delete A.S.joinNote; A.saveS(); A.render(); };
+ACT.seedYes = async () => { try { await A.useSeed(A.seedOffer, true); } catch (e) { toast((ta() ? 'ஏற்ற முடியவில்லை: ' : 'Could not load: ') + e.message); } };
+ACT.seedNo = () => { if (confirm(ta() ? 'முழுப் பட்டியல் இல்லாமல் தொடரவா?' : 'Carry on without the full list?')) A.dropSeed(); };
 function upcoming(from, days) {
   const D = d(), to = Plan.addDays(from, days), all = D.temples.filter(x => !x.archived);
   return [...Plan.festivalsBetween(all, from, to).map(e => ({ date: e.date, x: e.t, what: '🎉 ' + fname(e.f), approx: e.approx })),
