@@ -53,7 +53,7 @@ A.views.home = () => {
   const fest = P.festivalsBetween(all, t0, P.addDays(t0, 30)), tours = D.plans.filter(p => p.type === 'tour' && p.status !== 'cancelled' && P.addDays(p.date, (p.days || []).length - 1) >= t0).sort((a, b) => a.date.localeCompare(b.date));
   const vis = plan ? plan.stops.map(s => D.visits.find(v => v.templeId === s.templeId && v.date === plan.date && v.planId === plan.id)).filter(Boolean) : [], done = vis.filter(v => v.status === 'completed').length, open = plan ? openStops(plan) : [], next = open[0];
   const empty = A.mode === 'real' && !all.length, noLoc = all.filter(x => x.lat == null).length, temp = all.filter(x => x.tempId && !x.nameVerified).length, unv = all.filter(x => !x.locVerified || !x.nameVerified).length, chk = all.filter(x => x.tags.includes(Core.CHECK_TAG)).length;
-  const L = A.t, n = (s, v) => esc(L(s).replace('{n}', v)), ckTile = k => { const c = all.filter(x => Core.colorKey(x) === k).length; return c ? `<button class="stat ckt" style="border-top:6px solid ${Core.COLORS[k]}" ${ft({ ck: k })}><b>${c}</b><span>${esc(L('c_' + k))}</span></button>` : ''; };
+  const L = A.t, n = (s, v) => esc(L(s).replace('{n}', v)), ckTile = k => { const c = all.filter(x => Core.inCat(x, k)).length; return c ? `<button class="stat ckt" style="border-top:6px solid ${Core.COLORS[k]}" ${ft({ ck: k })}><b>${c}</b><span>${esc(L('c_' + k))}</span></button>` : ''; };
   const mine = all.filter(x => Core.catOf(x).mine).length;
   $('#v-home').innerHTML = `${A.homeTop ? A.homeTop() : ''}<h2 class="hello">${A.mode === 'demo' ? esc(L('hDemo')) : esc(L('hello'))} <span class="mute">${new Date().toLocaleDateString(A.S.lang === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span></h2>
    ${A.mode === 'demo' ? `<div class="warn"><b>DEMO DATA — NOT REAL.</b> ${esc(L('demoWarn'))}</div>` : ''}
@@ -66,7 +66,7 @@ A.views.home = () => {
    <h3 class="sec">${esc(L('needAtt'))}</h3>
    <div class="grid">${tile(od, esc(L('overdue')), 'data-act="goPlan"', od ? 'hot' : '')}${tile(missed.length, esc(L('missedV')), 'data-act="goPlan"', missed.length ? 'hot' : '')}${tile(fus.length, esc(L('fuOpen')), 'data-act="goSub" data-s="followups"', fus.length ? 'hot' : '')}</div>
    <h3 class="sec">${esc(L('myTemples'))}</h3>
-   <div class="grid">${mine ? `<button class="stat ckt" style="border-top:6px solid ${Core.COLORS.mine}" ${ft({ mine: 1 })}><b>${mine}</b><span>${esc(L('allMine'))}</span></button>` : ''}${['mine', 'okp', 'nirvagam', 'parampara', 'eo'].map(ckTile).join('')}${tile(all.length, esc(L('allTemples')), ft({}))}</div>
+   <div class="grid">${mine ? `<button class="stat ckt" style="border-top:6px solid ${Core.COLORS.mine}" ${ft({ mine: 1 })}><b>${mine}</b><span>${esc(L('allMine'))}</span></button>` : ''}${['okp', 'nirvagam', 'parampara', 'eo'].map(ckTile).join('')}${tile(all.length, esc(L('allTemples')), ft({}))}</div>
    ${A.homeCheck ? A.homeCheck(all) : ''}
    ${noLoc || temp || unv || A.adminRun ? `<div class="card"><h3 style="margin:0 0 6px">${esc(L('dataCheck'))}</h3>
      <div id="adminProg" class="prog"${A.adminRun ? '' : ' hidden'}>${A.adminRun ? esc(L('adminRun').replace('{a}', A.adminRun.done).replace('{b}', A.adminRun.total)) : ''}</div>

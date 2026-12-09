@@ -4,7 +4,7 @@
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '1.5.0'; // the web-code version; publish.js reads it, the update check compares it
+const VERSION = '1.5.1'; // the web-code version; publish.js reads it, the update check compares it
 const K = { demo: 'tn.v1.demo', real: 'tn.v1.real', mode: 'tn.v1.mode', set: 'tn.v1.settings' };
 const PRIORITIES = ['normal', 'high', 'very high', 'critical'], PRIO_TA = { normal: 'சாதாரணம்', high: 'அதிகம்', 'very high': 'மிக அதிகம்', critical: 'மிக அவசரம்' };
 const TXT = {
@@ -119,7 +119,8 @@ function row(x) {
   if (x.direct) bs.push(`<span class="badge b-gold">${t('direct')}</span>`, dueBadge(x)); if (x.special) bs.push(`<span class="badge b-bad">${t('special')}</span>`);
   if (x.lat == null) bs.push(`<span class="badge b-bad">${t('noloc')}</span>`); else if (!x.nameVerified || !x.locVerified) bs.push(`<span class="badge b-warn">${tx('needs check', 'சரிபார்க்க வேண்டும்')}</span>`);
   if (x.archived) bs.push(`<span class="badge">${tx('archived', 'காப்பகத்தில்')}</span>`);
-  const sub = x.nameTa && x.nameEn ? x.nameEn : '', ck = Core.colorKey(x);
+  const sub = x.nameTa && x.nameEn ? x.nameEn : '', ck = Core.colorKey(x), cat = Core.catOf(x);
+  bs.unshift(...['nirvagam', 'parampara', 'okp', 'eo'].filter(k => k !== ck && cat[k]).map(k => `<span class="badge" style="padding-left:12px;box-shadow:inset 5px 0 0 ${Core.COLORS[k]}">${esc(t('c_' + k))}</span>`)); // every category it belongs to, not only the colour's
   if (ck !== 'other') bs.unshift(`<span class="badge ckb" style="background:${Core.COLORS[ck]};border-color:${Core.COLORS[ck]};color:${ck === 'nirvagam' ? '#2a2100' : '#fff'}">${esc(t('c_' + ck))}</span>`);
   return `<button class="t${Core.catOf(x).mine ? ' mine' : ''}" style="border-left:7px solid ${Core.COLORS[ck]}" data-act="open" data-id="${x.id}"><div class="m"><div class="n">${esc(nm(x))}</div><div class="s">${esc([sub, x.village + (x.villageGuessed ? ' (?)' : ''), x.taluk, x.district].filter(Boolean).join(' · ') || (Core.needsAdmin(x) ? t('willFill') : tx('No village recorded', 'கிராமம் பதிவு இல்லை')))}</div>${bs.join('')}</div></button>`;
 }

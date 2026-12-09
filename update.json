@@ -1,19 +1,19 @@
 {
- "version": "1.5.0",
+ "version": "1.5.1",
  "nativeMin": 6,
- "date": "2026-12-08",
+ "date": "2026-12-09",
  "notes": {
-  "ta": "புதிய APK v1.5 வேண்டும்: முழுக் கோயில் பட்டியல், இடையில் நிறுத்தங்கள், அனுப்பப்பட்ட இடங்களைச் சேமித்தல்",
-  "en": "Needs the new APK v1.5: full temple list, stops on the way, save places sent to you"
+  "ta": "வகைவாரி எண்ணிக்கை சரி செய்யப்பட்டது: நிர்வாகம், பரம்பரை, OKP கட்டங்கள் இப்போது தாளில் உள்ள எல்லாக் கோயில்களையும் காட்டும் (EO கோயில்கள் உட்பட). ஒருவரே இருமுறை பதிவான தொடர்புகள் ஒன்றாக்கப்பட்டன.",
+  "en": "Category counts fixed: the நிர்வாகம், பரம்பரை and OKP tiles now list every temple from the sheet, including EO-run ones. Contacts written twice for the same person are merged."
  },
  "files": [
   {
    "p": "app.js",
-   "h": "a5b3a874943a1b0f48f0aaf39091f7cdc4870041f4830bfa8c85ffe71d87405b"
+   "h": "a0517cb9d3a55822a7da906b00d5fb0f4a2551ac648d0fd077f0c51859d12053"
   },
   {
    "p": "core.js",
-   "h": "d80fb32d2ae84b386519988ab5f97bb9f7a9f4ca44d99165fdcf577d05f4f5e7"
+   "h": "e25ee5805ac3932ce43fa21ea1a548dd65bf03de41f16fb5572105899d059222"
   },
   {
    "p": "demo.js",
@@ -65,11 +65,11 @@
   },
   {
    "p": "sw.js",
-   "h": "4d403b89fb98574af87e03520acd2e1281f63283d59bf9d2ed5d32203fa92339"
+   "h": "3f74cbe08a055f6a21abc5251f8ddb5d06887f6b4aa787d67b60660ca1b53109"
   },
   {
    "p": "ui-details.js",
-   "h": "888143b78d9188eafa7f8667f6eb853a67ad093254e3b0567462c068578f181e"
+   "h": "f31c645a2bc5330493298bf91f7b2837b163ee915448bfffc5a6925af2c0b0da"
   },
   {
    "p": "ui-more.js",
@@ -81,7 +81,7 @@
   },
   {
    "p": "ui-plan.js",
-   "h": "03e803b38961d11959386b6419103316df31d2f64b5261ad8601f29248b63b55"
+   "h": "cedec28a38594682fd93335d2e0f27b8e9044aa15b22beefe3d32fc4d2304084"
   },
   {
    "p": "ui-temple.js",

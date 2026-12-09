@@ -106,7 +106,8 @@ async function readXlsx(u8) {
       if (Object.keys(cells).length) rows.push({ r: +/r="(\d+)"/.exec(head)[1], c: cells });
       i = end;
     }
-    sheets.push({ name, rows });
+    const merges = [...xml.matchAll(/<mergeCell ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g)].map(m => ({ c0: colIdx(m[1]), r0: +m[2], c1: colIdx(m[3]), r1: +m[4] }));
+    sheets.push({ name, rows, merges });
   }
   return sheets;
 }
@@ -235,6 +236,7 @@ function parseRegistry(sheets) {
         for (const i of Object.keys(c)) if (!used.has(+i)) skipped.add(k.hdr[i] ? squash(k.hdr[i]).slice(0, 30) : `(unlabelled column ${+i + 1})`);
       } else if (k.kind === 'village') {
         if (c[k.id - 1]) village = c[k.id - 1].replace(/[,\s]+$/, '');
+        else if ((sh.merges || []).some(m => m.c0 === k.id - 1 && m.r0 === r)) village = ''; // an empty merged cell: Excel shows no village for its rows
         const nm = splitName(c[col(/திருக்கோ/)]);
         const note = c[k.id + 2] || '', tags = ['village-list']; // the INSPECTOR column sometimes names the scheme
         if (/\bokp\b/i.test(note)) tags.push('okp'); if (/நிர்வாகத்திட்டம்/.test(note)) tags.push('administration-scheme'); if (/பரம்பரை/.test(note)) tags.push('hereditary');
@@ -403,6 +405,20 @@ function sheetContacts(d) {
     t.contactsParsed = 2; if (t.contacts.length) continue;
     t.contacts = parseContacts(t.contactText, catOf(t).okp ? 'poosari' : 'other').map(c => ({ id: uid(d, 'c'), ...c, remarks: '', active: true, from: 'sheet', updated: '' }));
   }
+  for (const t of d.temples) if (t.contacts.length > 1) t.contacts = foldContacts(t.contacts);
+}
+/** One person is often written in two sheets ("நிர்வாகி ராமன் - 98…" and "ராமன் 98…"). Sheet contacts he never edited that share a
+ *  number, with the same name or one without a name, become one. Two different names on one phone are left as two. */
+function foldContacts(list) {
+  const out = [], raw = c => c.from === 'sheet' && !c.updated;
+  for (const c of list) {
+    const nums = [c.phone, c.alt].filter(Boolean);
+    const o = raw(c) && out.find(o => raw(o) && [o.phone, o.alt].some(p => p && nums.includes(p)) && (!o.name || !c.name || o.name === c.name));
+    const all = o ? [...new Set([o.phone, o.alt, ...nums].filter(Boolean))] : [];
+    if (!o || all.length > 2) { out.push(c); continue; }
+    o.name = o.name || c.name; if (o.role === 'other') o.role = c.role; o.alt = all.find(p => p !== o.phone) || '';
+  }
+  return out;
 }
 
 // ---------- who looks after a temple, and its scheme: this sets the temple's colour everywhere ----------
@@ -420,6 +436,9 @@ function colorKey(t) {
   if (c.okp) return 'okp'; if (c.eo) return 'eo';
   return c.nirvagam ? 'nirvagam' : c.parampara ? 'parampara' : 'other';
 }
+// The Home tiles and the filter list a category the way the sheet does: an EO-run நிர்வாகம் temple is red on the map
+// but is still one of the நிர்வாகம் temples. Only "other" (no category at all) goes by colour.
+const inCat = (t, k) => k === 'other' ? colorKey(t) === 'other' : !!catOf(t)[k];
 const COLORS = { mine: '#1e8e3e', okp: '#1565c0', nirvagam: '#f2b705', parampara: '#8d5524', eo: '#d32f2f', other: '#8a8f98' };
 const uid = (d, p) => p + (++d.seq.x).toString(36) + Date.now().toString(36).slice(-4);
 const nextId = d => 'T-' + String(++d.seq.id).padStart(4, '0');
@@ -658,7 +677,7 @@ function filterTemples(list, f) {
     if (f.tag && !t.tags.includes(f.tag)) return false;
     if (f.direct && !t.direct) return false;
     if (f.mine && !catOf(t).mine) return false;
-    if (f.ck && colorKey(t) !== f.ck) return false;
+    if (f.ck && !inCat(t, f.ck)) return false;
     if (f.special && !t.special) return false;
     if (f.unverified && t.locVerified && t.nameVerified) return false;
     if (f.noloc && t.lat != null) return false;
@@ -676,6 +695,6 @@ const missing = t => CHECKS.filter(([, f]) => !f(t)).map(([k]) => k);
 
 root.Core = { norm, stripStop, hasTamil, dice, haversine, validLL, maskDigits, unzip, readXlsx, parseRegistry, parseAddress, parseKml, pinsFromCsv, pinsFromJson, parseUpload,
   newData, ensure, uid, nextId, nextTemp, blank, mergeRegistry, planPins, applyPins, suggest, mergePin, filterTemples, invalidate, uniq, completeness, missing, label, DUP_M, CHECK_TAG, ADMIN, adminKey, needsAdmin, applyAdmin, clearMapAdmin,
-  parseCsv, fold, tidyTaluks, parseContacts, ROLES, catFrom, catOf, colorKey, COLORS, linkPins, planArchive, applyArchive, pinsFromRows, DETAILS, matchScore, matchQueue, joinTwins, parseShared };
+  parseCsv, fold, tidyTaluks, parseContacts, ROLES, catFrom, catOf, colorKey, inCat, COLORS, linkPins, planArchive, applyArchive, pinsFromRows, DETAILS, matchScore, matchQueue, joinTwins, parseShared };
 if (typeof module !== 'undefined') module.exports = root.Core;
 })(typeof window !== 'undefined' ? window : globalThis);

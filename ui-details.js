@@ -21,7 +21,7 @@ Object.assign(A.TXT.en, {
   pickPh: 'Type a name or village…', noMatch: 'No temple found.', aTemple: 'A temple…', startTemple: 'Start from which temple?', endTemple: 'End at which temple?', startTempleGone: 'That temple has no map location any more — choose another start or end.',
   hello: 'Vanakkam', hDemo: 'Practice (demo) mode', demoWarn: 'This is practice data. Switch to REAL with the button at the top right.', startHere: 'Start here', startText: 'Your temple list is empty. Import the department spreadsheet and your map pins.', openImport: 'Open import',
   today: 'Today', planned: 'planned', doneN: 'done', leftN: 'left', routeN: 'route', nextT: 'Next', startRoute: 'Start route ({n} temples)', allDone: 'All visits done', openPlan: 'Open today’s plan', noPlan: 'No plan for today yet.', planToday: 'Plan today',
-  findTemple: 'Find temple', goSomewhere: 'Go to…', needAtt: 'Needs attention', overdue: 'Overdue', missedV: 'Missed visits', fuOpen: 'Follow-ups', myTemples: 'Temples by colour', allMine: 'All inspector temples', allTemples: 'All temples',
+  findTemple: 'Find temple', goSomewhere: 'Go to…', needAtt: 'Needs attention', overdue: 'Overdue', missedV: 'Missed visits', fuOpen: 'Follow-ups', myTemples: 'Temples by type', allMine: 'All inspector temples', allTemples: 'All temples',
   dataCheck: 'To check', chkSpotN: '{n} pins saved at a village, not at the temple', noLocN: '{n} temples without a map location', tempN: '{n} temples with a temporary name', unvN: '{n} not checked on site', tours: 'Tours', templesW: 'temples',
   catTitle: 'Who looks after it', catEdit: 'Change', catMine: 'Inspector (my own temple)', catEo: 'Executive Officer (EO)', catNone: 'Neither / not known', eoName: 'EO name / office', schemes: 'Scheme (tick all that apply)',
   s_okp: 'OKP (Oru Kala Pooja)', s_nirvagam: 'Nirvagam (administration scheme)', s_parampara: 'Parambarai (hereditary trustee)', catSheet: 'Back to what the sheet says', catEdited: 'changed by you on {d}', catSaved: 'Saved — the map colour is updated',
@@ -50,7 +50,7 @@ Object.assign(A.TXT.ta, {
   pickPh: 'பெயர் அல்லது கிராமம் தட்டச்சு செய்யவும்…', noMatch: 'கோயில் கிடைக்கவில்லை.', aTemple: 'ஒரு கோயில்…', startTemple: 'எந்தக் கோயிலிலிருந்து தொடங்க?', endTemple: 'எந்தக் கோயிலில் முடிக்க?', startTempleGone: 'அந்தக் கோயிலுக்கு இப்போது வரைபட இடம் இல்லை — வேறு தொடக்கம் அல்லது முடிவைத் தேர்ந்தெடுக்கவும்.',
   hello: 'வணக்கம்', hDemo: 'பயிற்சி (டெமோ) முறை', demoWarn: 'இது பயிற்சித் தரவு. மேலே வலதுபுறம் உள்ள பொத்தானால் REAL-க்கு மாறவும்.', startHere: 'இங்கிருந்து தொடங்கவும்', startText: 'உங்கள் கோயில் பட்டியல் காலியாக உள்ளது. துறையின் Excel கோப்பையும் வரைபடக் குறிகளையும் இறக்குமதி செய்யவும்.', openImport: 'இறக்குமதியைத் திற',
   today: 'இன்று', planned: 'திட்டம்', doneN: 'முடிந்தது', leftN: 'மீதம்', routeN: 'பயணம்', nextT: 'அடுத்து', startRoute: 'பயணம் தொடங்கு ({n} கோயில்கள்)', allDone: 'எல்லா ஆய்வுகளும் முடிந்தன', openPlan: 'இன்றைய திட்டத்தைத் திற', noPlan: 'இன்றைக்கு இன்னும் திட்டம் இல்லை.', planToday: 'இன்றைய திட்டம் போடு',
-  findTemple: 'கோயில் தேடு', goSomewhere: 'எங்கே செல்ல…', needAtt: 'கவனிக்க வேண்டியவை', overdue: 'தாமதம்', missedV: 'தவறிய ஆய்வுகள்', fuOpen: 'தொடர் பணிகள்', myTemples: 'நிறவாரியாகக் கோயில்கள்', allMine: 'ஆய்வர் — எல்லாம்', allTemples: 'எல்லாக் கோயில்',
+  findTemple: 'கோயில் தேடு', goSomewhere: 'எங்கே செல்ல…', needAtt: 'கவனிக்க வேண்டியவை', overdue: 'தாமதம்', missedV: 'தவறிய ஆய்வுகள்', fuOpen: 'தொடர் பணிகள்', myTemples: 'வகைவாரியாகக் கோயில்கள்', allMine: 'ஆய்வர் — எல்லாம்', allTemples: 'எல்லாக் கோயில்',
   dataCheck: 'சரிபார்க்க வேண்டியவை', chkSpotN: '{n} குறிகள் கோயிலில் அல்ல, கிராமத்தில் சேமிக்கப்பட்டுள்ளன', noLocN: '{n} கோயில்களுக்கு வரைபட இடம் இல்லை', tempN: '{n} கோயில்களுக்குத் தற்காலிகப் பெயர்', unvN: '{n} நேரில் சரிபார்க்கப்படவில்லை', tours: 'சுற்றுப்பயணங்கள்', templesW: 'கோயில்கள்',
   catTitle: 'பொறுப்பு மற்றும் வகை', catEdit: 'மாற்று', catMine: 'ஆய்வர் (என் நேரடிப் பொறுப்பு)', catEo: 'செயல் அலுவலர் (EO)', catNone: 'இரண்டும் இல்லை / தெரியவில்லை', eoName: 'EO பெயர் / அலுவலகம்', schemes: 'திட்டம் (பொருந்தும் அனைத்தையும் டிக் செய்யவும்)',
   s_okp: 'OKP (ஒருகால பூஜை)', s_nirvagam: 'நிர்வாகம் (நிர்வாகத் திட்டம்)', s_parampara: 'பரம்பரை (பரம்பரை அறங்காவலர்)', catSheet: 'பட்டியலில் உள்ளபடி மாற்று', catEdited: '{d} அன்று நீங்கள் மாற்றியது', catSaved: 'சேமிக்கப்பட்டது — வரைபட நிறம் மாறியது',
@@ -406,15 +406,17 @@ async function check() {
 const notes = u => { const n = u && u.notes && (u.notes[A.S.lang] || u.notes.en); return n ? `<div class="mute"><b>${Le('updWhat')}:</b> ${esc(n)}</div>` : ''; };
 A.updCard = () => `<div class="card upd"><h3 style="margin:0 0 4px">⬆ ${Le('upd')}</h3><div class="mute">${esc(L('updCur').replace('{v}', A.VERSION))}</div><div id="updMsg">${UP.info ? UP.info.newer ? `<p><b>${esc(L('updNew').replace('{v}', UP.info.version))}</b></p>${notes(UP.info)}` : `<p>${Le('updNone')}</p>` : ''}</div>
   ${UP.info && UP.info.newer ? `<button class="btn primary big wide" data-act="updNow">⬇ ${Le('updNow')}</button>` : `<button class="btn big wide" data-act="updCheck">🔄 ${Le('updCheck')}</button>`}</div>`;
-const updErr = x => navigator.onLine === false || /fetch|network|load failed/i.test(x.message) ? L('updOffline') : L('updFail').replace('{e}', x.message);
+const updErr = x => x.message === L('updApk') ? x.message : navigator.onLine === false || /fetch|network|load failed/i.test(x.message) ? L('updOffline') : L('updFail').replace('{e}', x.message.replace(/[.\s]+$/, '')); // "needs the new APK" is not a failure to retry later
 Object.assign(ACT, {
   updCheck: async e => { e.disabled = true; e.textContent = L('updChecking'); try { await check(); } catch (x) { toast(updErr(x)); } A.render(); },
   updNow: async () => {
-    A.sheet(`<h2>⬇ ${Le('updNow')}</h2><div class="bar"><i id="updBar" style="width:2%"></i></div><p id="updTxt" class="mute">${Le('updChecking')}</p><p>${Le('updData')}</p><p class="mute">${Le('updWait')}</p>`);
+    A.sheet(`<h2>⬇ ${Le('updNow')}</h2><div class="bar"><i id="updBar" style="width:2%"></i></div><p id="updTxt" class="mute">${Le('updChecking')}</p><p>${Le('updData')}</p><p id="updWait" class="mute">${Le('updWait')}</p>`);
     try {
       const u = await check(); if (!u.newer) { A.closeSheet(); toast(L('updNone')); A.render(); return; }
       await A.updater.apply(u, (a, b) => { const bar = $('#updBar'), t = $('#updTxt'); if (bar) bar.style.width = Math.round(100 * a / b) + '%'; if (t) t.textContent = L('updGet').replace('{a}', a).replace('{b}', b); });
-    } catch (x) { $('#updTxt') ? $('#updTxt').outerHTML = `<div class="warn err">${esc(updErr(x))}</div>` : toast(updErr(x)); }
+    } catch (x) { // the app will not restart now: drop "please wait" and the bar, offer Close
+      const w = $('#updWait'), bar = $('#updBar'); if (bar) bar.parentElement.remove(); if (w) w.outerHTML = `<button class="btn big wide" data-act="closeSheet">${Le('close')}</button>`;
+      $('#updTxt') ? $('#updTxt').outerHTML = `<div class="warn err">${esc(updErr(x))}</div>` : toast(updErr(x)); }
   },
 });
 
