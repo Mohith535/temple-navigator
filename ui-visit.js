@@ -30,24 +30,25 @@ const V = A.V = {
 const inProgress = id => d().visits.find(v => v.templeId === id && v.status === 'in-progress');
 
 // ---------- Inspect tab ----------
-const PRESETS = () => [['', tx('Not configured', 'அமைக்கவில்லை')], [1, tx('Daily (1 day)', 'தினமும் (1 நாள்)')], [7, tx('Weekly (7 days)', 'வாரம் ஒருமுறை (7 நாள்)')], [30, tx('Monthly (30 days)', 'மாதம் ஒருமுறை (30 நாள்)')], ['custom', tx('Custom number of days…', 'வேறு எண்ணிக்கை நாட்கள்…')]];
+const PRESETS = () => [['', tx('Not configured', 'அமைக்கவில்லை')], [1, tx('Daily (1 day)', 'தினமும் (1 நாள்)')], [7, tx('Weekly (7 days)', 'வாரம் ஒருமுறை (7 நாள்)')], [30, tx('Monthly (30 days)', 'மாதம் ஒருமுறை (30 நாள்)')], [90, tx('Every 3 months (90 days)', '3 மாதத்துக்கு ஒருமுறை (90 நாள்)')], [180, tx('Every 6 months (180 days)', '6 மாதத்துக்கு ஒருமுறை (180 நாள்)')], [365, tx('Yearly (365 days)', 'ஆண்டுக்கு ஒருமுறை (365 நாள்)')], ['custom', tx('Custom number of days…', 'வேறு எண்ணிக்கை நாட்கள்…')]];
 const STATE = { overdue: ['overdue', 'தாமதம்'], due: ['due today', 'இன்று'], upcoming: ['upcoming', 'வரவிருக்கிறது'] };
 TABS.splice(1, 0, { id: 'inspect', label: 'Inspect', render(x, el) {
-  const D = d(), info = Plan.dueInfo(x, D.visits, today()), f = x.insp.freqDays, preset = [1, 7, 30].includes(f) ? f : f ? 'custom' : '';
+  const D = d(), info = Plan.dueInfo(x, D.visits, today()), f = x.insp.freqDays, preset = [1, 7, 30, 90, 180, 365].includes(f) ? f : f ? 'custom' : '';
   const vs = D.visits.filter(v => v.templeId === x.id).sort((a, b) => (b.date + (b.arrival || '')).localeCompare(a.date + (a.arrival || ''))), ip = inProgress(x.id);
   const fus = D.followUps.filter(z => z.templeId === x.id && z.status === 'open');
   el.innerHTML = `${x.demo ? `<div class="warn"><b>PRACTICE:</b> ${tx('demo inspections are labelled practice records and are never official. They live only in the demo dataset.', 'டெமோ ஆய்வுகள் பயிற்சிப் பதிவுகள் மட்டுமே; அதிகாரப்பூர்வமானவை அல்ல.')}</div>` : ''}
-   <div class="row" style="margin-bottom:10px"><button class="btn primary" style="flex:1" data-act="vStart" data-id="${x.id}">${ip ? tx('▶ Continue inspection', '▶ ஆய்வைத் தொடர்') : tx('▶ Start inspection', '▶ ஆய்வைத் தொடங்கு')}</button></div>
-   <div class="card"><b>${tx('Rotation', 'ஆய்வு இடைவெளி')}</b> <span class="mute">${tx('— you set this; nothing is assumed.', '— நீங்களே அமைப்பது; எதுவும் தானாகக் கருதப்படாது.')}</span>
-    <div class="mute" style="margin:4px 0">${info.state === 'unscheduled' ? tx('No frequency configured — this temple is not auto-scheduled.', 'இடைவெளி அமைக்கவில்லை — இந்தக் கோயில் தானாகத் திட்டமிடப்படாது.') : `${tx('Last inspected', 'கடைசி ஆய்வு')}: ${esc(info.last || tx('never recorded', 'பதிவு இல்லை'))} · ${tx('next due', 'அடுத்த ஆய்வு')}: <b>${esc(info.due)}</b> (${esc(tx(...(STATE[info.state] || [info.state, info.state])))}${info.overdueDays > 0 ? ' ' + info.overdueDays + tx(' days', ' நாள்') : ''})`}${info.missedPending ? ` <span class="badge b-bad">${tx('missed visit pending since', 'தவறிய ஆய்வு நிலுவையில் —')} ${esc(info.missedSince)}</span>` : ''}</div>
+   <div class="row" style="margin-bottom:10px"><button class="btn primary big" style="flex:1" data-act="vStart" data-id="${x.id}">${ip ? tx('Continue inspection', 'ஆய்வைத் தொடர்') : tx('Start inspection', 'ஆய்வைத் தொடங்கு')}</button></div>
+   ${ip || vs.some(v => v.date === today() && v.status === 'completed') ? '' : `<button class="btn big wide" style="margin:0 0 12px" data-act="vQuick" data-id="${x.id}">${A.ic('check')} ${tx('Visited today — nothing to write', 'இன்று சென்றேன் — எழுத எதுவும் இல்லை')}</button>`}
+   <details class="card more"${f ? '' : ' open'}><summary>${tx('How often', 'எத்தனை நாளுக்கு ஒருமுறை')}: ${f ? tx(`every ${f} days`, `${f} நாள்`) : tx('not set', 'அமைக்கவில்லை')}</summary> <span class="mute">${tx('— you set this; nothing is assumed.', '— நீங்களே அமைப்பது; எதுவும் தானாகக் கருதப்படாது.')}</span>
+    <div class="mute" style="margin:4px 0">${info.state === 'unscheduled' ? tx('No frequency configured — this temple is not auto-scheduled.', 'இடைவெளி அமைக்கவில்லை — இந்தக் கோயில் தானாகத் திட்டமிடப்படாது.') : `${tx('Last inspected', 'கடைசி ஆய்வு')}: ${info.last ? A.fmtD(info.last) : tx('never recorded', 'பதிவு இல்லை')} · ${tx('next due', 'அடுத்த ஆய்வு')}: <b>${A.fmtD(info.due)}</b> (${esc(tx(...(STATE[info.state] || [info.state, info.state])))}${info.overdueDays > 0 ? ' ' + info.overdueDays + tx(' days', ' நாள்') : ''})`}${info.missedPending ? ` <span class="badge b-bad">${tx('missed visit pending since', 'தவறிய ஆய்வு நிலுவையில் —')} ${esc(info.missedSince)}</span>` : ''}</div>
     ${U.sel('rot', tx('Frequency', 'எத்தனை நாளுக்கு ஒருமுறை'), PRESETS(), preset)}<div id="rotc" ${preset === 'custom' ? '' : 'hidden'}>${U.field('rotd', tx('Every how many days?', 'எத்தனை நாளுக்கு ஒருமுறை?'), f || '', 'number', 'min="1" max="3650"')}</div>
     ${U.field('rotdur', tx('Time needed per visit (minutes, optional)', 'ஒரு ஆய்வுக்கு ஆகும் நேரம் (நிமிடம், இருந்தால்)'), x.insp.durMin ?? '', 'number', 'min="5" max="600"')}${U.field('rotlast', tx('Last inspection before using this app (date, optional)', 'இந்தச் செயலிக்கு முன் கடைசி ஆய்வு (தேதி, இருந்தால்)'), x.insp.lastVisit, 'date')}
-    ${U.sel('rotprio', A.t('priority'), Plan.PRIORITIES, x.priority)}<label class="chk"><input type="checkbox" id="rotsp"${x.special ? ' checked' : ''}> ${tx('Special attention (more frequent visits)', 'சிறப்புக் கவனம் (அடிக்கடி ஆய்வு)')}</label>
+    ${U.sel('rotprio', A.t('priority'), Plan.PRIORITIES.map(q => [q, A.prio(q)]), x.priority)}<label class="chk"><input type="checkbox" id="rotsp"${x.special ? ' checked' : ''}> ${tx('Special attention (more frequent visits)', 'சிறப்புக் கவனம் (அடிக்கடி ஆய்வு)')}</label>
     <label class="chk"><input type="checkbox" id="rotdir"${x.direct ? ' checked' : ''}> ${tx('Directly under my responsibility', 'என் நேரடிப் பொறுப்பில் (ஆய்வுத் திட்டத்தில் சேர்)')}</label>
-    <button class="btn primary" style="width:100%" data-act="rotSave" data-id="${x.id}">${tx('Save rotation', 'இடைவெளியைச் சேமி')}</button></div>
+    <button class="btn primary" style="width:100%" data-act="rotSave" data-id="${x.id}">${tx('Save', 'சேமி')}</button></details>
    ${fus.length ? `<h4 style="margin:12px 0 4px">${tx('Open follow-ups', 'நிலுவையில் உள்ள தொடர் நடவடிக்கைகள்')}</h4>${fus.map(fuRow).join('')}` : ''}
    <h4 style="margin:12px 0 4px">${tx('History', 'ஆய்வு வரலாறு')} (${vs.length})</h4>
-   ${vs.map(v => `<button class="t" data-act="vOpen" data-v="${v.id}"><div class="m"><div class="n">${esc(v.date)}${v.arrival ? ' · ' + esc(v.arrival) : ''}</div><div class="s">${esc((v.notes || v.missedReason || '').slice(0, 90))}</div>${sbadge(v)}${v.practice ? `<span class="badge b-demo">${tx('practice', 'பயிற்சி')}</span>` : ''}${(v.photos || []).length ? `<span class="badge">📷 ${v.photos.length}</span>` : ''}</div></button>`).join('') || `<p class="mute">${tx('No visits recorded yet.', 'இன்னும் ஆய்வுப் பதிவு இல்லை.')}</p>`}`;
+   ${vs.map(v => `<button class="t" data-act="vOpen" data-v="${v.id}"><div class="m"><div class="n">${A.fmtD(v.date)}${v.arrival ? ' · ' + esc(v.arrival) : ''}</div><div class="s">${esc((v.notes || v.missedReason || '').slice(0, 90))}</div>${sbadge(v)}${v.practice ? `<span class="badge b-demo">${tx('practice', 'பயிற்சி')}</span>` : ''}${(v.photos || []).length ? `<span class="badge">📷 ${v.photos.length}</span>` : ''}</div></button>`).join('') || `<p class="mute">${tx('No visits recorded yet.', 'இன்னும் ஆய்வுப் பதிவு இல்லை.')}</p>`}`;
   const r = $('#rot'); r.onchange = () => { $('#rotc').hidden = r.value !== 'custom'; };
 } });
 ACT.rotSave = e => {
@@ -56,30 +57,36 @@ ACT.rotSave = e => {
   Object.assign(x.insp, { freqDays: f, cycle: r === '1' ? 'daily' : r === '7' ? 'weekly' : r === '30' ? 'monthly' : r === 'custom' ? 'custom' : '', durMin: $('#rotdur').value ? +$('#rotdur').value : null, lastVisit: $('#rotlast').value });
   x.priority = $('#rotprio').value; x.special = $('#rotsp').checked; x.direct = $('#rotdir').checked; A.save(); toast(tx('Rotation saved', 'இடைவெளி சேமிக்கப்பட்டது')); A.refreshTab();
 };
+/** A visit with nothing to note: one tap, today, done. It can be opened and completed later. */
+ACT.vQuick = e => { const v = V.start(e.dataset.id); v.status = 'completed'; v.completion = now(); v.completedAt = new Date().toISOString(); A.save(); toast(tx('Today’s visit is recorded ✓', 'இன்றைய வருகை பதிவானது ✓')); A.showTemple(e.dataset.id, false, 'inspect'); A.render(); };
 ACT.vStart = e => { const x = T(e.dataset.id); inspectScreen(V.start(x.id).id); };
 ACT.vOpen = e => { const v = d().visits.find(z => z.id === e.dataset.v); v.status === 'in-progress' || v.status === 'planned' ? inspectScreen(V.start(v.templeId, v.id).id) : visitView(v.id); };
 A.inspect = (templeId, visitId) => inspectScreen(V.start(templeId, visitId).id);
 
 // ---------- inspection screen ----------
-let cur = null, photoUrls = [];
+let cur = null;
+/** A text box he can also speak into. */
+const say = (id, label, v) => A.listen ? `<div class="dict">${U.area(id, label, v)}<button class="gic" data-act="dictate" data-for="${id}" aria-label="${esc(tx('Speak', 'பேசி எழுது'))}">${A.ic('mic')}</button></div>` : U.area(id, label, v);
+ACT.dictate = async e => { try { const s = (await A.listen(A.S.lang) || '').trim(), t = $('#' + e.dataset.for); if (!s || !t) return; t.value = (t.value ? t.value.trim() + ' ' : '') + s; t.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) { toast(tx('Could not hear you. Try again.', 'கேட்கவில்லை. மீண்டும் பேசவும்.')); } };
 function inspectScreen(id) {
   const v = d().visits.find(z => z.id === id), x = T(v.templeId); cur = id;
-  A.sheet(`<div class="row sp"><h2 style="margin:0">${tx('Inspection', 'ஆய்வு')} — ${esc(A.nm(x))}</h2><button class="btn sm" data-act="vClose" data-id="${x.id}">${tx('Save &amp; close', 'சேமித்து மூடு')}</button></div>
+  A.sheet(`<div class="row sp"><h2>${esc(A.nm(x))}</h2><button class="btn sm" data-act="vClose" data-id="${x.id}" aria-label="${tx('Save and close', 'சேமித்து மூடு')}">${A.ic('x')}</button></div>
    ${x.demo ? `<div class="warn">PRACTICE — DEMO DATA — NOT REAL. ${tx('Not an official record.', 'அதிகாரப்பூர்வப் பதிவு அல்ல.')}</div>` : ''}
-   <div class="mute">${esc(v.date)} · ${tx('arrived', 'வந்த நேரம்')} ${esc(v.arrival || now())} · ${tx('draft saves automatically on this device (works offline)', 'இந்த போனில் தானாகச் சேமிக்கப்படுகிறது (இணையம் இல்லாமலும்)')}</div>
+   <div class="mute">${A.fmtD(v.date)} · ${tx('arrived', 'வந்த நேரம்')} ${esc(v.arrival || now())} · ${tx('draft saves automatically on this device (works offline)', 'இந்த போனில் தானாகச் சேமிக்கப்படுகிறது (இணையம் இல்லாமலும்)')}</div>
    <div class="row" style="margin:8px 0"><button class="btn sm" data-act="vLoc">📍 ${tx('Confirm my location here', 'நான் இங்கே இருப்பதைப் பதிவு செய்')}</button><span class="mute" id="vlocm">${v.loc ? esc(v.loc.text) : ''}</span></div>
    <h4 style="margin:10px 0 4px">${tx('Checklist', 'சரிபார்ப்புப் பட்டியல்')}</h4>
    <div id="vcl">${v.checklist.map(c => `<div class="row"><label class="chk" style="flex:1"><input type="checkbox" data-ck="${c.id}"${c.done ? ' checked' : ''}> ${esc(c.text)}</label><button class="btn sm" data-act="vCkDel" data-ck="${c.id}" aria-label="Remove item">✕</button></div>`).join('') || `<div class="mute">${tx('No checklist items. Add the items from your approved inspection format (or set a standing list in More → Checklist).', 'பட்டியலில் எதுவும் இல்லை. உங்கள் அங்கீகரிக்கப்பட்ட ஆய்வு வடிவத்திலிருந்து சேர்க்கவும் (அல்லது மேலும் → ஆய்வுச் சரிபார்ப்புப் பட்டியல்).')}</div>`}</div>
    <div class="row"><input id="vcknew" class="btn" style="flex:1;text-align:left" placeholder="${tx('Add checklist item', 'பட்டியலில் சேர்க்க வேண்டியது')}"><button class="btn sm" data-act="vCkAdd">${tx('Add', 'சேர்')}</button></div>
-   ${U.area('v-notes', A.t('notes'), v.notes)}${U.area('v-obs', tx('Observations', 'கவனித்தவை'), v.observations)}
+   ${say('v-notes', A.t('notes'), v.notes)}${say('v-obs', tx('Observations', 'கவனித்தவை'), v.observations)}
    <h4 style="margin:10px 0 4px">${tx('Issues found', 'கண்ட குறைகள்')}</h4>
    <div>${(v.issues || []).map((s, i) => `<div class="row"><span style="flex:1">${esc(s.text)}${s.followUp ? ` <span class="badge b-warn">${tx('follow-up', 'தொடர் நடவடிக்கை')}</span>` : ''}</span><button class="btn sm" data-act="vIssueDel" data-i="${i}">✕</button></div>`).join('')}</div>
-   <div class="row"><input id="vissue" class="btn" style="flex:1;text-align:left" placeholder="${tx('Describe an issue', 'குறையை எழுதவும்')}"><label class="chk" style="min-height:44px"><input type="checkbox" id="vissuefu" checked> ${tx('follow-up', 'தொடர் நடவடிக்கை')}</label><button class="btn sm" data-act="vIssueAdd">${tx('Add', 'சேர்')}</button></div>
+   <div class="dict"><label class="f"><input id="vissue" type="text" placeholder="${tx('Describe an issue', 'குறையை எழுதவும்')}"></label>${A.listen ? `<button class="gic" data-act="dictate" data-for="vissue" aria-label="${esc(tx('Speak', 'பேசி எழுது'))}">${A.ic('mic')}</button>` : ''}</div>
+   <div class="row sp"><label class="chk"><input type="checkbox" id="vissuefu" checked> ${tx('needs follow-up', 'தொடர் நடவடிக்கை தேவை')}</label><button class="btn" data-act="vIssueAdd">${A.ic('plus')} ${tx('Add', 'சேர்')}</button></div>
    <h4 style="margin:10px 0 4px">${tx('Photographs', 'புகைப்படங்கள்')}</h4>
    <div class="row">${(v.photos || []).map(p => `<img class="photo" data-fid="${p.id}" alt="${esc(p.name)}">`).join('')}<label class="btn">📷 ${tx('Take / add photo', 'புகைப்படம் எடு / சேர்')}<input type="file" id="vphoto" hidden accept="image/*" capture="environment" multiple></label></div>
    ${U.sel('v-fuT', tx('Follow-up type (for the issues above)', 'தொடர் நடவடிக்கை வகை (மேலே உள்ள குறைகளுக்கு)'), fuTypes(v.fuType), v.fuType)}${U.field('v-fuD', tx('Follow-up deadline', 'முடிக்க வேண்டிய தேதி'), v.fuDeadline, 'date')}${U.field('v-fuR', tx('Responsible person', 'பொறுப்பாளர்'), v.fuWho)}${U.field('v-next', tx('Next action', 'அடுத்த நடவடிக்கை'), v.nextAction)}
    <div id="verr2"></div>
-   <div class="row" style="margin-top:12px"><button class="btn primary" style="flex:1" data-act="vDone">✔ ${tx('Mark inspection completed', 'ஆய்வு முடிந்தது')}</button></div>
+   <div class="row" style="margin-top:12px"><button class="btn primary" style="flex:1;min-height:58px" data-act="vDone">✔ ${tx('Mark inspection completed', 'ஆய்வு முடிந்தது')}</button></div>
    <div class="row" style="margin-top:8px"><button class="btn" data-act="vMiss" data-v="${v.id}">${tx('Could not complete — mark missed…', 'முடிக்க முடியவில்லை…')}</button><button class="btn danger" data-act="vDiscard">${tx('Discard draft', 'வரைவை நீக்கு')}</button></div>`);
   A.thumbs($('#sheetBody'));
   $('#vphoto').onchange = async e => { collect(); for (const f of e.target.files) { const b = await Store.shrinkImage(f); v.photos.push({ id: await FL.put(b, { name: f.name, kind: 'visit', demo: x.demo }), name: f.name }); } A.save(); inspectScreen(id); };
@@ -124,7 +131,7 @@ ACT.missCancel = e => { const v = d().visits.find(z => z.id === e.dataset.v); e.
 
 function visitView(id) {
   const v = d().visits.find(z => z.id === id), x = T(v.templeId);
-  A.sheet(`<div class="row sp"><h2 style="margin:0">${esc(v.date)} — ${esc(A.nm(x))}</h2><button class="btn sm" data-act="vBack" data-id="${x.id}">${tx('Back', 'பின்செல்')}</button></div>
+  A.sheet(`<div class="row sp"><h2 style="margin:0">${A.fmtD(v.date)} — ${esc(A.nm(x))}</h2><button class="btn sm" data-act="vBack" data-id="${x.id}">${tx('Back', 'பின்செல்')}</button></div>
    <div>${sbadge(v)}${v.practice ? `<span class="badge b-demo">${tx('practice', 'பயிற்சி')}</span>` : ''}</div>
    <dl class="kv"><dt>${tx('Arrived', 'வந்த நேரம்')}</dt><dd>${esc(v.arrival || '—')}</dd><dt>${tx('Completed', 'முடிந்த நேரம்')}</dt><dd>${esc(v.completion || '—')}</dd><dt>${tx('Location', 'இடம்')}</dt><dd>${esc(v.loc ? v.loc.text : '—')}</dd><dt>${tx('Reason', 'காரணம்')}</dt><dd>${esc(v.missedReason || '—')}</dd>
    <dt>${A.t('notes')}</dt><dd>${esc(v.notes || '—')}</dd><dt>${tx('Observations', 'கவனித்தவை')}</dt><dd>${esc(v.observations || '—')}</dd><dt>${tx('Next action', 'அடுத்த நடவடிக்கை')}</dt><dd>${esc(v.nextAction || '—')}</dd></dl>
@@ -138,7 +145,7 @@ ACT.vBack = e => A.showTemple(e.dataset.id, false, 'inspect'); ACT.vReopen = e =
 
 // ---------- follow-ups ----------
 const fuRow = f => { const x = T(f.templeId), late = f.status === 'open' && f.deadline && f.deadline < today();
-  return `<button class="t" data-act="fuOpen" data-f="${f.id}"><div class="m"><div class="n">${esc(f.type)} — ${esc(A.nm(x))}</div><div class="s">${esc(f.desc)}</div><span class="badge ${f.status === 'open' ? (late ? 'b-bad' : 'b-warn') : 'b-ok'}">${f.status === 'open' ? (late ? tx('overdue', 'தாமதம்') : tx('open', 'நிலுவை')) : tx('resolved', 'முடிந்தது')}</span>${f.deadline ? `<span class="badge">${tx('due', 'தேதி')} ${esc(f.deadline)}</span>` : ''}${f.responsible ? `<span class="badge">${esc(f.responsible)}</span>` : ''}</div></button>`; };
+  return `<button class="t" data-act="fuOpen" data-f="${f.id}"><div class="m"><div class="n">${esc(f.type)} — ${esc(A.nm(x))}</div><div class="s">${esc(f.desc)}</div><span class="badge ${f.status === 'open' ? (late ? 'b-bad' : 'b-warn') : 'b-ok'}">${f.status === 'open' ? (late ? tx('overdue', 'தாமதம்') : tx('open', 'நிலுவை')) : tx('resolved', 'முடிந்தது')}</span>${f.deadline ? `<span class="badge">${tx('due', 'தேதி')} ${A.fmtD(f.deadline)}</span>` : ''}${f.responsible ? `<span class="badge">${esc(f.responsible)}</span>` : ''}</div></button>`; };
 A.fuRow = fuRow;
 A.fuOpen = (id, back) => {
   const f = d().followUps.find(z => z.id === id), x = T(f.templeId);

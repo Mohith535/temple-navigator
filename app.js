@@ -1,36 +1,50 @@
-/* Temple Navigator — Phase 1 UI. No build step. Data lives in localStorage (two separate datasets: demo and real).
+/* Temple Navigator — shell, map, temple list and card, import. No build step. Data lives in localStorage (two separate datasets: demo and real).
    ponytail: localStorage is fine for ~300–2000 temples (≈5 MB cap); move to IndexedDB when photos/documents arrive (Phase 2). */
 (function () {
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '1.5.1'; // the web-code version; publish.js reads it, the update check compares it
+const VERSION = '1.6.0'; // the web-code version; publish.js reads it, the update check compares it
 const K = { demo: 'tn.v1.demo', real: 'tn.v1.real', mode: 'tn.v1.mode', set: 'tn.v1.settings' };
 const PRIORITIES = ['normal', 'high', 'very high', 'critical'], PRIO_TA = { normal: 'சாதாரணம்', high: 'அதிகம்', 'very high': 'மிக அதிகம்', critical: 'மிக அவசரம்' };
 const TXT = {
-  en: { app: 'Temple Navigator', plan: 'Plan', calendar: 'Calendar', home: 'Home', map: 'Map', temples: 'Temples', import: 'Import', more: 'More', filters: 'Filters', cancel: 'Cancel', placeHere: 'Place here', save: 'Save', edit: 'Edit', navigate: 'Go', directions: 'Directions', searchAll: 'Search temples or places…', search: 'Search temples…', district: 'District', taluk: 'Taluk', village: 'Village', clear: 'Clear filters', show: 'Show', direct: 'Directly controlled', special: 'Special priority', noloc: 'No location', unverified: 'Unverified', archive: 'Archive', close: 'Close',
+  en: { app: 'Temple Navigator', plan: 'Plan', calendar: 'Calendar', home: 'Home', map: 'Map', temples: 'Temples', import: 'Import', more: 'More', filters: 'Filter', cancel: 'Cancel', placeHere: 'Place here', save: 'Save', edit: 'Edit', navigate: 'Go', directions: 'Directions', searchAll: 'Where do you want to go?', search: 'Search temples…', district: 'District', taluk: 'Taluk', village: 'Village', clear: 'Clear filters', show: 'Show', direct: 'Directly controlled', special: 'Special priority', noloc: 'No location', unverified: 'Unverified', archive: 'Archive', close: 'Close',
     secWhere: 'Location', secInsp: 'Inspection', secRec: 'Records', fromMap: 'from OpenStreetMap', notRec: 'Not recorded', willFill: 'Will be filled from the map automatically', address: 'Address', mapPos: 'Map position',
     onSite: 'Checked on site', notOnSite: 'Not checked on site yet', lastVisit: 'Last inspection', freq: 'How often', every: 'every {n} days', notSet: 'Not set', nextDue: 'Next due', priority: 'Priority', officer: 'Officer (sheet)',
     yes: 'Yes', no: 'No', altNames: 'Other names', lists: 'Google Maps lists', cats: 'Categories', notes: 'Notes', ids: 'IDs', nameChk: 'Name', nameOk: 'Checked', nameNo: 'Not checked yet', complete: 'Profile {c}% complete', toAdd: 'Still to add', addNow: 'Add ›', inspect: 'Inspect', movePin: 'Move pin', setLoc: 'Set map location',
     checkSpot: 'This pin was saved at a village or road, not at the temple. When you are there, put the pin on the temple (Move pin), then Edit → tick “Location verified”.',
     adminRun: 'Finding village, taluk and district from the map… {a} of {b}', adminDone: 'Village, taluk and district added from the map ({n} temples)',
     m_name: 'name', m_village: 'village', m_taluk: 'taluk', m_district: 'district', m_location: 'map position', m_locVerified: 'location check on site', m_nameVerified: 'name check', m_contacts: 'contacts' },
-  ta: { app: 'கோயில் வழிகாட்டி', plan: 'திட்டம்', calendar: 'நாட்காட்டி', home: 'முகப்பு', map: 'வரைபடம்', temples: 'கோயில்கள்', import: 'இறக்குமதி', more: 'மேலும்', filters: 'வடிகட்டி', cancel: 'ரத்து', placeHere: 'இங்கே வை', save: 'சேமி', edit: 'திருத்து', navigate: 'செல்', directions: 'வழிகள்', searchAll: 'கோயில் அல்லது இடம் தேடு…', search: 'கோயில் தேடு…', district: 'மாவட்டம்', taluk: 'வட்டம்', village: 'கிராமம்', clear: 'வடிகட்டியை அழி', show: 'காட்டு', direct: 'நேரடிப் பொறுப்பு', special: 'சிறப்பு முன்னுரிமை', noloc: 'இடம் இல்லை', unverified: 'சரிபார்க்கப்படாதது', archive: 'காப்பகம்', close: 'மூடு',
+  ta: { app: 'கோயில் வழிகாட்டி', plan: 'திட்டம்', calendar: 'நாட்காட்டி', home: 'முகப்பு', map: 'வரைபடம்', temples: 'கோயில்கள்', import: 'இறக்குமதி', more: 'மேலும்', filters: 'வடிகட்டி', cancel: 'ரத்து', placeHere: 'இங்கே வை', save: 'சேமி', edit: 'திருத்து', navigate: 'செல்', directions: 'வழிகள்', searchAll: 'எங்கே செல்ல வேண்டும்?', search: 'கோயில் தேடு…', district: 'மாவட்டம்', taluk: 'வட்டம்', village: 'கிராமம்', clear: 'வடிகட்டியை அழி', show: 'காட்டு', direct: 'நேரடிப் பொறுப்பு', special: 'சிறப்பு முன்னுரிமை', noloc: 'இடம் இல்லை', unverified: 'சரிபார்க்கப்படாதது', archive: 'காப்பகம்', close: 'மூடு',
     secWhere: 'இருப்பிடம்', secInsp: 'ஆய்வு', secRec: 'பதிவுகள்', fromMap: 'OpenStreetMap வரைபடத்திலிருந்து', notRec: 'பதிவு இல்லை', willFill: 'வரைபடத்திலிருந்து தானாக நிரப்பப்படும்', address: 'முகவரி', mapPos: 'வரைபட இடம்',
     onSite: 'நேரில் பார்த்தது', notOnSite: 'இன்னும் நேரில் சரிபார்க்கவில்லை', lastVisit: 'கடைசி ஆய்வு', freq: 'எத்தனை நாளுக்கு ஒருமுறை', every: '{n} நாளுக்கு ஒருமுறை', notSet: 'அமைக்கவில்லை', nextDue: 'அடுத்த ஆய்வு', priority: 'முன்னுரிமை', officer: 'அலுவலர் (பட்டியல்)',
     yes: 'ஆம்', no: 'இல்லை', altNames: 'மற்ற பெயர்கள்', lists: 'Google Maps பட்டியல்கள்', cats: 'வகைகள்', notes: 'குறிப்புகள்', ids: 'எண்கள்', nameChk: 'பெயர்', nameOk: 'சரிபார்க்கப்பட்டது', nameNo: 'இன்னும் சரிபார்க்கவில்லை', complete: 'விவரம் {c}% முழுமை', toAdd: 'சேர்க்க வேண்டியவை', addNow: 'சேர் ›', inspect: 'ஆய்வு', movePin: 'இடம் மாற்று', setLoc: 'வரைபடத்தில் இடம் வை',
-    tab_overview: 'சுருக்கம்', tab_inspect: 'ஆய்வு', tab_people: 'நபர்கள்', tab_assets: 'சொத்துகள்', tab_finance: 'நிதி', tab_fest: 'திருவிழாக்கள்', tab_fields: 'கூடுதல் விவரம்',
+    tab_overview: 'முக்கியம்', tab_inspect: 'ஆய்வு', tab_people: 'நபர்கள்', tab_assets: 'சொத்துகள்', tab_finance: 'நிதி', tab_fest: 'திருவிழாக்கள்', tab_fields: 'கூடுதல் விவரம்',
     checkSpot: 'இந்தக் குறி கோயிலில் அல்ல, கிராமம் அல்லது சாலையில் சேமிக்கப்பட்டது. அங்கு செல்லும்போது குறியைக் கோயிலில் வைக்கவும் (இடம் மாற்று), பிறகு திருத்து → “Location verified” டிக் செய்யவும்.',
     adminRun: 'வரைபடத்திலிருந்து கிராமம், வட்டம், மாவட்டம் கண்டறியப்படுகிறது… {a} / {b}', adminDone: 'வரைபடத்திலிருந்து கிராமம், வட்டம், மாவட்டம் சேர்க்கப்பட்டது ({n} கோயில்கள்)',
     m_name: 'பெயர்', m_village: 'கிராமம்', m_taluk: 'வட்டம்', m_district: 'மாவட்டம்', m_location: 'வரைபட இடம்', m_locVerified: 'நேரில் இட சரிபார்ப்பு', m_nameVerified: 'பெயர் சரிபார்ப்பு', m_contacts: 'தொடர்புகள்' },
 };
-let S = Object.assign({ tiles: true, tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', lang: 'en', textSize: 'large' }, JSON.parse(localStorage.getItem(K.set) || '{}'));
+let S = Object.assign({ tiles: true, tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', lang: 'ta', textSize: 'large' }, JSON.parse(localStorage.getItem(K.set) || '{}'));
 const t = k => (TXT[S.lang] && TXT[S.lang][k]) || TXT.en[k] || k;
 const tx = (en, ta) => S.lang === 'ta' ? ta : en; // one-off texts written in place: tx('Save', 'சேமி')
 const prio = p => tx(p, PRIO_TA[p] || p);
+// Line icons (24 × 24). One set for the whole app instead of characters that look different on every phone.
+const IC = { home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', map: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14', temple: 'M12 2v3M9.5 5h5l1 4h-7zM7.5 9h9l1 5h-11zM5.5 14h13l1 7h-15zM10 21v-4h4v4', plan: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4', more: 'M4 6h16M4 12h16M4 18h16',
+  search: 'M10.5 4a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM15.5 15.5L21 21', mic: 'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3', dir: 'M12 2l10 10-10 10L2 12zM9 15v-4h6M13 8l3 3-3 3', go: 'M12 3l7 17-7-4-7 4z', loc: 'M12 5a7 7 0 100 14 7 7 0 000-14zM12 2v3M12 19v3M2 12h3M19 12h3M12 11a1 1 0 100 2 1 1 0 000-2z',
+  pin: 'M12 21s7-6.5 7-11.5A7 7 0 005 9.5C5 14.5 12 21 12 21zM12 7a2.5 2.5 0 100 5 2.5 2.5 0 000-5z', call: 'M6 3h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z', share: 'M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+  star: 'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', grip: 'M5 9h14M5 15h14', check: 'M5 13l4 4L19 7', edit: 'M4 20h4L19 9l-4-4L4 16z', clock: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2', filter: 'M4 6h16M7 12h10M10 18h4', info: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 11v5M12 8v.1',
+  route: 'M6 21a2 2 0 100-4 2 2 0 000 4zM18 7a2 2 0 100-4 2 2 0 000 4zM8 19h7a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h7', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', down: 'M6 9l6 6 6-6', dl: 'M12 4v11M7 11l5 5 5-5M5 20h14', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13' };
+const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+// the sheet's marks on a temple, in words he knows
+const TAG_TA = { okp: 'OKP', 'sub-temple': 'உபகோயில்', kattalai: 'கட்டளை', administration: 'நிர்வாகம்', 'administration-scheme': 'நிர்வாகத் திட்டம்', hereditary: 'பரம்பரை', litigation: 'வழக்கு', 'village-list': 'கிராமவாரிப் பட்டியல்', 'not-in-list': 'பட்டியலில் சாராதது', 'non-listed': 'நிலுவைப் பட்டியல்', listed: 'பட்டியலில் உள்ளது', 'check location': 'இடம் சரிபார்க்க' };
+const tagT = g => tx(g, TAG_TA[g] || g);
+const LOC = () => S.lang === 'ta' ? 'ta-IN' : 'en-IN';
+/** 2026-12-26 → "26 டிசம்பர்" (the year only when it is not this year). */
+const fmtD = ymd => { if (!/^\d{4}-\d\d-\d\d/.test(ymd || '')) return ymd || ''; const o = { day: 'numeric', month: 'long' }; if (+ymd.slice(0, 4) !== new Date().getFullYear()) o.year = 'numeric'; return new Date(ymd.slice(0, 10) + 'T00:00:00').toLocaleDateString(LOC(), o); };
+const clock = d => d.toLocaleTimeString(LOC(), { hour: 'numeric', minute: '2-digit', hour12: true });
 // The father sees only his real data. The fictional DEMO set (and Practice drive) is kept for testing on the PC: open the app with ?demo.
 const DEMO_OK = /[?&]demo\b/.test(location.search);
-let D = { demo: null, real: null }, mode = 'real', F = { q: '' }, view = 'home', importTab = 'files', pending = null, map = null, mapReady = false, shown = 150, placing = null, matchQ = '';
+let D = { demo: null, real: null }, mode = 'real', F = { q: '' }, view = 'home', importTab = 'files', pending = null, map = null, mapReady = false, shown = 40, placing = null, matchQ = '';
 const cur = () => D[mode];
 const load = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
 function init() {
@@ -59,53 +73,70 @@ async function useSeed(j, backupFirst) {
   localStorage.setItem(K.set, JSON.stringify(S)); mode = 'real'; save('real'); F = { q: '' }; chrome(); render(); updateMap(true); fillAdmin();
   toast(tx(`Your ${D.real.temples.length} temples are loaded`, `உங்கள் ${D.real.temples.length} கோயில்கள் ஏற்றப்பட்டன`));
 }
-function save(m) { try { localStorage.setItem(K[m || mode], JSON.stringify(D[m || mode], (k, v) => k[0] === '_' ? undefined : v)); localStorage.setItem(K.mode, mode); } catch (e) { toast('Could not save — storage is full. Export a backup in More.'); } if (window.App && App.afterSave) App.afterSave(); }
+function save(m) { try { localStorage.setItem(K[m || mode], JSON.stringify(D[m || mode], (k, v) => k[0] === '_' ? undefined : v)); localStorage.setItem(K.mode, mode); } catch (e) { toast(tx('Could not save — storage is full. Export a backup in More.', 'சேமிக்க முடியவில்லை — போனில் இடம் இல்லை. மேலும் → அமைப்புகளில் காப்புப் பிரதி எடுக்கவும்.')); } if (window.App && App.afterSave) App.afterSave(); }
 function toast(msg) { const e = $('#toast'); e.textContent = msg; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('on'), 3200); }
 const list = () => Core.filterTemples(cur().temples, F);
-const nm = x => Core.label(x);
+const nm = x => Core.label(x).replace(/^அருள்மிகு(?=[^\s])/, 'அருள்மிகு '); // some names in the sheet have no space after it
+const short = x => nm(x).replace(/^அருள்மிகு\s+/, '').replace(/\s*திருக்(கோயில்|கோவில்|ேகாயில்)\.?.*$/, '').trim() || nm(x); // on the map: the name only
 const dirUrl = x => `https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}&travelmode=driving`;
+
+// ---------- a tap is never lost ----------
+// A button that is redrawn between finger-down and finger-up gets no click. Screens that redraw by themselves (navigation every second, the
+// trip when a road arrives, Home when GPS answers) go through calm(): while a finger is down they wait, then draw once.
+let finger = false; const waiting = new Map();
+const lifted = () => { finger = false; setTimeout(() => { if (finger) return; const L = [...waiting.values()]; waiting.clear(); L.forEach(f => f()); }, 90); };
+document.addEventListener('pointerdown', () => { finger = true; }, true); for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, lifted, true);
+/** true = drawn later (the caller returns). */
+const calm = (key, f) => { if (!finger) return false; waiting.set(key, f); return true; };
+const setHtml = (el, html) => { if (el._h !== html || !el.firstChild) { el._h = html; el.innerHTML = html; } }; // the same content is not drawn again
 
 // ---------- shell ----------
 function chrome() {
   document.documentElement.lang = S.lang === 'ta' ? 'ta' : 'en'; document.documentElement.style.fontSize = ({ normal: '16px', large: '18px', xl: '20px' })[S.textSize] || '18px';
   $$('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
-  $('#q').placeholder = t('searchAll'); $('#q2').placeholder = t('search');
+  $('#q2').placeholder = t('search'); $$('[data-ic]').forEach(e => { if (!e.innerHTML) e.innerHTML = ic(e.dataset.ic); }); Plan.lang(S.lang); $$('[data-l]').forEach(e => { if (e.tagName === 'BUTTON' && e.closest('.gbar,.fabs,.fhead')) e.setAttribute('aria-label', t(e.dataset.l)); }); $$('.mic').forEach(e => { e.hidden = !App.listen; });
   const demo = mode === 'demo', off = !navigator.onLine;
   $('#modeBtn').textContent = demo ? 'DEMO ▾' : 'REAL ▾'; $('#modeBtn').hidden = !DEMO_OK;
   const b = $('#banner'); b.hidden = !(demo || off);
-  b.innerHTML = [demo ? 'DEMO DATA — NOT REAL' : '', off ? 'Offline — changes are saved on this device' : ''].filter(Boolean).join(' · ');
+  b.innerHTML = [demo ? 'DEMO DATA — NOT REAL' : '', off ? tx('No internet — your data is safe on this phone', 'இணையம் இல்லை — தரவு போனில் உள்ளது') : ''].filter(Boolean).join(' · ');
   const navOf = ['import', 'sub'].includes(view) ? 'more' : view; $$('#nav button').forEach(x => x.classList.toggle('on', x.dataset.v === navOf));
 }
+/** Runs f when the map is up (it is loaded only when first needed). */
+function whenMap(f, n = 0) { if (mapReady) f(map); else if (n < 150) setTimeout(() => whenMap(f, n + 1), 100); }
 function go(v) {
-  view = v; $$('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
-  if (v === 'map') ensureMap(); render(); chrome();
+  if (v !== 'map' && App.tripOpen && App.tripOpen()) App.tripClose(); if ($('#sheet').classList.contains('peek')) closeSheet();
+  view = v; $$('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.body.dataset.v = v;
+  if (v === 'map') ensureMap(); render(); chrome(); watchMe();
 }
 function render() {
-  if (view === 'list') renderList(); else if (view === 'import') renderImport(); else if (view === 'map') { chips('#chips'); updateMap(false); } else if (App.views[view]) App.views[view]();
-  $('#q').value !== F.q && ($('#q').value = F.q); $('#q2').value !== F.q && ($('#q2').value = F.q);
+  if (view === 'list') renderList(); else if (view === 'import') renderImport(); else if (view === 'map') { chips('#chips'); updateMap(false); if (App.tripDraw) App.tripDraw(); } else if (App.views[view]) App.views[view]();
+  if ($('#q2').value !== F.q) $('#q2').value = F.q;
 }
 
 // ---------- filters ----------
 function chips(sel) {
-  const c = []; const add = (k, label) => c.push(`<span class="chip">${esc(label)} <b data-act="unf" data-k="${k}" role="button" aria-label="Remove filter">✕</b></span>`);
+  const c = []; const add = (k, label) => c.push(`<span class="chip">${esc(label)} <b data-act="unf" data-k="${k}" role="button" aria-label="${tx('Remove filter', 'வடிகட்டியை நீக்கு')}">✕</b></span>`);
   if (F.q) add('q', '“' + F.q + '”'); if (F.district) add('district', F.district === '∅' ? t('district') + ': ' + t('notRec') : F.district); if (F.taluk) add('taluk', F.taluk === '∅' ? t('taluk') + ': ' + t('notRec') : F.taluk); if (F.village) add('village', F.village === '∅' ? t('village') + ': ' + t('notRec') : F.village);
   if (F.ck) add('ck', t('c_' + F.ck)); if (F.mine) add('mine', t('allMine'));
-  if (F.tag) add('tag', F.tag); if (F.direct) add('direct', t('direct')); if (F.special) add('special', t('special')); if (F.unverified) add('unverified', t('unverified')); if (F.noloc) add('noloc', t('noloc')); if (F.archived) add('archived', tx('Archived shown', 'காப்பகமும் காட்டப்படுகிறது'));
-  const n = Object.entries(F).filter(([k, v]) => k !== 'q' && v).length;
+  if (F.tag) add('tag', tagT(F.tag)); if (F.direct) add('direct', t('direct')); if (F.special) add('special', t('special')); if (F.unverified) add('unverified', t('unverified')); if (F.noloc) add('noloc', t('noloc')); if (F.archived) add('archived', tx('Archived shown', 'காப்பகமும் காட்டப்படுகிறது'));
   $(sel).innerHTML = c.join('') + (c.length ? `<span class="chip">${list().length} / ${cur().temples.filter(x => !x.archived).length}</span><button class="chip" data-act="clearF">${t('clear')}</button>` : '');
-  $('#filterCount').textContent = n || ''; $('#filterCount').classList.toggle('on', !!n);
+  $$('.fbtn').forEach(b => b.classList.toggle('on', Object.entries(F).some(([k, v]) => k !== 'q' && v)));
 }
 function openFilters() {
   const base = cur().temples.filter(x => F.archived || !x.archived), opt = (arr, v, hasBlank) => `<option value="">${tx('All', 'அனைத்தும்')}</option>${hasBlank ? '<option value="∅"' + (v === '∅' ? ' selected' : '') + '>' + t('notRec') + '</option>' : ''}${arr.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}`;
   const inD = x => !F.district || (F.district === '∅' ? !x.district : x.district === F.district), inT = x => inD(x) && (!F.taluk || (F.taluk === '∅' ? !x.taluk : x.taluk === F.taluk));
   const tags = [...new Set(base.flatMap(x => x.tags))].sort();
-  sheet(`<h2>${t('filters')}</h2>
+  const act = cur().temples.filter(x => !x.archived), cat = (k, f, n) => n ? `<button class="catb" style="border-left-color:${Core.COLORS[k]}" data-act="tileHere" data-f='${esc(JSON.stringify(f))}'>${ckDot(k, 1)}<span>${esc(t(f.mine ? 'allMine' : 'c_' + k))}</span><b>${n}</b></button>` : '';
+  sheet(`<div class="row sp shead"><h2>${tx('Which temples?', 'எந்தக் கோயில்கள்?')}</h2><button class="btn sm" data-act="closeSheet">${t('close')}</button></div>
+   ${cat('mine', { mine: 1 }, act.filter(x => Core.catOf(x).mine).length)}${['okp', 'nirvagam', 'parampara', 'eo', 'other'].map(k => cat(k, { ck: k }, act.filter(x => Core.inCat(x, k)).length)).join('')}
+   <button class="btn wide" data-act="clearF">${t('allTemples')} (${act.length})</button>
+   <details class="card" style="margin-top:12px"${['district', 'taluk', 'village', 'tag', 'direct', 'special', 'unverified', 'noloc', 'archived'].some(k => F[k]) ? ' open' : ''}><summary>${tx('By village and more', 'கிராமம் வாரியாக, மற்றவை')}</summary>
    <label class="f"><span>${t('district')}</span><select id="fD">${opt(Core.uniq(base, 'district'), F.district, base.some(x => !x.district))}</select></label>
    <label class="f"><span>${t('taluk')}</span><select id="fT">${opt(Core.uniq(base.filter(inD), 'taluk'), F.taluk, base.filter(inD).some(x => !x.taluk))}</select></label>
    <label class="f"><span>${t('village')}</span><select id="fV">${opt(Core.uniq(base.filter(inT), 'village'), F.village, base.filter(inT).some(x => !x.village))}</select></label>
-   <label class="f"><span>${t('cats')}</span><select id="fG">${opt(tags, F.tag)}</select></label>
+   <label class="f"><span>${t('cats')}</span><select id="fG"><option value="">${tx('All', 'அனைத்தும்')}</option>${tags.map(g => `<option value="${esc(g)}"${g === F.tag ? ' selected' : ''}>${esc(tagT(g))}</option>`).join('')}</select></label>
    ${[['direct', t('direct')], ['special', t('special')], ['unverified', t('unverified')], ['noloc', t('noloc')], ['archived', tx('Show archived', 'காப்பகத்தையும் காட்டு')]].map(([k, l]) => `<label class="chk"><input type="checkbox" id="fc-${k}"${F[k] ? ' checked' : ''}> ${l}</label>`).join('')}
-   <div class="row" style="margin-top:12px"><button class="btn primary" style="flex:1" data-act="applyF">${t('show')}</button><button class="btn" data-act="clearF">${t('clear')}</button></div>`);
+   <div class="row" style="margin-top:12px"><button class="btn primary" style="flex:1" data-act="applyF">${t('show')}</button><button class="btn" data-act="clearF">${t('clear')}</button></div></details>`);
   // cascading: changing a parent resets children and re-opens so the lists stay consistent
   const reopen = () => { readF(); openFilters(); };
   $('#fD').onchange = () => { F.taluk = F.village = ''; reopen(); }; $('#fT').onchange = () => { F.village = ''; reopen(); };
@@ -113,20 +144,23 @@ function openFilters() {
 function readF() { Object.assign(F, { district: $('#fD').value, taluk: $('#fT').value, village: $('#fV').value, tag: $('#fG').value }); for (const k of ['direct', 'special', 'unverified', 'noloc', 'archived']) F[k] = $('#fc-' + k).checked; }
 
 // ---------- list ----------
+const kmTxt = m => Guide.dist(m, S.lang, true);
+/** One temple in a list: name, place, its categories, and only the notes that need him (no location, inspection due). */
 function row(x) {
-  const bs = [];
-  if (x.tempId) bs.push(`<span class="badge">${esc(x.tempId)}</span>`);
-  if (x.direct) bs.push(`<span class="badge b-gold">${t('direct')}</span>`, dueBadge(x)); if (x.special) bs.push(`<span class="badge b-bad">${t('special')}</span>`);
-  if (x.lat == null) bs.push(`<span class="badge b-bad">${t('noloc')}</span>`); else if (!x.nameVerified || !x.locVerified) bs.push(`<span class="badge b-warn">${tx('needs check', 'சரிபார்க்க வேண்டும்')}</span>`);
-  if (x.archived) bs.push(`<span class="badge">${tx('archived', 'காப்பகத்தில்')}</span>`);
-  const sub = x.nameTa && x.nameEn ? x.nameEn : '', ck = Core.colorKey(x), cat = Core.catOf(x);
-  bs.unshift(...['nirvagam', 'parampara', 'okp', 'eo'].filter(k => k !== ck && cat[k]).map(k => `<span class="badge" style="padding-left:12px;box-shadow:inset 5px 0 0 ${Core.COLORS[k]}">${esc(t('c_' + k))}</span>`)); // every category it belongs to, not only the colour's
-  if (ck !== 'other') bs.unshift(`<span class="badge ckb" style="background:${Core.COLORS[ck]};border-color:${Core.COLORS[ck]};color:${ck === 'nirvagam' ? '#2a2100' : '#fff'}">${esc(t('c_' + ck))}</span>`);
-  return `<button class="t${Core.catOf(x).mine ? ' mine' : ''}" style="border-left:7px solid ${Core.COLORS[ck]}" data-act="open" data-id="${x.id}"><div class="m"><div class="n">${esc(nm(x))}</div><div class="s">${esc([sub, x.village + (x.villageGuessed ? ' (?)' : ''), x.taluk, x.district].filter(Boolean).join(' · ') || (Core.needsAdmin(x) ? t('willFill') : tx('No village recorded', 'கிராமம் பதிவு இல்லை')))}</div>${bs.join('')}</div></button>`;
+  const bs = [], ck = Core.colorKey(x), cat = Core.catOf(x);
+  if (ck !== 'other') bs.push(`<span class="badge ckb" style="background:${Core.COLORS[ck]};border-color:${Core.COLORS[ck]};color:${ck === 'nirvagam' ? '#2a2100' : '#fff'}">${esc(t('c_' + ck))}</span>`);
+  bs.push(...['nirvagam', 'parampara', 'okp', 'eo'].filter(k => k !== ck && cat[k]).map(k => `<span class="badge" style="padding-left:12px;box-shadow:inset 5px 0 0 ${Core.COLORS[k]}">${esc(t('c_' + k))}</span>`)); // every category it belongs to, not only the colour's
+  if (x.special) bs.push(`<span class="badge b-bad">${t('special')}</span>`); if (x.direct && (x.insp.freqDays || cur().visits.some(v => v.templeId === x.id))) bs.push(dueBadge(x));
+  if (x.lat == null) bs.push(`<span class="badge b-bad">${t('noloc')}</span>`); if (x.archived) bs.push(`<span class="badge">${tx('archived', 'காப்பகத்தில்')}</span>`);
+  const sub = x.nameTa && x.nameEn ? x.nameEn : '', d = me && x.lat != null ? Core.haversine(me.lat, me.lng, x.lat, x.lng) : null;
+  return `<div class="t${cat.mine ? ' mine' : ''}" style="border-left:7px solid ${Core.COLORS[ck]}"><button class="m" data-act="open" data-id="${x.id}"><div class="n">${esc(nm(x))}</div><div class="s">${esc([sub, x.village + (x.villageGuessed ? ' (?)' : ''), x.taluk].filter(Boolean).join(' · ') || (Core.needsAdmin(x) ? t('willFill') : tx('No village recorded', 'கிராமம் பதிவு இல்லை')))}</div>${bs.join('')}</button>
+    ${x.lat != null ? `<button class="tgo" data-act="goT" data-id="${x.id}" aria-label="${t('navigate')}">${ic('go', 'fill')}<span>${d != null ? kmTxt(d) : t('navigate')}</span></button>` : ''}</div>`;
 }
+const byNear = L => { if (!me || S.sort !== 'near') return L; const D0 = new Map(L.map(x => [x, x.lat == null ? 1e9 : Core.haversine(me.lat, me.lng, x.lat, x.lng)])); return L.slice().sort((a, b) => D0.get(a) - D0.get(b)); };
 function renderList() {
-  chips('#chips2'); const L = list();
-  $('#list').innerHTML = L.length ? L.slice(0, shown).map(row).join('') + (L.length > shown ? `<button class="btn" style="width:100%" data-act="more">${tx(`Show more (${L.length - shown} left)`, `மேலும் காட்டு (இன்னும் ${L.length - shown})`)}</button>` : '')
+  chips('#chips2'); const L = byNear(list());
+  $('#sortBar').innerHTML = `<div class="seg2"><button class="${S.sort === 'near' ? '' : 'on'}" data-act="sortBy" data-k="name">${tx('List order', 'பட்டியல் வரிசை')}</button><button class="${S.sort === 'near' ? 'on' : ''}" data-act="sortBy" data-k="near">${ic('loc')} ${tx('Nearest first', 'அருகில் உள்ளவை')}</button></div>`;
+  $('#list').innerHTML = L.length ? L.slice(0, shown).map(row).join('') + (L.length > shown ? `<button class="btn wide" data-act="more">${tx(`Show more (${L.length - shown} left)`, `மேலும் காட்டு (இன்னும் ${L.length - shown})`)}</button>` : '')
     : `<div class="card"><b>${t('noMatch')}</b><p class="mute">${Object.values(F).some(Boolean) ? tx('Try removing a filter.', 'ஒரு வடிகட்டியை நீக்கிப் பார்க்கவும்.') : tx('The directory is empty — use Import.', 'பட்டியல் காலியாக உள்ளது — இறக்குமதி செய்யவும்.')}</p>${Object.values(F).some(Boolean) ? `<button class="btn" data-act="clearF">${t('clear')}</button>` : ''}</div>`;
 }
 
@@ -134,40 +168,47 @@ function renderList() {
 // One colour per temple (Core.colorKey): inspector's own green, OKP blue, நிர்வாகம் yellow, பரம்பரை brown, EO red, not linked grey.
 const CK = Object.keys(Core.COLORS), COLOR = ['match', ['get', 'ck'], ...CK.flatMap(k => [k, Core.COLORS[k]]), Core.COLORS.other];
 const ckDot = (k, big) => `<span class="dot${big ? ' big' : ''}" style="background:${Core.COLORS[k]}${k === 'nirvagam' ? ';box-shadow:inset 0 0 0 2px #4a3800' : ''}"></span>`;
-function ensureMap() {
-  if (map) { setTimeout(() => map.resize(), 0); return; }
-  if (!window.maplibregl) { $('#map').innerHTML = '<div class="card">Map library failed to load.</div>'; return; }
-  const style = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e9e4d6' } }] };
-  if (S.tiles) { style.sources.base = { type: 'raster', tiles: [S.tileUrl], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors' }; style.layers.push({ id: 'base', type: 'raster', source: 'base' }); }
-  map = new maplibregl.Map({ container: 'map', style, center: [77.0, 11.1], zoom: 8, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false });
-  map.touchZoomRotate.disableRotation(); map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left'); // no accidental rotation; navigation turns the map itself
-  map.on('load', () => {
-    map.addSource('temples', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 45, clusterMaxZoom: 14 });
-    map.addLayer({ id: 'clusters', type: 'circle', source: 'temples', filter: ['has', 'point_count'], paint: { 'circle-color': '#1f4d3a', 'circle-radius': ['step', ['get', 'point_count'], 18, 10, 24, 50, 30], 'circle-stroke-width': 3, 'circle-stroke-color': '#fffdf8' } });
-    map.addLayer({ id: 'pts', type: 'circle', source: 'temples', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': COLOR, 'circle-radius': ['case', ['==', ['get', 'sp'], 1], 12, ['==', ['get', 'ck'], 'other'], 7, 10], 'circle-stroke-width': 2.5, 'circle-stroke-color': ['case', ['==', ['get', 'ck'], 'nirvagam'], '#4a3800', '#ffffff'] } });
-    map.on('click', 'clusters', e => { const f = map.queryRenderedFeatures(e.point, { layers: ['clusters'] })[0]; map.getSource('temples').getClusterExpansionZoom(f.properties.cluster_id).then(z => map.easeTo({ center: f.geometry.coordinates, zoom: z + 0.5 })); });
-    map.on('click', 'pts', e => { if (placing) return; showTemple(e.features[0].properties.id); });
-    for (const l of ['clusters', 'pts']) { map.on('mouseenter', l, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', l, () => map.getCanvas().style.cursor = ''); }
-    map.addSource('ov', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-    map.addLayer({ id: 'ov-line', type: 'line', source: 'ov', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['case', ['==', ['get', 'sel'], 1], '#245a8c', '#9aa6b2'], 'line-width': ['case', ['==', ['get', 'sel'], 1], 6, 4], 'line-opacity': 0.9 } }, 'clusters');
-    map.on('idle', refreshMarkers); map.on('dragstart', () => { $('#sres').hidden = true; });
-    mapReady = true; updateMap(true); if (pendingOverlay) { drawOverlay(pendingOverlay); pendingOverlay = null; }
+// The map library (784 KB) is loaded when the map is first opened, or quietly after Home is on the screen: it used to hold up every start.
+const loadLib = () => loadLib.p || (loadLib.p = new Promise((ok, no) => { if (window.maplibregl) return ok(); const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'lib/maplibre-gl.css'; document.head.insertBefore(c, document.head.querySelector('link[href="style.css"]')); const e = document.createElement('script'); e.src = 'lib/maplibre-gl.js'; e.onload = ok; e.onerror = () => { loadLib.p = null; no(new Error('map library')); }; document.head.appendChild(e); }));
+const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'; // the old default; any other address he typed in Settings is still used
+let making = false;
+async function ensureMap() {
+  if (map) { setTimeout(() => map.resize(), 0); return; } if (making) return; making = true;
+  try { await loadLib(); } catch (e) { making = false; $('#mapNote').hidden = false; $('#mapNote').textContent = tx('The map could not be opened. Close the app and open it again.', 'வரைபடத்தைத் திறக்க முடியவில்லை. செயலியை மூடி மீண்டும் திறக்கவும்.'); return; }
+  const vec = S.tiles && (!S.tileUrl || S.tileUrl === OSM_TILES), fs = parseFloat(document.documentElement.style.fontSize) / 16 || 1; MapStyle.protocol(maplibregl);
+  map = new maplibregl.Map({ container: 'map', style: MapStyle.style(S.lang, vec, S.tiles && !vec ? S.tileUrl : ''), center: [77.13, 11.0], zoom: 9.5, maxZoom: 19, fadeDuration: 100, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false }); making = false;
+  MapStyle.attachLabels(map, fs); map.touchZoomRotate.disableRotation(); map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left'); // no accidental rotation; navigation turns the map itself
+  map.once('style.load', () => { // not 'load': that waits for every tile, and on a weak signal his temples and the navigation must not wait
+    map.addSource('ov', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }); const first = (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id, sel = ['==', ['get', 'sel'], 1]; // routes lie under the names
+    map.addLayer({ id: 'ov-case', type: 'line', source: 'ov', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['case', sel, '#0b4f9e', '#7d8894'], 'line-width': ['case', sel, 9, 7] } }, first);
+    map.addLayer({ id: 'ov-line', type: 'line', source: 'ov', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'sel'] }, paint: { 'line-color': ['case', sel, '#2f7fe6', '#b3bcc6'], 'line-width': ['case', sel, 6, 4.5] } }, first);
+    map.addSource('temples', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 42, clusterMaxZoom: 12 });
+    map.addLayer({ id: 'clusters', type: 'circle', source: 'temples', filter: ['has', 'point_count'], paint: { 'circle-color': '#14614a', 'circle-radius': ['step', ['get', 'point_count'], 18, 10, 23, 50, 28], 'circle-stroke-width': 3, 'circle-stroke-color': '#ffffff' } });
+    map.addLayer({ id: 'pts', type: 'circle', source: 'temples', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': COLOR, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['case', ['==', ['get', 'ck'], 'other'], 5, 7], 14, ['case', ['==', ['get', 'sp'], 1], 13, ['==', ['get', 'ck'], 'other'], 8, 11]], 'circle-stroke-width': 2.5, 'circle-stroke-color': ['case', ['==', ['get', 'ck'], 'nirvagam'], '#4a3800', '#ffffff'] } });
+    // counts and temple names are map pictures too (MapStyle.label): they move with the map instead of jumping after it
+    map.addLayer({ id: 'cl-n', type: 'symbol', source: 'temples', filter: ['has', 'point_count'], layout: { 'icon-image': ['concat', 'L|num|', ['to-string', ['get', 'point_count']]], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+    map.addLayer({ id: 'pt-n', type: 'symbol', source: 'temples', minzoom: 12, filter: ['!', ['has', 'point_count']], layout: { 'icon-image': ['concat', 'L|tpl|', ['get', 'nm']], 'icon-anchor': 'top', 'icon-offset': [0, 12], 'icon-padding': 1 } });
+    map.on('click', e => {
+      if (placing || (App.NV && App.NV.on)) return; const q = (l, r) => map.getLayer(l) ? map.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: [l] })[0] : null; // a finger is wider than a dot: look around the tap
+      const c = q('clusters', 4), p = q('pts', 14) || q('pt-n', 2), o = App.tripTap && App.tripTap(e), poi = !c && !p && !o && q('b-poi', 6); $('#legend') && ($('#legend').hidden = true);
+      if (c) map.getSource('temples').getClusterExpansionZoom(c.properties.cluster_id).then(z => map.easeTo({ center: c.geometry.coordinates, zoom: z + 0.5 })); else if (p) App.peek({ id: p.properties.id }); else if (o) return;
+      else if (poi) App.peek({ lat: poi.geometry.coordinates[1], lng: poi.geometry.coordinates[0], label: (S.lang === 'ta' && poi.properties['name:ta']) || poi.properties.name }); else if ($('#sheet').classList.contains('peek')) closeSheet();
+    });
+    longPress(); mapReady = true; updateMap(!(App.NV && App.NV.on) && !pendingOverlay && !placing && !(App.tripOpen && App.tripOpen())); if (pendingOverlay) { const o = pendingOverlay; pendingOverlay = null; drawOverlay(o); } meDot(); if (App.tripDraw) App.tripDraw();
   });
-  map.on('error', e => { if (e && e.error && /tile|fetch|Failed/i.test(String(e.error.message || e.error))) { const n = $('#mapNote'); n.hidden = false; n.textContent = navigator.onLine ? 'Some map tiles failed to load.' : 'Offline — base map tiles unavailable; temple pins still shown.'; } });
+  map.on('error', e => { const m = String(e && e.error && (e.error.message || e.error)); if (/offline|fetch|Failed|HTTP|tile/i.test(m) && !navigator.onLine && !S.mapAt) { const n = $('#mapNote'); n.hidden = false; n.textContent = tx('No internet. To see the map without it: More → Map without internet.', 'இணையம் இல்லை. இணையம் இல்லாமலும் வரைபடம் தெரிய: மேலும் → இணையம் இல்லாத வரைபடம்.'); } });
 }
-let pendingOverlay = null; const MK = new Map(), OM = [];
+/** A new language or map setting: the map is built again the next time it is shown. */
+function resetMap() { if (!map) return; clearOverlay(); if (meM) { meM.remove(); meM = null; } map.remove(); map = null; mapReady = false; if (view === 'map') ensureMap(); }
+/** Press and hold on the map, as in other map apps: a pin and its card ("go", "add to trip", "temple here"). */
+function longPress() {
+  const el = map.getCanvasContainer(); let h = 0, x = 0, y = 0; const stop = () => clearTimeout(h);
+  const start = e => { stop(); const p = e.touches ? e.touches[0] : e; if ((e.touches && e.touches.length > 1) || placing || (App.NV && App.NV.on)) return; x = p.clientX; y = p.clientY; h = setTimeout(() => { const r = el.getBoundingClientRect(), ll = map.unproject([x - r.left, y - r.top]); if (navigator.vibrate) navigator.vibrate(30); App.peek({ lat: +ll.lat.toFixed(6), lng: +ll.lng.toFixed(6), label: '', dropped: true }); }, 550); };
+  el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('mousedown', e => { if (e.button === 0) start(e); }); for (const n of ['touchend', 'touchcancel', 'mouseup']) el.addEventListener(n, stop, { passive: true });
+  for (const n of ['touchmove', 'mousemove']) el.addEventListener(n, e => { const p = e.touches ? e.touches[0] : e; if (Math.hypot(p.clientX - x, p.clientY - y) > 10) stop(); }, { passive: true });
+}
+let pendingOverlay = null; const OM = [];
 function mk(cls, text) { const e = document.createElement('div'); e.className = cls; e.textContent = text; return e; }
-/** Cluster counts and temple names are HTML markers (browser fonts render Tamil; no glyph server needed, works offline). */
-function refreshMarkers() {
-  if (!map || !mapReady) return; const want = new Map(), z = map.getZoom();
-  for (const f of map.queryRenderedFeatures({ layers: ['clusters', 'pts'] })) {
-    const p = f.properties; if (p.cluster) want.set('c' + p.cluster_id, { ll: f.geometry.coordinates, text: String(p.point_count_abbreviated || p.point_count), cls: 'mk-n', off: [0, 0] });
-    else if (z >= 13) want.set('p' + p.id, { ll: f.geometry.coordinates, text: p.nm, cls: 'mk-l', off: [0, 14] });
-  }
-  const labels = [...want].filter(([k]) => k[0] === 'p'); if (labels.length > 45) labels.slice(45).forEach(([k]) => want.delete(k));
-  for (const [k, m] of MK) if (!want.has(k)) { m.remove(); MK.delete(k); }
-  for (const [k, w] of want) if (!MK.has(k)) MK.set(k, new maplibregl.Marker({ element: mk(w.cls, w.text), anchor: w.cls === 'mk-l' ? 'top' : 'center', offset: w.off }).setLngLat(w.ll).addTo(map));
-}
 /** Route / plan overlay: line(s) + numbered stops. Used by the planner, tours, route finder and presentation mode. */
 function drawOverlay(o) {
   if (!mapReady) { pendingOverlay = o; return; }
@@ -175,55 +216,35 @@ function drawOverlay(o) {
   map.getSource('ov').setData({ type: 'FeatureCollection', features: feats });
   for (const s of o.stops || []) { const e = mk('mk-num ' + (s.cls || ''), s.n == null ? '' : String(s.n)); e.title = s.label || ''; if (s.onClick) e.onclick = s.onClick; OM.push(new maplibregl.Marker({ element: e }).setLngLat([s.lng, s.lat]).addTo(map)); }
   const pts = [...(o.stops || []).map(s => [s.lng, s.lat]), ...(o.lines || []).flatMap(l => l.coords)];
-  if (o.fit !== false && pts.length) { const b = new maplibregl.LngLatBounds(); pts.forEach(q => b.extend(q)); map.fitBounds(b, { padding: { top: 120, bottom: o.bottom || 140, left: 40, right: 70 }, maxZoom: 16, duration: 600 }); }
+  if (o.fit !== false && pts.length) { const b = new maplibregl.LngLatBounds(); pts.forEach(q => b.extend(q)); map.fitBounds(b, { padding: { top: o.top || 120, bottom: o.bottom || 150, left: 46, right: 46 }, maxZoom: 16, duration: 600 }); }
 }
 function clearOverlay() { OM.splice(0).forEach(m => m.remove()); pendingOverlay = null; if (mapReady) map.getSource('ov').setData({ type: 'FeatureCollection', features: [] }); }
 function updateMap(fit) {
   if (!map || !mapReady) return;
-  const L = list().filter(x => x.lat != null), fc = { type: 'FeatureCollection', features: L.map(x => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lng, x.lat] }, properties: { id: x.id, nm: nm(x), ck: Core.colorKey(x), sp: x.special ? 1 : 0 } })) };
+  const L = list().filter(x => x.lat != null), fc = { type: 'FeatureCollection', features: L.map(x => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lng, x.lat] }, properties: { id: x.id, nm: short(x), ck: Core.colorKey(x), sp: x.special ? 1 : 0 } })) };
   map.getSource('temples').setData(fc);
-  const noLoc = list().length - L.length, n = $('#mapNote'); n.hidden = !noLoc; if (noLoc) n.textContent = tx((noLoc === 1 ? '1 matching temple has' : `${noLoc} matching temples have`) + ' no map location yet — see Temples list.', `${noLoc} கோயில்களுக்கு இன்னும் வரைபட இடம் இல்லை — கோயில்கள் பட்டியலில் பார்க்கவும்.`);
   if (fit && L.length) { if (L.length === 1) map.flyTo({ center: [L[0].lng, L[0].lat], zoom: 15 }); else { const b = new maplibregl.LngLatBounds(); L.forEach(x => b.extend([x.lng, x.lat])); map.fitBounds(b, { padding: { top: 120, bottom: 90, left: 40, right: 80 }, maxZoom: 16, duration: 500 }); } }
 }
-function locate() {
-  if (!navigator.geolocation) return toast(tx('This device has no location support.', 'இந்த போனில் இடம் கண்டறிய முடியாது.'));
-  toast(tx('Finding your location…', 'உங்கள் இடம் கண்டறியப்படுகிறது…'));
-  navigator.geolocation.getCurrentPosition(p => { const ll = [p.coords.longitude, p.coords.latitude]; map.flyTo({ center: ll, zoom: 15 });
-    if (!locate.m) locate.m = new maplibregl.Marker({ color: '#245a8c' }).setLngLat(ll).addTo(map); else locate.m.setLngLat(ll); },
-    e => toast(e.code === 1 ? tx('Location permission denied. Enable it in the settings to see where you are.', 'இட அனுமதி மறுக்கப்பட்டது. அமைப்புகளில் அனுமதிக்கவும்.') : tx('Could not get your location (GPS unavailable).', 'உங்கள் இடத்தைக் கண்டறிய முடியவில்லை (GPS இல்லை).')), { enableHighAccuracy: true, timeout: 12000 });
+// ---------- where he is: a blue dot that follows him while the map is open ----------
+let me = null, meM = null, meW = null; try { me = JSON.parse(localStorage.getItem('tn.v1.pos') || 'null'); } catch (e) { /* none yet */ } // last known place: distances show at once, corrected when GPS answers
+function gotPos(c) { const p = { lat: c.latitude, lng: c.longitude, acc: c.accuracy, at: Date.now() }, far = !me || Core.haversine(me.lat, me.lng, p.lat, p.lng) > 100; me = p; if (far) localStorage.setItem('tn.v1.pos', JSON.stringify(p)); if (!S.geoOk) { S.geoOk = true; localStorage.setItem(K.set, JSON.stringify(S)); } meDot(); return p; }
+/** The present position; asks for the permission the first time. Rejects with a message he can read. */
+const getPos = (maxAge = 60000) => new Promise((ok, no) => { if (!navigator.geolocation) return no(new Error(tx('This phone cannot find its location.', 'இந்த போனில் இடம் கண்டறிய முடியாது.'))); const age = me ? Date.now() - me.at : Infinity; if (age < maxAge || (meW != null && age < 6e4)) return ok(me); // already following him: that position is the present one
+  if (meW != null && age < 3e5) setTimeout(() => ok(me), 4000); // standing still, some phones send nothing new
+  navigator.geolocation.getCurrentPosition(p => ok(gotPos(p.coords)), e => no(new Error(e.code === 1 ? tx('Location permission is off. Allow it in the phone settings.', 'இட அனுமதி இல்லை. போன் அமைப்புகளில் அனுமதிக்கவும்.') : tx('Could not find your location. Switch on GPS and try again.', 'உங்கள் இடம் கிடைக்கவில்லை. GPS-ஐ இயக்கி மீண்டும் முயற்சிக்கவும்.'))), { enableHighAccuracy: true, timeout: 20000, maximumAge: maxAge }); });
+/** Quietly, only when he allowed it before: never a permission question he did not cause. */
+const posQuiet = () => S.geoOk ? getPos(120000).catch(() => me) : Promise.resolve(me);
+function meDot() { if (!mapReady || !me || Date.now() - me.at > 3e5) return; if (!meM) meM = new maplibregl.Marker({ element: mk('medot', '') }).setLngLat([me.lng, me.lat]).addTo(map); else meM.setLngLat([me.lng, me.lat]); }
+function watchMe() {
+  const on = view === 'map' && S.geoOk && !document.hidden && !(App.NV && App.NV.on); if (on === (meW != null) || !navigator.geolocation) return;
+  if (on) meW = navigator.geolocation.watchPosition(p => gotPos(p.coords), () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 }); else { navigator.geolocation.clearWatch(meW); meW = null; }
 }
-// ---------- map search: temples + saved places + addresses (one box, like a normal map app) ----------
-let geoRes = null, pinM = null, sheetPlace = null;
-function sres() {
-  const el = $('#sres'), q = F.q.trim(); if (!q || view !== 'map' || placing) { el.hidden = true; return; }
-  const T = Core.filterTemples(cur().temples, { q }).filter(x => !x.archived).slice(0, 5), nq = Core.norm(q), Pl = cur().places.filter(p => Core.norm(p.name).includes(nq)).slice(0, 3);
-  const g = geoRes && geoRes.q === q ? geoRes : null; el.hidden = false;
-  el.innerHTML = T.map(x => `<button class="sr" data-act="srT" data-id="${x.id}"><b>${esc(nm(x))}</b><span>${esc([x.nameTa && x.nameEn ? x.nameEn : '', x.village, x.taluk].filter(Boolean).join(' · ') || (x.lat == null ? t('noloc') : ''))}</span></button>`).join('')
-    + Pl.map(p => `<button class="sr" data-act="srP" data-id="${p.id}"><b>📍 ${esc(p.name)}</b><span>${tx('Saved place', 'சேமித்த இடம்')}</span></button>`).join('')
-    + (g ? (g.busy ? `<div class="sr mute">${tx('Searching places…', 'இடங்களைத் தேடுகிறது…')}</div>` : g.err ? `<div class="sr mute">${esc(g.err)}</div>` : g.list.map((r, i) => `<button class="sr" data-act="srG" data-i="${i}"><b>🌐 ${esc(r.name.split(',')[0])}</b><span>${esc(r.name.split(',').slice(1, 4).join(','))}</span></button>`).join('') || `<div class="sr mute">${tx('No places found with that name.', 'அந்தப் பெயரில் இடம் கிடைக்கவில்லை.')}</div>`)
-      : `<button class="sr srq" data-act="srGeo">🔎 ${tx('Search places &amp; addresses for', 'இடங்கள் / முகவரிகளில் தேடு:')} “${esc(q)}”</button>`)
-    + `<button class="sr srx" data-act="srClose">✕ ${tx('Close list', 'பட்டியலை மூடு')}</button>`;
-}
-async function geoSearch() {
-  const q = F.q.trim(); if (!q) return; geoRes = { q, busy: true }; sres(); let box = null;
-  if (map) { const b = map.getBounds(); box = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; }
-  try { geoRes = { q, list: await Route.geocode(q, box) }; } catch (e) { geoRes = { q, list: [], err: tx('Place search needs internet (' + e.message + '). Temples and saved places still work.', 'இடத் தேடலுக்கு இணையம் தேவை. கோயில்களும் சேமித்த இடங்களும் இணையம் இல்லாமலும் வேலை செய்யும்.') }; } sres();
-}
-const clearSearch = () => { F.q = ''; $('#q').value = ''; $('#sres').hidden = true; render(); updateMap(false); };
-function placeSheet(p) {
-  sheetPlace = p; clearSearch();
-  if (map) { if (pinM) pinM.remove(); pinM = new maplibregl.Marker({ color: '#a8321f' }).setLngLat([p.lng, p.lat]).addTo(map); map.flyTo({ center: [p.lng, p.lat], zoom: 15 }); }
-  sheet(`<div class="row sp"><h2 style="margin:0">${esc(p.label)}</h2><button class="btn sm" data-act="closeSheet">${t('close')}</button></div>${p.sub ? `<div class="mute">${esc(p.sub)}</div>` : ''}
-   <button class="btn primary big" style="width:100%;margin:12px 0 8px" data-act="goP">▶ ${t('navigate')}</button>
-   <button class="btn" style="width:100%;margin:0 0 8px" data-act="routeP">🧭 ${tx('Route + temples on the way', 'வழி + வழியில் உள்ள கோயில்கள்')}</button>
-   ${p.saved ? '' : `<button class="btn" style="width:100%" data-act="saveP">☆ ${tx('Save this place', 'இந்த இடத்தைச் சேமி')}</button>`}
-   <div class="mute" style="margin-top:8px">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</div>`);
-}
-function startPlace(id, cb, msg) {
+async function locate() { toast(tx('Finding your location…', 'உங்கள் இடம் கண்டறியப்படுகிறது…')); try { const p = await getPos(8000); if (map) map.flyTo({ center: [p.lng, p.lat], zoom: Math.max(15, map.getZoom()), duration: 700 }); $('#toast').classList.remove('on'); watchMe(); } catch (e) { toast(e.message); } }
+function startPlace(id, cb, msg, near) { // near: open the map there (a village he searched)
   placing = { id: id || null, cb: cb || null }; closeSheet(); go('map');
   const x = id && cur().temples.find(z => z.id === id);
   $('#place').hidden = false; $('#placeMsg').textContent = msg || (x ? tx(`Move the map so the cross is on “${nm(x)}”`, `“${nm(x)}” மீது ＋ குறி வரும்படி வரைபடத்தை நகர்த்தவும்`) : tx('Move the map so the cross is on the temple, then tap Place here.', 'கோயில் மீது ＋ குறி வரும்படி வரைபடத்தை நகர்த்தி, “இங்கே வை” தொடவும்.'));
-  if (x && x.lat != null && map) map.jumpTo({ center: [x.lng, x.lat], zoom: Math.max(map.getZoom(), 15) });
+  const to = x && x.lat != null ? x : null, jump = p => whenMap(m => { if (placing) m.jumpTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 16) }); }); if (near || to) jump(near || to); else posQuiet().then(p => { if (p) jump(p); }); // he is usually standing there
 }
 function endPlace(ok) {
   const p = placing; placing = null; $('#place').hidden = true; if (!ok || !map) { if (p && p.cancel) p.cancel(); return; }
@@ -265,13 +286,14 @@ async function fillAdmin() {
 function adminProgress() { const e = $('#adminProg'); if (e) { e.textContent = adminRun ? t('adminRun').replace('{a}', adminRun.done).replace('{b}', adminRun.total) : ''; e.hidden = !adminRun; } }
 
 // ---------- temple sheet ----------
-function sheet(html) { $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; $('.panel').scrollTop = 0; delete $('.panel').dataset.mine; }
-function closeSheet() { $('#sheet').hidden = true; }
+/** The card that slides up. peek: a small one that leaves the map usable. */
+function sheet(html, peek) { $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; $('#sheet').classList.toggle('peek', !!peek); document.body.classList.toggle('peek-on', !!peek); $('.panel').scrollTop = 0; delete $('.panel').dataset.mine; }
+function closeSheet() { $('#sheet').hidden = true; $('#sheet').classList.remove('peek'); document.body.classList.remove('peek-on'); if (App.onSheetClose) App.onSheetClose(); }
 const TABS = [{ id: 'overview', label: 'Overview', render: (x, el) => { el.innerHTML = overviewHtml(x); } }];
 function dueBadge(x) {
   if (!x.direct) return ''; const i = Plan.dueInfo(x, cur().visits, Plan.ymd(new Date()));
   if (i.missedPending) return `<span class="badge b-bad">${tx('missed — pending', 'தவறியது — நிலுவை')}</span>`;
-  return i.state === 'overdue' ? `<span class="badge b-bad">${tx(`overdue ${i.overdueDays} d`, `${i.overdueDays} நாள் தாமதம்`)}</span>` : i.state === 'due' ? `<span class="badge b-warn">${tx('due today', 'இன்று ஆய்வு')}</span>` : i.state === 'upcoming' ? `<span class="badge">${tx('next', 'அடுத்து')} ${i.due}</span>` : `<span class="badge">${tx('no frequency set', 'இடைவெளி அமைக்கவில்லை')}</span>`;
+  return i.state === 'overdue' ? `<span class="badge b-bad">${tx(`overdue ${i.overdueDays} d`, `${i.overdueDays} நாள் தாமதம்`)}</span>` : i.state === 'due' ? `<span class="badge b-warn">${tx('due today', 'இன்று ஆய்வு')}</span>` : i.state === 'upcoming' ? `<span class="badge">${tx('next', 'அடுத்து')} ${fmtD(i.due)}</span>` : `<span class="badge">${tx('no frequency set', 'இடைவெளி அமைக்கவில்லை')}</span>`;
 }
 // One titled block of facts. Empty facts are not shown as rows of dashes: they are listed once at the bottom ("Still to add").
 function section(icon, title, rows, x) {
@@ -285,8 +307,7 @@ function overviewHtml(x) {
   const adm = k => x[k] ? esc(x[k]) + (x.villageGuessed && k === 'village' ? ' <span class="badge b-warn">(?)</span>' : '') + ((x.fromMap || []).includes(k) ? `<small class="src">${esc(t('fromMap'))}</small>` : '') : '';
   const pending = Core.needsAdmin(x), lastV = cur().visits.filter(v => v.templeId === x.id && v.status === 'completed').map(v => v.date).sort().pop() || x.insp.lastVisit;
   const due = x.insp.freqDays ? Plan.dueInfo(x, cur().visits, today) : null;
-  return `${x.lat != null ? `<button class="btn primary big" style="width:100%;margin:0 0 10px" data-act="goT" data-id="${x.id}">▶ ${t('navigate')}</button>` : `<button class="btn primary big" style="width:100%;margin:0 0 10px" data-act="place" data-id="${x.id}">📍 ${t('setLoc')}</button>`}
-   <div class="trio" style="margin:0 0 14px"><button class="btn" data-act="inspT" data-id="${x.id}">✔ ${t('inspect')}</button><button class="btn" data-act="edit" data-id="${x.id}">${t('edit')}</button>${x.lat != null ? `<button class="btn" data-act="place" data-id="${x.id}">${t('movePin')}</button>` : '<span></span>'}</div>
+  return `<div class="acts2" style="margin:0 0 12px"><button class="btn" data-act="edit" data-id="${x.id}">${ic('edit')} ${t('edit')}</button>${x.lat != null ? `<button class="btn" data-act="setLoc" data-id="${x.id}">${ic('pin')} ${t('movePin')}</button>` : ''}</div>
    ${x.tags.includes(Core.CHECK_TAG) ? `<div class="warn">📍 ${esc(t('checkSpot'))}</div>` : ''}
    ${App.careHtml ? App.careHtml(x) : ''}
    ${section('📍', t('secWhere'), [
@@ -294,29 +315,31 @@ function overviewHtml(x) {
      [t('address'), esc(x.address)], [t('mapPos'), x.lat != null ? `${x.lat.toFixed(5)}, ${x.lng.toFixed(5)}` : ''],
      [t('onSite'), x.lat == null ? '' : x.locVerified ? `<b class="ok">✓ ${esc(t('yes'))}</b>` : `<span class="mute">${esc(t('nameNo'))}</span>`, true]], x)}
    ${section('🛕', t('secInsp'), [
-     [t('lastVisit'), esc(lastV), true], [t('freq'), x.insp.freqDays ? esc(t('every').replace('{n}', x.insp.freqDays)) : `<span class="mute">${esc(t('notSet'))}</span>`],
-     [t('nextDue'), due && due.due ? esc(due.due) + (due.state === 'overdue' ? ` <span class="badge b-bad">${tx(`overdue ${due.overdueDays} d`, `${due.overdueDays} நாள் தாமதம்`)}</span>` : '') : '', true],
+     [t('lastVisit'), esc(fmtD(lastV)), true], [t('freq'), x.insp.freqDays ? esc(t('every').replace('{n}', x.insp.freqDays)) : `<span class="mute">${esc(t('notSet'))}</span>`],
+     [t('nextDue'), due && due.due ? esc(fmtD(due.due)) + (due.state === 'overdue' ? ` <span class="badge b-bad">${tx(`overdue ${due.overdueDays} d`, `${due.overdueDays} நாள் தாமதம்`)}</span>` : '') : '', true],
      [t('priority'), esc(prio(x.priority))], [t('direct'), x.direct ? esc(t('yes')) : esc(t('no'))], [t('officer'), esc(x.officer), true]], x)}
-   ${section('🗂', t('secRec'), [
+   <details class="more"><summary>${tx('Records, IDs and what is still missing', 'பதிவுகள், எண்கள், சேர்க்க வேண்டியவை')} (${c}%)</summary>${section('🗂', t('secRec'), [
      [t('nameChk'), x.nameVerified ? `<b class="ok">✓ ${esc(t('nameOk'))}</b>` : `<span class="mute">${esc(t('nameNo'))}</span>`],
-     [t('altNames'), esc((x.aliases || []).join(' · ')), true], [t('lists'), esc(x.lists.join(', ')), true], [t('cats'), x.tags.map(g => `<span class="badge">${esc(g)}</span>`).join(''), true],
+     [t('altNames'), esc((x.aliases || []).join(' · ')), true], [t('cats'), x.tags.map(g => `<span class="badge">${esc(tagT(g))}</span>`).join(''), true],
      [t('notes'), esc(x.notes), true], [t('ids'), esc([x.itms && 'ITMS ' + x.itms, x.tmId, x.tempId, x.id].filter(Boolean).join(' · ')), true]], x)}
    <section class="sec"><h4>${esc(t('complete').replace('{c}', c))}</h4><div class="bar"><i style="width:${c}%"></i></div>
-     ${miss.length ? `<div class="miss" style="border:0">${esc(t('toAdd'))}: ${esc(miss.map(k => t('m_' + k)).join(', '))}</div>` : ''}</section>`;
+     ${miss.length ? `<div class="miss" style="border:0">${esc(t('toAdd'))}: ${esc(miss.map(k => t('m_' + k)).join(', '))}</div>` : ''}</section></details>`;
 }
+const distTxt = p => me && p.lat != null ? ` <span class="mute">· ${kmTxt(Core.haversine(me.lat, me.lng, p.lat, p.lng))}</span>` : '';
 let sheetTemple = null;
 function showTemple(id, edit, tab) {
   const x = cur().temples.find(z => z.id === id); if (!x) return;
   if (edit) return editTemple(x);
   sheetTemple = id; tab = tab || x._tab || 'overview'; if (!TABS.some(z => z.id === tab)) tab = 'overview'; x._tab = tab;
-  const where = [x.village, x.taluk, x.district].filter(Boolean).join(' · '), ck = Core.colorKey(x), cat = Core.catOf(x);
-  sheet(`<div class="row sp shead"><h2>${esc(nm(x))}</h2><button class="btn sm" data-act="closeSheet">${t('close')}</button></div>
-   ${x.nameTa && x.nameEn ? `<div class="mute">${esc(x.nameEn)}</div>` : ''}${where ? `<div class="where">📍 ${esc(where)}</div>` : ''}
+  const where = [x.village, x.taluk, x.district].filter(Boolean).join(' · '), ck = Core.colorKey(x), cat = Core.catOf(x), main = ['overview', 'fest', 'people', 'inspect'], cur4 = main.includes(tab);
+  const tabB = z => `<button role="tab" aria-selected="${z.id === tab}" class="${z.id === tab ? 'on' : ''}" data-act="tab" data-id="${x.id}" data-tab="${z.id}">${(TXT[S.lang] || {})['tab_' + z.id] || z.label}</button>`;
+  sheet(`<div class="row sp shead"><h2>${esc(nm(x))}</h2><button class="btn sm" data-act="closeSheet" aria-label="${t('close')}">${ic('x')}</button></div>
+   ${x.nameTa && x.nameEn ? `<div class="mute">${esc(x.nameEn)}</div>` : ''}${where ? `<div class="where">${ic('pin')} ${esc(where)}${distTxt(x)}</div>` : ''}
    <div class="catline">${ckDot(ck, 1)}<b>${esc(t('c_' + ck))}</b>${cat.eo ? `<span class="mute"> · ${esc(cat.eo)}</span>` : ''}</div>
-   <div>${x.demo ? '<span class="badge b-demo">DEMO</span>' : ''}${x.tempId ? `<span class="badge">${esc(x.tempId)}${x.nameVerified ? tx(' (temporary ID)', ' (தற்காலிக எண்)') : ''}</span>` : ''}${x.itms ? `<span class="badge">ITMS ${esc(x.itms)}</span>` : ''}
-    ${x.direct ? `<span class="badge b-gold">${t('direct')}</span>` : ''}${x.special ? `<span class="badge b-bad">${t('special')}</span>` : ''}${['high', 'very high', 'critical'].includes(x.priority) ? `<span class="badge">${t('priority')}: ${esc(prio(x.priority))}</span>` : ''}${x.archived ? `<span class="badge">${tx('archived', 'காப்பகத்தில்')}</span>` : ''}${dueBadge(x)}
-    ${x.lat == null ? `<span class="badge b-bad">${t('noloc')}</span>` : ''}</div>
-   <div class="tabs" role="tablist">${TABS.map(z => `<button role="tab" aria-selected="${z.id === tab}" class="${z.id === tab ? 'on' : ''}" data-act="tab" data-id="${x.id}" data-tab="${z.id}">${(TXT[S.lang] || {})['tab_' + z.id] || z.label}</button>`).join('')}</div>
+   <div>${x.demo ? '<span class="badge b-demo">DEMO</span>' : ''}${x.itms ? `<span class="badge">ITMS ${esc(x.itms)}</span>` : x.tempId ? `<span class="badge">${esc(x.tempId)}</span>` : ''}${x.special ? `<span class="badge b-bad">${t('special')}</span>` : ''}${['high', 'very high', 'critical'].includes(x.priority) ? `<span class="badge">${t('priority')}: ${esc(prio(x.priority))}</span>` : ''}${x.archived ? `<span class="badge">${tx('archived', 'காப்பகத்தில்')}</span>` : ''}${x.insp.freqDays ? dueBadge(x) : ''}</div>
+   ${App.acts ? App.acts(x) : ''}
+   <div class="tabs" role="tablist">${TABS.filter(z => main.includes(z.id) || (!cur4 && z.id === tab)).map(tabB).join('')}<button data-act="tabsMore" data-id="${x.id}" class="tmore" aria-label="${t('more')}">${t('more')} ${ic('down')}</button></div>
+   <div id="tabsMore" class="tabs" hidden>${TABS.filter(z => !main.includes(z.id)).map(tabB).join('')}</div>
    <div id="tabBody"></div>`);
   if (cat.mine) $('.panel').dataset.mine = '1'; // the inspector's own temples open on green
   Promise.resolve(TABS.find(z => z.id === tab).render(x, $('#tabBody'))).catch(e => { $('#tabBody').innerHTML = `<div class="warn err">${esc(e.message)}</div>`; });
@@ -352,39 +375,39 @@ function saveEdit(id) {
 // ---------- import ----------
 function renderImport() {
   const real = D.real, regCount = real.temples.filter(x => (x.itms || x.tmId) && x.lat == null && !x.archived).length;
-  $('#v-import').innerHTML = `<div class="row" style="margin-bottom:10px"><button class="btn ${importTab === 'files' ? 'primary' : ''}" data-act="itab" data-t2="files">1 · Import files</button><button class="btn ${importTab === 'match' ? 'primary' : ''}" data-act="itab" data-t2="match">2 · Match to map pins${regCount ? ` (${regCount})` : ''}</button></div>`
+  $('#v-import').innerHTML = `<div class="subh"><button class="btn sm" data-act="subBack" aria-label="${tx('Back', 'பின்செல்')}">${ic('back')}</button><h2>${tx('Import data', 'தரவு இறக்குமதி')}</h2></div><div class="seg2" style="margin-bottom:12px"><button class="${importTab === 'files' ? 'on' : ''}" data-act="itab" data-t2="files">1 · ${tx('Files', 'கோப்புகள்')}</button><button class="${importTab === 'match' ? 'on' : ''}" data-act="itab" data-t2="match">2 · ${tx('Match pins', 'குறிகளைப் பொருத்து')}${regCount ? ` (${regCount})` : ''}</button></div>`
     + (importTab === 'files' ? importFiles() : matchView());
 }
 function importFiles() {
-  return `<div class="card"><h3>Choose files</h3>
-   <p class="mute">Imports always go into the <b>REAL</b> dataset — never mixed with demo. Accepts the department spreadsheet (.xlsx), and map pins: <b>my-temple-pins.csv</b> (your Google saved places with their positions), or .zip, .kml, .kmz, .csv, .json/.geojson. Nothing is uploaded anywhere; files are read on this device. You see a preview before anything is saved.</p>
-   <label class="btn primary" style="display:flex">Choose file…<input id="file" type="file" hidden accept=".xlsx,.zip,.kml,.kmz,.csv,.json,.geojson"></label></div>
+  return `<div class="card"><h3>${tx('Choose files', 'கோப்பைத் தேர்ந்தெடுக்கவும்')}</h3>
+   <p class="mute">${tx('Accepts the department spreadsheet (.xlsx) and map pins: <b>my-temple-pins.csv</b>, or .zip, .kml, .kmz, .csv, .json. Nothing is uploaded; files are read on this phone. You see a preview before anything is saved.', 'துறையின் Excel (.xlsx) மற்றும் வரைபடக் குறிகள்: <b>my-temple-pins.csv</b>, அல்லது .zip, .kml, .kmz, .csv, .json. எதுவும் இணையத்தில் ஏற்றப்படாது; இந்த போனிலேயே படிக்கப்படும். சேமிப்பதற்கு முன் முன்னோட்டம் காட்டப்படும்.')}</p>
+   <label class="btn primary big wide">${tx('Choose file…', 'கோப்பைத் தேர்வு செய்…')}<input id="file" type="file" hidden accept=".xlsx,.zip,.kml,.kmz,.csv,.json,.geojson"></label></div>
    <div id="preview">${pending ? previewHtml() : ''}</div>`;
 }
 function previewHtml() {
-  const p = pending; if (p.error) return `<div class="warn err"><b>Could not read ${esc(p.file)}</b><br>${esc(p.error)}</div>`;
+  const p = pending; if (p.error) return `<div class="warn err"><b>${tx('Could not read', 'படிக்க முடியவில்லை:')} ${esc(p.file)}</b><br>${esc(p.error)}</div>`;
   const r = p.res;
-  if (r.type === 'registry') return `<div class="card"><h3>Preview — ${esc(p.file)}</h3>
-    <table><tr><th>Sheet</th><th>Kind</th><th>Rows</th></tr>${r.stats.sheets.map(s => `<tr><td>${esc(s.name)}</td><td>${s.kind}</td><td>${s.rows}</td></tr>`).join('')}</table>
-    <p><b>${r.stats.unique}</b> unique temples (same ITMS / Temple ID across sheets are merged into one record).</p>
-    <p class="mute"><b>${r.records.filter(x => x.direct).length}</b> are in the village-wise inspection list → marked “directly controlled”. You can change this per temple.</p>
-    ${r.stats.skippedColumns.length ? `<div class="warn"><b>Sensitive columns are NOT imported:</b> ${r.stats.skippedColumns.map(esc).join(', ')}. Bank, Aadhaar, electricity and credential columns stay in your spreadsheet only.</div>` : ''}
+  if (r.type === 'registry') return `<div class="card"><h3>${tx('Preview', 'முன்னோட்டம்')} — ${esc(p.file)}</h3>
+    <table><tr><th>${tx('Sheet', 'தாள்')}</th><th>${tx('Kind', 'வகை')}</th><th>${tx('Rows', 'வரிசைகள்')}</th></tr>${r.stats.sheets.map(s => `<tr><td>${esc(s.name)}</td><td>${s.kind}</td><td>${s.rows}</td></tr>`).join('')}</table>
+    <p><b>${r.stats.unique}</b> ${tx('different temples (the same ITMS / Temple ID in several sheets is one temple).', 'வெவ்வேறு கோயில்கள் (பல தாள்களில் உள்ள ஒரே ITMS எண் ஒரே கோயிலாகச் சேர்க்கப்படும்).')}</p>
+    <p class="mute"><b>${r.records.filter(x => x.direct).length}</b> ${tx('are in the village-wise inspection list → marked “directly controlled”. You can change this per temple.', 'கிராமவாரி ஆய்வுப் பட்டியலில் உள்ளன → “நேரடிப் பொறுப்பு” எனக் குறிக்கப்படும். ஒவ்வொரு கோயிலிலும் மாற்றலாம்.')}</p>
+    ${r.stats.skippedColumns.length ? `<div class="warn"><b>${tx('Sensitive columns are NOT imported:', 'ரகசிய விவரங்கள் எடுக்கப்படவில்லை:')}</b> ${r.stats.skippedColumns.map(esc).join(', ')}.</div>` : ''}
     ${r.stats.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join('')}
-    <div class="warn">The sheet has <b>no coordinates</b> — temples will show “no location” until you match them to your map pins (my-temple-pins.csv). Villages are guessed from the address text and marked “(?)”.</div>
-    <div class="row"><button class="btn primary" data-act="confirmImport">Import ${r.stats.unique} temples</button><button class="btn" data-act="cancelImport">${t('cancel')}</button></div></div>`;
+    <div class="warn">${tx('The sheet has <b>no map positions</b> — temples show “no location” until they are matched to your map pins. Villages are read from the address and marked “(?)”.', 'இந்தத் தாளில் <b>வரைபட இடங்கள் இல்லை</b> — குறிகளுடன் பொருத்தும் வரை “இடம் இல்லை” எனக் காட்டும். கிராமம் முகவரியிலிருந்து எடுக்கப்பட்டு “(?)” எனக் குறிக்கப்படும்.')}</div>
+    <div class="row"><button class="btn primary" data-act="confirmImport">${tx(`Import ${r.stats.unique} temples`, `${r.stats.unique} கோயில்களைச் சேர்`)}</button><button class="btn" data-act="cancelImport">${t('cancel')}</button></div></div>`;
   const s = p.plan.summary;
-  return `<div class="card"><h3>Preview — ${esc(p.file)}</h3>
-    ${r.files.length ? `<div class="mute">${r.files.map(f => `${esc(f.name)}: ${f.pins} places`).join('<br>')}</div>` : ''}
-    <table><tr><td>Places read</td><td><b>${s.read}</b></td></tr><tr><td>Will be imported as new</td><td><b>${s.toImport}</b></td></tr><tr><td>Already in directory (within ${Core.DUP_M} m)</td><td>${s.dupExisting}</td></tr><tr><td>Same place in several lists (merged, lists kept)</td><td>${s.mergedLists}</td></tr>
-    <tr><td>Without coordinates (imported, marked “no location”)</td><td>${s.missingCoords}</td></tr><tr><td>Without a name (get TEMP-nnn IDs)</td><td>${s.unnamed}</td></tr></table>
+  return `<div class="card"><h3>${tx('Preview', 'முன்னோட்டம்')} — ${esc(p.file)}</h3>
+    ${r.files.length ? `<div class="mute">${r.files.map(f => `${esc(f.name)}: ${f.pins} ${tx('places', 'இடங்கள்')}`).join('<br>')}</div>` : ''}
+    <table><tr><td>${tx('Places read', 'படித்த இடங்கள்')}</td><td><b>${s.read}</b></td></tr><tr><td>${tx('Will be added as new', 'புதிதாகச் சேர்க்கப்படுபவை')}</td><td><b>${s.toImport}</b></td></tr><tr><td>${tx(`Already in the list (within ${Core.DUP_M} m)`, `ஏற்கெனவே உள்ளவை (${Core.DUP_M} மீ-க்குள்)`)}</td><td>${s.dupExisting}</td></tr><tr><td>${tx('Same place in several lists', 'பல பட்டியல்களில் ஒரே இடம்')}</td><td>${s.mergedLists}</td></tr>
+    <tr><td>${tx('Without a map position', 'வரைபட இடம் இல்லாதவை')}</td><td>${s.missingCoords}</td></tr><tr><td>${tx('Without a name (get TEMP-nnn IDs)', 'பெயர் இல்லாதவை (TEMP-nnn எண் பெறும்)')}</td><td>${s.unnamed}</td></tr></table>
     ${r.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join('')}
-    ${!s.read ? '<div class="warn err">No places found in this file.</div>' : ''}
-    ${s.missingCoords > s.toImport / 4 ? `<div class="warn err"><b>${s.missingCoords} places have no map position.</b> Google’s own export leaves the position out for most saved places. If you have the prepared file <b>my-temple-pins.csv</b>, cancel and import that instead.</div>` : ''}
+    ${!s.read ? `<div class="warn err">${tx('No places found in this file.', 'இந்தக் கோப்பில் இடங்கள் எதுவும் இல்லை.')}</div>` : ''}
+    ${s.missingCoords > s.toImport / 4 ? `<div class="warn err"><b>${s.missingCoords} ${tx('places have no map position.', 'இடங்களுக்கு வரைபட இடம் இல்லை.')}</b> ${tx('If you have the prepared file <b>my-temple-pins.csv</b>, cancel and import that instead.', 'தயார் செய்த <b>my-temple-pins.csv</b> கோப்பு இருந்தால், ரத்து செய்து அதைச் சேர்க்கவும்.')}</div>` : ''}
     ${r.pins.some(x => x.reg) ? `<div class="prog">🔗 ${r.pins.filter(x => x.reg).length} ${esc(t('impReg'))}</div>` : ''}
     ${p.arch && p.arch.length ? `<label class="chk warn" style="margin:8px 0"><input type="checkbox" id="archOld" checked> ${esc(t('impArch').replace('{n}', p.arch.length))}</label>` : ''}
-    ${s.dupExisting ? '<label class="chk"><input type="checkbox" id="incDup"> Import possible duplicates as separate records too</label>' : ''}
-    <p class="mute">Existing records are never overwritten or deleted.</p>
-    <div class="row"><button class="btn primary" data-act="confirmImport"${s.read ? '' : ' disabled'}>Import ${s.toImport + (s.dupExisting ? '…' : '')}</button><button class="btn" data-act="cancelImport">${t('cancel')}</button></div></div>`;
+    ${s.dupExisting ? `<label class="chk"><input type="checkbox" id="incDup"> ${tx('Import possible duplicates as separate records too', 'ஒரே மாதிரி உள்ளவற்றையும் தனியாகச் சேர்')}</label>` : ''}
+    <p class="mute">${tx('Existing records are never overwritten or deleted.', 'ஏற்கெனவே உள்ள விவரங்கள் மாறாது, அழியாது.')}</p>
+    <div class="row"><button class="btn primary" data-act="confirmImport"${s.read ? '' : ' disabled'}>${tx('Import', 'சேர்')} ${s.toImport}</button><button class="btn" data-act="cancelImport">${t('cancel')}</button></div></div>`;
 }
 async function onFile(file) {
   pending = { file: file.name }; $('#preview').innerHTML = '<div class="skel"></div><div class="skel"></div>';
@@ -397,8 +420,8 @@ async function onFile(file) {
   $('#preview').innerHTML = previewHtml();
 }
 async function confirmImport() {
-  const p = pending, d = D.real; let fileId = ''; try { fileId = await Store.Files.put(p.blob, { name: p.file, kind: 'import' }); } catch (e) { toast('Original file could not be archived (storage) — import continues.'); }
-  if (p.res.type === 'registry') { const r = Core.mergeRegistry(d, p.res.records); d.imports.push({ at: new Date().toISOString(), file: p.file, sha256: p.sha, size: p.size, kind: 'registry', fileId, added: r.added, updated: r.updated, skippedColumns: p.res.stats.skippedColumns }); toast(`${r.added} temples added, ${r.updated} updated`); }
+  const p = pending, d = D.real; let fileId = ''; try { fileId = await Store.Files.put(p.blob, { name: p.file, kind: 'import' }); } catch (e) { toast(tx('The original file could not be kept (storage) — import continues.', 'மூலக் கோப்பை வைக்க முடியவில்லை — இறக்குமதி தொடர்கிறது.')); }
+  if (p.res.type === 'registry') { const r = Core.mergeRegistry(d, p.res.records); d.imports.push({ at: new Date().toISOString(), file: p.file, sha256: p.sha, size: p.size, kind: 'registry', fileId, added: r.added, updated: r.updated, skippedColumns: p.res.stats.skippedColumns }); toast(tx(`${r.added} temples added, ${r.updated} updated`, `${r.added} கோயில்கள் சேர்ந்தன, ${r.updated} புதுப்பிக்கப்பட்டன`)); }
   else { const arch = $('#archOld') && $('#archOld').checked ? Core.applyArchive(p.arch) : 0;
     const r = Core.applyPins(d, p.plan.plan, { file: p.file, sha256: p.sha, fileId }, { includeDuplicates: !!($('#incDup') && $('#incDup').checked) }); r.archived = arch;
     toast(t('impDone').replace('{n}', r.imported).replace('{l}', r.linked || 0).replace('{a}', arch)); }
@@ -408,17 +431,17 @@ async function confirmImport() {
 // ---------- match registry temples to pins ----------
 function matchView() {
   const d = D.real, reg = d.temples.filter(x => (x.itms || x.tmId) && x.lat == null && !x.archived), pins = d.temples.filter(x => x.lat != null && !x.itms && !x.tmId && !x.archived);
-  if (!reg.length) return `<div class="card"><b>Nothing to match.</b><p class="mute">Every registry temple already has a map location${d.temples.length ? '' : ' (the real dataset is empty — import your spreadsheet first)'}.</p></div>`;
+  if (!reg.length) return `<div class="card"><b>${tx('Nothing to match.', 'பொருத்த எதுவும் இல்லை.')}</b><p class="mute">${tx('Every temple in the sheet already has a map location.', 'பட்டியலில் உள்ள எல்லாக் கோயில்களுக்கும் வரைபட இடம் உள்ளது.')}</p></div>`;
   const q = Core.norm(matchQ), L = reg.filter(x => !q || Core.norm(x.nameTa + ' ' + x.village + ' ' + x.itms + ' ' + x.tmId).includes(q));
-  return `<div class="card"><b>${reg.length}</b> registry temples have no map location. <b>${pins.length}</b> unmatched map pins available.
-    ${pins.length ? '' : '<div class="warn">Import your map pins (my-temple-pins.csv) first to get pins to match against.</div>'}
-    <label class="f"><span>Filter</span><input id="mq" type="search" value="${esc(matchQ)}" placeholder="name, village, ITMS no."></label>
-    <p class="mute">Suggestions use name similarity (Tamil-safe). Always check — a similar name is not proof it is the same temple.</p></div>`
+  return `<div class="card">${tx(`<b>${reg.length}</b> temples in the sheet have no map location. <b>${pins.length}</b> map pins are not matched yet.`, `பட்டியலில் <b>${reg.length}</b> கோயில்களுக்கு வரைபட இடம் இல்லை. <b>${pins.length}</b> குறிகள் இன்னும் பொருத்தப்படவில்லை.`)}
+    ${pins.length ? '' : `<div class="warn">${tx('Import your map pins (my-temple-pins.csv) first.', 'முதலில் வரைபடக் குறிகளை (my-temple-pins.csv) சேர்க்கவும்.')}</div>`}
+    <label class="f"><span>${tx('Search', 'தேடு')}</span><input id="mq" type="search" value="${esc(matchQ)}" placeholder="${tx('name, village, ITMS no.', 'பெயர், கிராமம், ITMS எண்')}"></label>
+    <p class="mute">${tx('Suggestions go by similar names. Always check — a similar name is not proof it is the same temple.', 'ஒத்த பெயர்களைக் கொண்டு பரிந்துரைக்கப்படுகிறது. சரிபார்க்கவும் — ஒரே பெயர் என்பதால் ஒரே கோயில் அல்ல.')}</p></div>`
     + L.slice(0, 20).map(x => { const sg = Core.suggest(x, pins);
-      return `<div class="card"><div class="n"><b>${esc(x.nameTa || x.tmId)}</b></div><div class="mute">${esc(x.itms ? 'ITMS ' + x.itms : x.tmId)} · ${esc(x.village || 'village unknown')}${x.direct ? ' · directly controlled' : ''}</div>
-        ${sg.map(s => `<button class="btn" style="width:100%;margin-top:6px;justify-content:flex-start;text-align:left" data-act="merge" data-r="${x.id}" data-p="${s.pin.id}">Match → ${esc(nm(s.pin))} <span class="badge">${Math.round(s.score * 100)}%</span></button>`).join('') || '<div class="mute">No similar pin found.</div>'}
-        <div class="row" style="margin-top:8px"><button class="btn sm" data-act="place" data-id="${x.id}">Place on map manually</button><button class="btn sm" data-act="open" data-id="${x.id}">Details</button></div></div>`; }).join('')
-    + (L.length > 20 ? `<div class="mute">${L.length - 20} more — use the filter.</div>` : '');
+      return `<div class="card"><div class="n"><b>${esc(x.nameTa || x.tmId)}</b></div><div class="mute">${esc(x.itms ? 'ITMS ' + x.itms : x.tmId)} · ${esc(x.village || t('notRec'))}${x.direct ? ' · ' + t('direct') : ''}</div>
+        ${sg.map(s => `<button class="btn" style="width:100%;margin-top:6px;justify-content:flex-start;text-align:left" data-act="merge" data-r="${x.id}" data-p="${s.pin.id}">${tx('Match', 'பொருத்து')} → ${esc(nm(s.pin))} <span class="badge">${Math.round(s.score * 100)}%</span></button>`).join('') || `<div class="mute">${tx('No similar pin found.', 'ஒத்த குறி இல்லை.')}</div>`}
+        <div class="row" style="margin-top:8px"><button class="btn sm" data-act="place" data-id="${x.id}">${t('setLoc')}</button><button class="btn sm" data-act="open" data-id="${x.id}">${tx('Details', 'விவரம்')}</button></div></div>`; }).join('')
+    + (L.length > 20 ? `<div class="mute">${tx(`${L.length - 20} more — use the search box.`, `இன்னும் ${L.length - 20} — தேடல் பெட்டியைப் பயன்படுத்தவும்.`)}</div>` : '');
 }
 
 // ---------- events ----------
@@ -426,45 +449,41 @@ const ACT = {
   tab: e => showTemple(e.dataset.id, false, e.dataset.tab),
   open: e => showTemple(e.dataset.id), edit: e => showTemple(e.dataset.id, true), saveEdit: e => saveEdit(e.dataset.id), closeSheet, place: e => startPlace(e.dataset.id),
   archive: e => { const x = cur().temples.find(z => z.id === e.dataset.id); x.archived = !x.archived; save(); closeSheet(); render(); updateMap(false); toast(x.archived ? tx('Archived (restore any time via “Show archived”)', 'காப்பகத்தில் வைக்கப்பட்டது (எப்போது வேண்டுமானாலும் மீட்டெடுக்கலாம்)') : tx('Restored', 'மீட்டெடுக்கப்பட்டது')); },
-  more: () => { shown += 150; renderList(); },
-  srT: e => { const x = cur().temples.find(z => z.id === e.dataset.id); clearSearch(); if (x.lat != null && map) map.flyTo({ center: [x.lng, x.lat], zoom: 15 }); showTemple(x.id); },
-  srP: e => { const p = cur().places.find(z => z.id === e.dataset.id); placeSheet({ lat: p.lat, lng: p.lng, label: p.name, sub: 'Saved place', saved: true }); },
-  srG: e => { const r = geoRes.list[+e.dataset.i]; placeSheet({ lat: r.lat, lng: r.lng, label: r.name.split(',')[0], sub: r.name.split(',').slice(1).join(',').trim() }); },
-  srGeo: geoSearch, srClose: () => { $('#sres').hidden = true; },
-  goP: () => App.navTo([{ lat: sheetPlace.lat, lng: sheetPlace.lng, label: sheetPlace.label }]), routeP: () => App.routeTo(sheetPlace),
-  saveP: () => { const name = prompt('Name for this place', sheetPlace.label); if (!name) return; cur().places.push({ id: Core.uid(cur(), 'pl'), name: name.trim(), kind: 'other', lat: sheetPlace.lat, lng: sheetPlace.lng, notes: '' }); save(); toast('Saved — it now appears in your places'); closeSheet(); },
+  more: () => { shown += 60; renderList(); }, sortBy: async e => { S.sort = e.dataset.k; localStorage.setItem(K.set, JSON.stringify(S)); if (S.sort === 'near') try { await getPos(); } catch (x) { if (!me) { S.sort = 'name'; toast(x.message); } } shown = 40; renderList(); },
+  tabsMore: () => { const m = $('#tabsMore'); m.hidden = !m.hidden; }, openFilters: () => openFilters(), tileHere: e => { F = Object.assign({ q: '' }, JSON.parse(e.dataset.f)); shown = 40; closeSheet(); render(); updateMap(true); },
   inspT: e => App.inspect(e.dataset.id),
-  clearF: () => { F = { q: '' }; shown = 150; closeSheet(); render(); updateMap(true); },
-  applyF: () => { readF(); shown = 150; closeSheet(); render(); updateMap(true); },
-  unf: e => { F[e.dataset.k] = ''; shown = 150; render(); updateMap(true); },
-  tile: e => { F = Object.assign({ q: '' }, JSON.parse(e.dataset.f)); shown = 150; go('list'); },
+  clearF: () => { F = { q: '' }; shown = 40; closeSheet(); render(); updateMap(true); },
+  applyF: () => { readF(); shown = 40; closeSheet(); render(); updateMap(true); },
+  unf: e => { F[e.dataset.k] = ''; shown = 40; render(); updateMap(true); },
+  tile: e => { F = Object.assign({ q: '' }, JSON.parse(e.dataset.f)); shown = 40; go('list'); },
   goImport: () => go('import'), itab: e => { importTab = e.dataset.t2; renderImport(); },
   confirmImport, cancelImport: () => { pending = null; renderImport(); },
-  merge: e => { Core.mergePin(D.real, e.dataset.r, e.dataset.p); save('real'); toast('Matched — location set (still unverified until you check on site)'); renderImport(); },
+  merge: e => { Core.mergePin(D.real, e.dataset.r, e.dataset.p); save('real'); toast(t('matchDone')); renderImport(); },
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && ACT[el.dataset.act]) ACT[el.dataset.act](el); if (e.target.classList.contains('scrim')) closeSheet(); });
 document.addEventListener('change', e => { if (e.target.id === 'file' && e.target.files[0]) onFile(e.target.files[0]); });
 document.addEventListener('input', e => {
   if (e.target.id === 'mq') { matchQ = e.target.value; const pos = e.target.selectionStart; renderImport(); const m = $('#mq'); m.focus(); m.setSelectionRange(pos, pos); }
 });
-const onSearch = e => { F.q = e.target.value; shown = 150; clearTimeout(onSearch.h); onSearch.h = setTimeout(() => { render(); if (view === 'map') { updateMap(true); sres(); } }, 200); };
-$('#q').addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.target.blur(); if (!Core.filterTemples(cur().temples, { q: F.q }).length) geoSearch(); });
-$('#q').addEventListener('input', onSearch); $('#q2').addEventListener('input', onSearch);
-$('#filterBtn').onclick = $('#filterBtn2').onclick = openFilters;
+$('#q2').addEventListener('input', e => { F.q = e.target.value; shown = 40; clearTimeout(e.target.h); e.target.h = setTimeout(renderList, 120); });
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); };
 $('#locBtn').onclick = locate; $('#zinBtn').onclick = () => map && map.zoomIn(); $('#zoutBtn').onclick = () => map && map.zoomOut(); $('#addBtn').onclick = () => startPlace(null); $('#placeNo').onclick = () => endPlace(false); $('#placeOk').onclick = () => endPlace(true);
-$('#legBtn').onclick = () => { const l = $('#legend'); l.hidden = !l.hidden; l.innerHTML = `<b>${t('legend')}</b>
-  ${CK.map(k => `<div class="lg">${ckDot(k)} ${esc(t('c_' + k))}</div>`).join('')}
-  <div class="lg"><span class="dot" style="background:#1f4d3a"></span> ${esc(t('lgGroup'))}</div><div class="mute">${esc(t('lgTap'))}</div>`; };
 $('#modeBtn').onclick = () => { if (mode === 'demo' && !D.real.temples.length) { toast(tx('Real dataset is empty — import your files first.', 'உண்மைத் தரவு இன்னும் இல்லை — முதலில் கோப்புகளை இறக்குமதி செய்யவும்.')); go('import'); return; } mode = mode === 'demo' ? 'real' : 'demo'; save(); F = { q: '' }; chrome(); render(); updateMap(true); toast(mode === 'demo' ? tx('Showing DEMO data', 'மாதிரி (DEMO) தரவு காட்டப்படுகிறது') : tx('Showing REAL data', 'உண்மைத் தரவு காட்டப்படுகிறது')); fillAdmin(); };
-addEventListener('online', () => { chrome(); fillAdmin(); }); addEventListener('offline', chrome);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) fillAdmin(); }); // back from a locked screen: carry on with the village/taluk/district lookups
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (placing) endPlace(false); else closeSheet(); } });
-const start = () => { init(); chrome(); go('home'); App.afterStart && App.afterStart(); setTimeout(fillAdmin, 3000); seedCheck();
+addEventListener('online', () => { chrome(); fillAdmin(); $('#mapNote').hidden = true; }); addEventListener('offline', chrome);
+document.addEventListener('visibilitychange', () => { watchMe(); if (!document.hidden) fillAdmin(); }); // back from a locked screen: carry on with the village/taluk/district lookups
+/** One step back, as the phone's Back button should: what is on top closes first. false = nothing left to close. */
+function back() {
+  if ($('#find') && !$('#find').hidden) { App.findClose(); return true; } if (!$('#sheet').hidden) { closeSheet(); return true; } if (App.NV && App.NV.on) { if (confirm(tx('Stop the navigation?', 'வழிகாட்டுதலை நிறுத்தவா?'))) App.navEnd(); return true; }
+  if (placing) { endPlace(false); return true; } if (view === 'map' && App.tripOpen && App.tripOpen()) { App.tripClose(); return true; } if (['import', 'sub'].includes(view)) { go('more'); return true; } if (view !== 'home') { go('home'); return true; } return false;
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
+const start = () => { init(); chrome(); go('home'); App.afterStart && App.afterStart(); setTimeout(fillAdmin, 6000);
+  const idle = f => (window.requestIdleCallback || setTimeout)(f, { timeout: 4000 }); if (D.real.temples.length) setTimeout(() => idle(seedCheck), 2500); else seedCheck(); // the list is a big file: read it later when he already has one
+  setTimeout(() => idle(() => loadLib().catch(() => {})), 1500); posQuiet().then(p => { const f = () => { if (p && view === 'home') render(); }; if (!calm('home', f)) f(); });
   const native = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   // In the Android app the files come from the phone itself (and from the update folder), so no offline cache: remove any left by an older version.
   if ('serviceWorker' in navigator) { if (native) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {}); else if (location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {}); } };
-window.App = { VERSION, views: {}, TABS, ACT, start, esc, $, $$, toast, sheet, closeSheet, go, render, chrome, showTemple, refreshTab, nm, t, tx, prio, save, K,
+window.App = { VERSION, views: {}, TABS, ACT, start, back, whenMap, calm, setHtml, ic, fmtD, clock, LOC, kmTxt, distTxt, getPos, posQuiet, get me() { return me; }, watchMe, resetMap, loadLib, row, OSM_TILES, esc, $, $$, toast, sheet, closeSheet, go, render, chrome, showTemple, refreshTab, nm, t, tx, prio, save, K,
   get D() { return D; }, get mode() { return mode; }, get cur() { return cur(); }, get S() { return S; }, saveS: () => localStorage.setItem(K.set, JSON.stringify(S)), get view() { return view; },
-  get adminRun() { return adminRun; }, fillAdmin, DEMO_OK, get seedOffer() { return seedOffer; }, useSeed, dropSeed: () => { S.seedId = seedOffer.seedId; seedOffer = null; localStorage.setItem(K.set, JSON.stringify(S)); render(); }, TXT, ckDot, newTemple, setPosition, overviewHtml, get F() { return F; }, setF: f => { F = Object.assign({ q: '' }, f); shown = 150; }, startPlace, drawOverlay, clearOverlay, dirUrl, get map() { return map; }, get mapReady() { return mapReady; }, updateMap, today: () => Plan.ymd(new Date()), PRIORITIES, get placing() { return placing; } };
+  get adminRun() { return adminRun; }, fillAdmin, DEMO_OK, get seedOffer() { return seedOffer; }, useSeed, dropSeed: () => { S.seedId = seedOffer.seedId; seedOffer = null; localStorage.setItem(K.set, JSON.stringify(S)); render(); }, TXT, ckDot, newTemple, setPosition, overviewHtml, get F() { return F; }, setF: f => { F = Object.assign({ q: '' }, f); shown = 40; }, startPlace, drawOverlay, clearOverlay, dirUrl, get map() { return map; }, get mapReady() { return mapReady; }, updateMap, today: () => Plan.ymd(new Date()), PRIORITIES, get placing() { return placing; } };
 })();

@@ -10,6 +10,17 @@ const norm = s => String(s == null ? '' : s).normalize('NFC').toLowerCase()
 const memo = f => { const m = new Map(); return s => { let v = m.get(s); if (v === undefined) { if (m.size > 20000) m.clear(); v = f(s); m.set(s, v); } return v; }; };
 const stripStop = memo(s => { let t = norm(s); for (const w of STOP) t = t.split(w).join(' '); return t.replace(/\s+/g, ' ').trim(); });
 const hasTamil = s => /[஀-௿]/.test(s || '');
+// How a word sounds, so Tamil and English spellings meet: "ஹாஸ்பிடல்" = "hospital" (asptl), "அய்யனார்" = "ayyanar" (anr), "பழனி" = "palani" / "pazhani" (pln).
+// Vowels are dropped except at the start; k/g/c, t/d, p/b/f, s/j/ch and the l / n / r letters each count as one sound.
+const TA_S = { க: 'k', ங: 'n', ச: 's', ஞ: 'n', ட: 't', ண: 'n', த: 't', ந: 'n', ப: 'p', ம: 'm', ய: '', ர: 'r', ல: 'l', வ: 'v', ழ: 'l', ள: 'l', ற: 'r', ன: 'n', ஜ: 's', ஷ: 's', ஸ: 's', ஹ: 'k', ஶ: 's' };
+const sound = memo(w => {
+  let o = '';
+  if (hasTamil(w)) { w = w.replace(/ட்ச/g, 'க்ஷ').replace(/ற்ற/g, 'ட்ர'); for (let i = 0; i < w.length; i++) { const c = w[i], s = TA_S[c]; if (i === 0 && (/[அ-ஔ]/.test(c) || c === 'ஹ')) o += 'a'; else if (s) o += s; } }
+  else { w = w.replace(/[^a-z]/g, '').replace(/zh/g, 'l').replace(/[cs]h/g, 's').replace(/([tdpbgk])h/g, '$1').replace(/x/g, 'ks').replace(/c(?=[eiy])/g, 's').replace(/^h/, 'a').replace(/([aeiou])h(?=[aeiou])/g, '$1k');
+    for (let i = 0; i < w.length; i++) { const c = w[i]; if ('aeiou'.includes(c)) { if (i === 0) o += 'a'; } else if (c !== 'y' && c !== 'h') o += { g: 'k', c: 'k', q: 'k', d: 't', b: 'p', f: 'p', j: 's', z: 's', w: 'v' }[c] || c; } }
+  return o.replace(/(.)\1+/g, '$1');
+});
+const sounds = s => ' ' + norm(s).split(' ').map(sound).filter(k => k.length > 1).join(' ');
 const squash = s => String(s || '').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
 
 const bigrams = memo(s => { s = s.replace(/ /g, ''); const m = new Map(); for (let i = 0; i < s.length - 1; i++) { const b = s.substr(i, 2); m.set(b, (m.get(b) || 0) + 1); } return m; }); // callers only read the map
@@ -385,7 +396,7 @@ async function parseUpload(name, u8) {
 }
 
 // ---------- dataset ----------
-const COLLECTIONS = ['imports', 'merged', 'fieldDefs', 'visits', 'followUps', 'places', 'plans', 'audit', 'checklist'];
+const COLLECTIONS = ['imports', 'merged', 'fieldDefs', 'visits', 'followUps', 'places', 'plans', 'audit', 'checklist', 'trips'];
 const newData = demo => { const d = { v: 2, demo: !!demo, temples: [], seq: { id: 0, temp: 0, x: 0 } }; for (const k of COLLECTIONS) d[k] = []; return d; };
 /** Bring older saved data up to the current shape without losing anything. */
 function ensure(d) {
@@ -638,6 +649,7 @@ function absorb(d, r, p) {
   d.temples.splice(d.temples.indexOf(p), 1); d.merged.push({ pin: p, into: r.id, at: new Date().toISOString() });
   const from = JSON.stringify(p.id), to = JSON.stringify(r.id);
   for (const k of COLLECTIONS) if (k !== 'merged' && k !== 'imports') d[k] = JSON.parse(JSON.stringify(d[k]).split(from).join(to));
+  if (d.trip) d.trip = JSON.parse(JSON.stringify(d.trip).split(from).join(to)); // his current trip
 }
 /** One temple saved twice by an older import (TOTAL LIST's TM0nnnnn and ITMS nnnnn): join them. Returns how many. */
 function joinTwins(d) {
@@ -668,7 +680,7 @@ function clearMapAdmin(t) { for (const k of t.fromMap || []) t[k] = ''; t.fromMa
 // ---------- search / filter ----------
 function hay(t) { return t._h || (t._h = norm([t.id, t.tempId, t.itms, t.tmId, t.nameTa, t.nameEn, (t.aliases || []).join(' '), t.village, t.taluk, t.district, t.address].join(' '))); }
 function filterTemples(list, f) {
-  const toks = norm(f.q).split(' ').filter(Boolean);
+  const toks = norm(f.q).split(' ').filter(Boolean), snd = toks.map(sound);
   return list.filter(t => {
     if (!f.archived && t.archived) return false;
     if (f.district && (t.district || '') !== (f.district === '∅' ? '' : f.district)) return false;
@@ -681,11 +693,11 @@ function filterTemples(list, f) {
     if (f.special && !t.special) return false;
     if (f.unverified && t.locVerified && t.nameVerified) return false;
     if (f.noloc && t.lat != null) return false;
-    if (toks.length) { const h = hay(t); if (!toks.every(x => h.includes(x))) return false; }
+    if (toks.length) { const h = hay(t); if (!toks.every((x, i) => h.includes(x) || (snd[i].length > 2 && (t._k || (t._k = sounds(h))).includes(' ' + snd[i])))) return false; } // by letters, or by sound ("ayyanar" finds அய்யனார்)
     return true;
   });
 }
-const invalidate = t => { delete t._h; };
+const invalidate = t => { delete t._h; delete t._k; };
 const uniq = (list, k) => [...new Set(list.map(t => t[k] || '').filter(x => x !== ''))].sort((a, b) => a.localeCompare(b, 'ta'));
 // The key facts of a temple record; completeness = share present, missing = what to add (keys, the UI translates them).
 const CHECKS = [['name', t => t.nameTa || t.nameEn], ['village', t => t.village], ['taluk', t => t.taluk], ['district', t => t.district], ['location', t => t.lat != null],
@@ -693,7 +705,7 @@ const CHECKS = [['name', t => t.nameTa || t.nameEn], ['village', t => t.village]
 function completeness(t) { return Math.round(100 * CHECKS.filter(([, f]) => f(t)).length / CHECKS.length); }
 const missing = t => CHECKS.filter(([, f]) => !f(t)).map(([k]) => k);
 
-root.Core = { norm, stripStop, hasTamil, dice, haversine, validLL, maskDigits, unzip, readXlsx, parseRegistry, parseAddress, parseKml, pinsFromCsv, pinsFromJson, parseUpload,
+root.Core = { norm, stripStop, hasTamil, sound, sounds, dice, haversine, validLL, maskDigits, unzip, readXlsx, parseRegistry, parseAddress, parseKml, pinsFromCsv, pinsFromJson, parseUpload,
   newData, ensure, uid, nextId, nextTemp, blank, mergeRegistry, planPins, applyPins, suggest, mergePin, filterTemples, invalidate, uniq, completeness, missing, label, DUP_M, CHECK_TAG, ADMIN, adminKey, needsAdmin, applyAdmin, clearMapAdmin,
   parseCsv, fold, tidyTaluks, parseContacts, ROLES, catFrom, catOf, colorKey, inCat, COLORS, linkPins, planArchive, applyArchive, pinsFromRows, DETAILS, matchScore, matchQueue, joinTwins, parseShared };
 if (typeof module !== 'undefined') module.exports = root.Core;

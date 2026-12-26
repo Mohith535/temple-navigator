@@ -15,7 +15,8 @@ const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); retu
 const diffDays = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
 const hhmm = sec => `${pad(Math.floor(sec / 3600) % 24)}:${pad(Math.floor(sec % 3600 / 60))}`;
 const toSec = s => { const [h, m] = String(s).split(':').map(Number); return (h * 3600) + ((m || 0) * 60); };
-const fmtDur = s => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+let ta = false; const lang = l => { ta = l === 'ta'; }; // units on the screen follow the app's language
+const fmtDur = s => { const m = Math.round(s / 60), h = Math.floor(m / 60); return ta ? (h ? `${h} மணி${m % 60 ? ` ${m % 60} நிமி` : ''}` : `${m} நிமி`) : h ? `${h} h ${m % 60} min` : `${m} min`; };
 
 // ---------- inspection due logic ----------
 function lastDone(t, visits) {
@@ -173,6 +174,6 @@ function festivalsBetween(temples, from, to) {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-root.Plan = { haversine, PRIORITIES, rank, ymd, parse, addDays, diffDays, hhmm, toSec, fmtDur, lastDone, dueInfo, score, dailyCandidates, EST, estMatrix, simulate, twoOpt, optimizeOrder, buildDay, lineIndex, nearestOnLine, corridor, cheapestInsertion, splitDays, planDays, TAMIL_MONTHS, tamilToGregorian, festivalsBetween };
+root.Plan = { haversine, PRIORITIES, rank, ymd, parse, addDays, diffDays, hhmm, toSec, fmtDur, lang, lastDone, dueInfo, score, dailyCandidates, EST, estMatrix, simulate, twoOpt, optimizeOrder, buildDay, lineIndex, nearestOnLine, corridor, cheapestInsertion, splitDays, planDays, TAMIL_MONTHS, tamilToGregorian, festivalsBetween };
 if (typeof module !== 'undefined') module.exports = root.Plan;
 })(typeof window !== 'undefined' ? window : globalThis);

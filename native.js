@@ -20,8 +20,8 @@
         const blob = data instanceof Blob ? data : new Blob([data], { type }), safe = String(name).replace(/[\\/:*?"<>|]+/g, '-');
         await call(FS, 'writeFile', { path: safe, data: await b64(blob), directory: 'CACHE' });
         const { uri } = await call(FS, 'getUri', { path: safe, directory: 'CACHE' });
-        await call(SH, 'share', { title: safe, dialogTitle: 'Save or send ' + safe, url: uri });
-      } catch (e) { if (!/cancel/i.test(String(e && e.message))) App.toast('Could not save file: ' + (e && e.message || e)); }
+        await call(SH, 'share', { title: safe, dialogTitle: App.tx('Save or send', 'சேமி அல்லது அனுப்பு'), url: uri });
+      } catch (e) { if (!/cancel/i.test(String(e && e.message))) App.toast(App.tx('Could not save the file: ', 'கோப்பைச் சேமிக்க முடியவில்லை: ') + (e && e.message || e)); }
     };
     // Print / PDF: the app writes an HTML page into window.open(''); here it becomes a shared .html file (open it in Chrome, then Print > Save as PDF).
     const open = window.open.bind(window);
@@ -30,6 +30,11 @@
       const buf = []; return { document: { write: s => buf.push(s), close: () => App.download('temple-report.html', buf.join('').replace(/<script>[\s\S]*?<\/script>/g, ''), 'text/html') } };
     };
   });
+
+  safely('share text', () => { const SH = plug('Share'); if (SH) App.shareText = text => call(SH, 'share', { text, dialogTitle: App.tx('Send', 'அனுப்பு') }).catch(() => {}); });
+
+  // Speaking instead of typing: Android's own speech window (VoicePlugin.java, APK 1.6). Without the plugin the microphone button stays hidden.
+  safely('speech input', () => { const V = plug('Voice'); App.listen = V ? lang => call(V, 'listen', { lang: lang === 'ta' ? 'ta-IN' : 'en-IN', prompt: App.tx('Say the place or temple', 'இடம் அல்லது கோயிலின் பெயரைச் சொல்லவும்') }).then(r => (r && r.text) || '') : null; });
 
   safely('voice', () => {
     const TTS = plug('TextToSpeech'); if (!TTS) return;
@@ -46,10 +51,7 @@
   safely('back button', () => {
     const AP = plug('App'); if (!AP) return;
     AP.addListener('backButton', () => {
-      if (!document.querySelector('#sheet').hidden) return App.closeSheet();
-      if (App.NV && App.NV.on) { if (confirm('End navigation?')) App.navEnd(); return; }
-      if (App.placing) return document.querySelector('#placeNo').click();
-      if (App.view !== 'home') return App.go('home');
+      if (App.back()) return; // closes what is on top, one step at a time (app.js)
       call(AP, 'minimizeApp').catch(() => {});
     });
   });

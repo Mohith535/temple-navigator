@@ -22,8 +22,8 @@ const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n 
 const L = lang => W[lang] || W.en;
 /** Spoken/displayed distance: rounded so it is easy to hear ("300 metres", "1.5 kilometres"). */
 function dist(m, lang, short) {
-  const w = L(lang); if (m >= 1000) { const k = m >= 10000 ? Math.round(m / 1000) : Math.round(m / 100) / 10; return short ? k + ' km' : `${k} ${w.km}`; }
-  const r = m > 300 ? Math.round(m / 100) * 100 : m >= 100 ? Math.round(m / 50) * 50 : Math.max(10, Math.round(m / 10) * 10); return short ? r + ' m' : `${r} ${w.m}`;
+  const w = L(lang); if (m >= 950) { const k = m >= 10000 ? Math.round(m / 1000) : Math.round(m / 100) / 10; return short ? k + (lang === 'ta' ? ' கி.மீ' : ' km') : `${k} ${w.km}`; }
+  const r = m > 300 ? Math.round(m / 100) * 100 : m >= 100 ? Math.round(m / 50) * 50 : Math.max(10, Math.round(m / 10) * 10); return short ? r + (lang === 'ta' ? ' மீ' : ' m') : `${r} ${w.m}`;
 }
 /** Instruction for one step (no distance, no road name — the road name is shown separately on screen). */
 function say(s, lang, destName) {

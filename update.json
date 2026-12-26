@@ -1,19 +1,19 @@
 {
- "version": "1.5.1",
+ "version": "1.6.0",
  "nativeMin": 6,
- "date": "2026-12-09",
+ "date": "2026-12-26",
  "notes": {
-  "ta": "வகைவாரி எண்ணிக்கை சரி செய்யப்பட்டது: நிர்வாகம், பரம்பரை, OKP கட்டங்கள் இப்போது தாளில் உள்ள எல்லாக் கோயில்களையும் காட்டும் (EO கோயில்கள் உட்பட). ஒருவரே இருமுறை பதிவான தொடர்புகள் ஒன்றாக்கப்பட்டன.",
-  "en": "Category counts fixed: the நிர்வாகம், பரம்பரை and OKP tiles now list every temple from the sheet, including EO-run ones. Contacts written twice for the same person are merged."
+  "ta": "புதிய வசதிகள்: எந்த இடங்களையும் உங்கள் வரிசையில் வைத்துப் பயணம் செய்யலாம் (முகப்பு → என் பயணம்). ஒரே தேடல் பெட்டியில் கோயில்கள், மருத்துவமனை, வங்கி, பெட்ரோல், கடைகள். தமிழில் வரைபடம்; இணையம் இல்லாமலும் பார்க்கலாம். வழிகாட்டும்போது பொத்தான்கள் உடனே வேலை செய்யும்.",
+  "en": "New: make a trip with any places in your own order (Home → My trip). One search box for temples, hospitals, banks, petrol and shops. A Tamil map that also works without internet. Buttons now respond every time during navigation."
  },
  "files": [
   {
    "p": "app.js",
-   "h": "a0517cb9d3a55822a7da906b00d5fb0f4a2551ac648d0fd077f0c51859d12053"
+   "h": "9981be7be6ca350fb410ea2c7ef8cf77990682c2fe2b9dfb3e42344eafe856c4"
   },
   {
    "p": "core.js",
-   "h": "e25ee5805ac3932ce43fa21ea1a548dd65bf03de41f16fb5572105899d059222"
+   "h": "643ba25e7c938b9a6d19d8662115e469a3b5666892e225253f01490c9a656fc9"
   },
   {
    "p": "demo.js",
@@ -21,7 +21,7 @@
   },
   {
    "p": "guide.js",
-   "h": "e234fc396abfea6a24363af44770c467f4bfe22c89de0875e128c7ead004d10d"
+   "h": "3578896359ddd41d88546b3dca450829db91221ff7e31902fd777a992ead98dd"
   },
   {
    "p": "icon.svg",
@@ -29,7 +29,7 @@
   },
   {
    "p": "index.html",
-   "h": "2a512aadcbbc8e27e99a50a9cc52186d2f6a31a48368ca155a606677d776704c"
+   "h": "0decd9287d97fd25ef2f578f0aa2ae10b67de31c6837a57feb58443ddf9fcf49"
   },
   {
    "p": "lib/maplibre-gl.css",
@@ -44,16 +44,28 @@
    "h": "0aafe142197655bd9a7151a4d5c6ddbde283ca72e845226e0cf73b6ca8b95a38"
   },
   {
+   "p": "mapstyle.js",
+   "h": "6f45c5ed120bdd995714c24ec32f45a48cc4f2c72d261022dcfde373e7c91acd"
+  },
+  {
    "p": "native.js",
-   "h": "859e6f3dceb850c13d9932759e31705fba57df2205baf061d772b4d9f61463e1"
+   "h": "724603a2186a7bb6215e42cc5fe963deddfa710af38ebb8332db330d3f670191"
+  },
+  {
+   "p": "places.js",
+   "h": "5c703fd3fcb8adb170ecdca9b75add9d827de417943f4d256e4b5331f32fba94"
+  },
+  {
+   "p": "places.txt",
+   "h": "a44793859d4e922c0592850a5880283b9375556e456b8f39a7b46c22d8ad2b46"
   },
   {
    "p": "plan.js",
-   "h": "055b546f92913c2f88f40eec10785b3edce0652c9065d99bfc1719ac5ffa4db6"
+   "h": "ff01a3ce05f3e35b23eb74cf8ccb4cc03f6e74c6970bacf0f7d3ccba7b8d3d74"
   },
   {
    "p": "route.js",
-   "h": "41c878d931de75d0ce08b9eb77c340656a58dcd424e0b41457d22babef8c973f"
+   "h": "42526a26d047f75214d03c34ffbce1295daea8f725cc51c8316e5404beb5569e"
   },
   {
    "p": "store.js",
@@ -61,39 +73,47 @@
   },
   {
    "p": "style.css",
-   "h": "2d49e8f1956b3f2c90384c0794f54aab33cb9e57ed947c2dfc1ef0b670604530"
+   "h": "86c76bfdb3cd56f000cf5dcb9e56fbc38d1d6994a203c427ded3cc79e7afeace"
   },
   {
    "p": "sw.js",
-   "h": "3f74cbe08a055f6a21abc5251f8ddb5d06887f6b4aa787d67b60660ca1b53109"
+   "h": "80a244eeab32d2af8b7ace6cdb60c474f29e7c33cf4589a6d8b997560704dead"
   },
   {
    "p": "ui-details.js",
-   "h": "f31c645a2bc5330493298bf91f7b2837b163ee915448bfffc5a6925af2c0b0da"
+   "h": "56ea1313ab4df010d48ae3aca1ba5f980ec7d2d47c4bff9b18cd819a4edbc9eb"
+  },
+  {
+   "p": "ui-find.js",
+   "h": "836351a7c0534f774414100e377c25e75328667697f16a2da7369871b7f9c540"
   },
   {
    "p": "ui-more.js",
-   "h": "a59505eb6ff7a7717fff6d84a5b73b5618ddf8a9ccc15247aaa731ad6f59783f"
+   "h": "e2c82453442f33a76829518e3685372f96c996f75b8af5a9b49f6366c7ac79b4"
   },
   {
    "p": "ui-nav.js",
-   "h": "3e9406575efb4f72210c5a6f4bc91f967664772b370fa0507c2333b2c8f4ecd6"
+   "h": "df28d33364b0134aaf18f448b4f97058bfef7f6b69c45b67370ac9fe0e2bffdd"
   },
   {
    "p": "ui-plan.js",
-   "h": "cedec28a38594682fd93335d2e0f27b8e9044aa15b22beefe3d32fc4d2304084"
+   "h": "f3e25ea2b3c8c51fc204784ccae7d3e0e7b692f709304363369474c823de666a"
   },
   {
    "p": "ui-temple.js",
-   "h": "08ac2fe69bd091758a6a04f1ea3d86e0e637fd78e34d89dedab2577f0257542f"
+   "h": "c9d2664e902c84f62a8b3163d4222edb9aeafa8cc1f10a212c67a93165fa6b2a"
   },
   {
    "p": "ui-tour.js",
-   "h": "64487ab458056bc50bc04c3901a6615f8ddba12f41d6015274c561b954f8e983"
+   "h": "55d5d44e6fa81c52e1d349973679aea6e30f59097ac866cffd2338b21b79a3ab"
+  },
+  {
+   "p": "ui-trip.js",
+   "h": "75bff28fcd583112bd42f8c37380f307aadc757873477529289a82490e5a8ffb"
   },
   {
    "p": "ui-visit.js",
-   "h": "cfc0334366a88b84683806412f82006b27f5844db1a6d0f2c25c673a9ee86526"
+   "h": "6e2fe0b68d4a127a230aa68bbd2a30cdd079a7be9c1ff6c2127b4e717a734767"
   },
   {
    "p": "xlsxw.js",

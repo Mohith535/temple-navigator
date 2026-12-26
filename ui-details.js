@@ -73,7 +73,7 @@ Object.assign(A.TXT.ta, {
 });
 
 // ---------- small helpers ----------
-const fmtD = ymd => ymd ? new Date(ymd + 'T00:00:00').toLocaleDateString(ta() ? 'ta-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const fmtD = A.fmtD;
 const daysTo = ymd => Plan.diffDays(ymd, today());
 const when = ymd => { const n = daysTo(ymd); return n < 0 ? `<span class="badge b-bad">${Le('passed')}</span>` : n === 0 ? `<span class="badge b-warn">${Le('todayW')}</span>` : n === 1 ? `<span class="badge b-warn">${Le('tomorrow')}</span>` : n <= 90 ? `<span class="badge">${esc(L('inDays').replace('{n}', n))}</span>` : ''; };
 const addYears = (ymd, n) => ymd ? (+ymd.slice(0, 4) + n) + ymd.slice(4) : '';
@@ -94,6 +94,7 @@ const callRow = p => { if (!digits(p)) return ''; const m = mobile(p);
   return `<div class="callrow"><span class="num">${esc(p)}</span><a class="btn call" href="tel:${esc(String(p).replace(/[^\d+]/g, ''))}">📞 ${Le('call')}</a>${m ? `<a class="btn wa" href="https://wa.me/91${m}">💬 ${Le('wa')}</a>` : ''}</div>`; };
 const contactCard = (x, c, edit) => `<div class="ct"><div class="row sp"><div class="ctw"><span class="badge role">${esc(roleName(c))}</span><div class="ctn">${esc(c.name || '—')}</div></div>${edit ? `<button class="btn sm" data-act="ctEdit" data-id="${x.id}" data-c="${c.id}">✏ ${Le('edit')}</button>` : ''}</div>
   ${callRow(c.phone)}${callRow(c.alt)}${edit && c.remarks ? `<div class="mute">${esc(c.remarks)}</div>` : ''}</div>`;
+A.contactCards = x => x.contacts.filter(z => z.active !== false && digits(z.phone || z.alt)).map(z => contactCard(x, z, false)).join('');
 A.contactHref = { mobile, digits }; // used by the tests in the browser
 
 const people = TABS.find(z => z.id === 'people');
@@ -137,7 +138,7 @@ A.careHtml = x => {
     <div class="row" style="margin-top:8px"><button class="btn primary big" style="flex:1" data-act="catSave" data-id="${x.id}">💾 ${Le('save')}</button><button class="btn big" data-act="catCancel" data-id="${x.id}">${Le('cancel')}</button></div>
     ${x.cat ? `<button class="btn wide" data-act="catReset" data-id="${x.id}">↺ ${Le('catSheet')}</button>` : ''}</section>`;
   const flags = [c.mine ? L('catMine') : c.eo ? L('catEo') + (c.eo !== 'EO' ? ': ' + c.eo : '') : L('catNone'), c.okp && L('s_okp'), c.nirvagam && L('s_nirvagam'), c.parampara && L('s_parampara')].filter(Boolean);
-  const cs = x.contacts.filter(z => z.active !== false && digits(z.phone || z.alt)).slice(0, 3);
+  const cs = x.contacts.filter(z => z.active !== false && digits(z.phone || z.alt)).slice(0, 2);
   return `<section class="sec care"><div class="row sp"><h4><span aria-hidden="true">🏷</span>${Le('catTitle')}</h4><button class="btn sm" data-act="catEdit" data-id="${x.id}">✏ ${Le('catEdit')}</button></div>
     <div class="flags">${flags.map(f => `<span class="flag">${esc(f)}</span>`).join('')}</div>${x.cat && x.cat.edited ? `<div class="mute">${esc(L('catEdited').replace('{d}', fmtD(x.cat.edited)))}</div>` : ''}</section>
    <section class="sec"><h4><span aria-hidden="true">📞</span>${Le('contacts')}</h4>${cs.map(z => contactCard(x, z, false)).join('') || `<p class="mute">${Le('noContacts')}</p>`}
@@ -296,6 +297,7 @@ Object.assign(ACT, {
 const sim = x => S.shared && S.shared.name && x.nameTa ? Core.matchScore(x, { nameTa: S.shared.name, nameEn: S.shared.name }, []).n : 0;
 const roughTag = id => { const x = T(id); if (S.shared && !S.shared.exact && x && !x.tags.includes(Core.CHECK_TAG)) { x.tags.push(Core.CHECK_TAG); A.save(); } };
 A.openShared = async raw => {
+  if (A.findClose) A.findClose();
   let p = Core.parseShared(raw);
   if (p.lat == null && p.url && A.resolveLink) { A.toast(ta() ? 'இணைப்பைத் திறக்கிறது…' : 'Opening the link…'); const fin = await A.resolveLink(p.url).catch(() => ''); const q = fin ? Core.parseShared(fin) : {}; if (q.lat != null || q.query) p = { ...q, name: p.name || q.name }; }
   if (p.lat == null && p.query) { try { const r = (await Route.geocode(p.query))[0]; if (r) p = { lat: r.lat, lng: r.lng, exact: false, name: p.name }; } catch (e) { /* no internet: told below */ } }
@@ -309,10 +311,12 @@ A.openShared = async raw => {
    ${n ? `<button class="bigopt" data-act="pcList"><i>📋</i><b>${Le('pinList')}</b><span>${esc(L('pinListS').replace('{n}', n))}</span></button>` : ''}
    <button class="bigopt" data-act="shNew"><i>➕</i><b>${esc(ta() ? 'புதிய கோயிலாகச் சேமி' : 'Save as a new temple')}</b><span>${esc(p.name || L('pinNewS'))}</span></button>
    <button class="bigopt" data-act="pcOld"><i>✏️</i><b>${Le('pinOld')}</b><span>${Le('pinOldS')}</span></button>
-   <button class="bigopt" data-act="shGo"><i>▶</i><b>${esc(ta() ? 'அங்கே செல்ல வழி காட்டு' : 'Show me the way there')}</b><span>${esc(ta() ? 'சேமிக்காமல்' : 'Without saving')}</span></button>`);
+   <button class="bigopt" data-act="shGo"><i>▶</i><b>${esc(ta() ? 'அங்கே செல்ல வழி காட்டு' : 'Show me the way there')}</b><span>${esc(ta() ? 'சேமிக்காமல்' : 'Without saving')}</span></button>
+   <button class="bigopt" data-act="shAdd"><i>➕</i><b>${esc(L('addTrip'))}</b></button>`);
 };
 Object.assign(ACT, {
   shNew: () => { A.closeSheet(); A.newTemple(S.pt, S.shared && S.shared.name, S.shared && !S.shared.exact ? [Core.CHECK_TAG] : []); },
+  shAdd: () => A.tripAdd({ lat: S.pt.lat, lng: S.pt.lng, label: (S.shared && S.shared.name) || (ta() ? 'அனுப்பப்பட்ட இடம்' : 'Shared place') }),
   shGo: () => A.routeTo({ lat: S.pt.lat, lng: S.pt.lng, label: (S.shared && S.shared.name) || (ta() ? 'அனுப்பப்பட்ட இடம்' : 'Shared place') }),
 });
 
@@ -332,7 +336,7 @@ const queue = () => (mq || (mq = Core.matchQueue(d()))).filter(q => !skip.has(q.
 const mayMatch = () => { const D = d(); return D.temples.some(t => t.lat == null && (t.itms || t.tmId) && !t.archived) && D.temples.some(t => t.lat != null && !t.itms && !t.tmId && !t.archived && !t.notRegAll); };
 const saveKeep = () => { keepMq = true; A.save(); keepMq = false; }; // a Yes / No does not need the whole list worked out again
 function mqShow() {
-  if (!mq) { A.sheet(`<h2>🔗 ${Le('matchT')}</h2><div class="skel"></div><div class="skel"></div>`); setTimeout(() => { queue(); mqShow(); }, 30); return; } // paint first: the comparison takes a moment on a phone
+  if (!mq) { A.sheet(`<h2>${Le('matchT')}</h2><div class="skel"></div><div class="skel"></div>`); setTimeout(() => { queue(); mqShow(); }, 30); return; } // paint first: the comparison takes a moment on a phone
   const Q = queue(); if (!Q.length) { A.closeSheet(); toast(L('matchNone')); A.render(); return; }
   const { pin, cands } = Q[0], live = cands.filter(c => T(c.r.id) && T(c.r.id).lat == null);
   if (!live.length) { skip.add(pin.id); return mqShow(); }
@@ -371,7 +375,7 @@ A.homeMid = () => {
 };
 A.homeCheck = all => {
   const p = all.filter(isPending).length, m = A.mode === 'real' && mayMatch(), n = m && mq ? queue().length : 0;
-  return p || m ? `<div class="card"><h3 style="margin:0 0 6px">📋 ${Le('pending')}</h3>${p ? `<button class="lnk" data-act="pendOpen">${esc(L('pendingS').replace('{n}', p))} ›</button>` : ''}${m && (n || !mq) ? `<button class="lnk" data-act="mqOpen">🔗 ${esc(n ? L('matchN').replace('{n}', n) : L('matchT'))} ›</button>` : ''}</div>` : '';
+  return p || m ? `<div>${p ? `<button class="lnk" data-act="pendOpen">${esc(L('pendingS').replace('{n}', p))} ›</button>` : ''}${m && (n || !mq) ? `<button class="lnk" data-act="mqOpen">🔗 ${esc(n ? L('matchN').replace('{n}', n) : L('matchT'))} ›</button>` : ''}</div>` : '';
 };
 
 // ---------- reminders (Android notifications; see native.js) ----------
@@ -420,17 +424,11 @@ Object.assign(ACT, {
   },
 });
 
-// ---------- first start: choose the language with one big button ----------
-function askLang() {
-  A.sheet(`<h2 style="text-align:center">மொழியைத் தேர்ந்தெடுக்கவும்<br><span class="mute">Choose language</span></h2>
-   <button class="bigopt" data-act="lang1" data-l="ta"><i>அ</i><b>தமிழ்</b></button><button class="bigopt" data-act="lang1" data-l="en"><i>A</i><b>English</b></button>`);
-}
-ACT.lang1 = e => { A.S.lang = e.dataset.l; A.S.langChosen = true; A.saveS(); A.closeSheet(); A.chrome(); A.render(); };
-
+// ---------- start ----------
 const prevStart = A.afterStart;
 A.afterStart = () => {
   if (prevStart) prevStart();
-  if (!A.S.langChosen) askLang();
+  if (!A.S.langChosen) { A.S.langChosen = true; A.saveS(); } // Tamil from the first start; English is in More → Settings
   resched();
   if (navigator.onLine && Date.now() - (A.S.updAt || 0) > 12 * 3600e3) check().then(u => { if (u.newer && A.view === 'home') A.render(); }).catch(() => {}); // quietly, twice a day at most
 };
