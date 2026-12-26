@@ -61,6 +61,8 @@ function match(toks, here) {
   return R.sort((a, b) => a[0] - b[0]).slice(0, 40).map(([, p, d]) => ({ ...p, km: here ? d : null }));
 }
 const q0 = toks => toks.join(' ').length + 1;
-const api = { load, prepare, search, near, kindOf, village, KINDS, km, get size() { return Math.max(0, raw.length - 1); }, get source() { return meta; } };
+/** Villages within r km. */
+const villagesNear = (p, r) => { prepare(); return V.filter(v => km(v, p) <= r); };
+const api = { load, prepare, search, near, villagesNear, kindOf, village, KINDS, km, get size() { return Math.max(0, raw.length - 1); }, get source() { return meta; } };
 root.Places = api; if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

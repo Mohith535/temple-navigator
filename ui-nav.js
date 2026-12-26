@@ -148,7 +148,7 @@ function draw() {
   const arrBtns = ar ? `<div class="nv-arr">${ar.templeId ? `<button class="btn primary big" data-act="navInspect" data-id="${ar.templeId}">${ic('check')} ${tx('Start inspection', 'ஆய்வைத் தொடங்கு')}</button>` : ''}
       <button class="btn big ${ar.templeId ? '' : 'primary'}" data-act="${last ? 'navEnd' : 'navContinue'}">${last ? tx('Finish', 'முடி') : tx('Next stop ›', 'அடுத்த இடம் ›')}</button></div>` : '';
   const E = toStop(N), kmh = NV.here && NV.here.speed != null ? Math.round(NV.here.speed * 3.6) : null, rest = NV.stops.length - NV.reached;
-  A.setHtml(bot, `${kmh != null ? `<div class="nv-sp"><b>${kmh}</b>${tx('km/h', 'கி.மீ/ம')}</div>` : ''}<div class="nv-bar">${arrBtns}
+  A.setHtml(bot, `${kmh != null ? `<div class="nv-sp"><b>${kmh}</b>${tx('km/h', 'கி.மீ/ம')}</div>` : ''}<button class="look nv-look${A.isSat() ? '' : ' sat'}" data-act="look">${ic('layers')}<span>${A.isSat() ? tx('Map', 'வரைபடம்') : tx('Satellite', 'வான்படம்')}</span></button><div class="nv-bar">${arrBtns}
     <div class="nv-eta"><b>${fmtDur(E.s)}</b><span>${G.dist(E.m, lang(), true)} · ${fmtClock(E.s)}</span></div>
     ${stop ? `<button class="nv-stop" data-act="navStops"><span class="tn">${multi ? NV.reached + 1 : ic('pin')}</span><b>${esc(stop.label)}</b>${rest > 1 ? `<em>+ ${rest - 1}</em>` : ''}${ic('down', 'rt')}</button>` : ''}
     <div class="nv-btns"><button class="btn" data-act="navMute"><i>${NV.muted ? '🔇' : '🔊'}</i>${NV.muted ? tx('Sound on', 'ஒலி இயக்கு') : tx('Mute', 'ஒலி நிறுத்து')}</button>

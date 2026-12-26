@@ -26,9 +26,10 @@
     </div>
     <div id="trip" hidden></div>
     <div class="fabs">
+      <button class="look" data-act="look"></button>
       <div class="zoom"><button id="zinBtn" data-l="zoomIn"><i data-ic="plus"></i></button><button id="zoutBtn" data-l="zoomOut"><i data-ic="minus"></i></button></div>
       <button id="locBtn" class="fab" data-l="myLoc"><i data-ic="loc"></i></button>
-      <button id="addBtn" class="fab" data-l="addTemple"><i data-ic="pin"></i></button>
+      <button class="look add" data-act="spot"><i data-ic="pin"></i><span data-t="addSpot">இடம் சேர்</span></button>
     </div>
     <button id="dirBtn" class="btn primary dirbtn" data-act="tripShow"><i data-ic="dir"></i> <span id="dirTxt" data-t="directions">வழிகள்</span></button>
     <div id="tripbar" hidden></div>
@@ -39,6 +40,7 @@
   </section>
   <section id="v-list" class="view">
     <div class="gbar lst"><label class="gin"><i data-ic="search"></i><input id="q2" type="search" autocomplete="off" enterkeyhint="search"></label><button class="gic mic" data-act="listMic" data-l="speak" hidden><i data-ic="mic"></i></button><button class="gic fbtn" data-act="openFilters" data-l="filters"><i data-ic="filter"></i></button></div>
+    <div id="catBar"></div>
     <div id="sortBar"></div>
     <div id="chips2"></div>
     <div id="list"></div>

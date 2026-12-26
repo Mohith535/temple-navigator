@@ -4,11 +4,11 @@
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '1.6.0'; // the web-code version; publish.js reads it, the update check compares it
+const VERSION = '1.7.0'; // the web-code version; publish.js reads it, the update check compares it
 const K = { demo: 'tn.v1.demo', real: 'tn.v1.real', mode: 'tn.v1.mode', set: 'tn.v1.settings' };
 const PRIORITIES = ['normal', 'high', 'very high', 'critical'], PRIO_TA = { normal: 'சாதாரணம்', high: 'அதிகம்', 'very high': 'மிக அதிகம்', critical: 'மிக அவசரம்' };
 const TXT = {
-  en: { app: 'Temple Navigator', plan: 'Plan', calendar: 'Calendar', home: 'Home', map: 'Map', temples: 'Temples', import: 'Import', more: 'More', filters: 'Filter', cancel: 'Cancel', placeHere: 'Place here', save: 'Save', edit: 'Edit', navigate: 'Go', directions: 'Directions', searchAll: 'Where do you want to go?', search: 'Search temples…', district: 'District', taluk: 'Taluk', village: 'Village', clear: 'Clear filters', show: 'Show', direct: 'Directly controlled', special: 'Special priority', noloc: 'No location', unverified: 'Unverified', archive: 'Archive', close: 'Close',
+  en: { app: 'Temple Navigator', plan: 'Plan', calendar: 'Calendar', home: 'Home', map: 'Map', temples: 'Temples', import: 'Import', more: 'More', filters: 'Filter', cancel: 'Cancel', placeHere: 'Place here', save: 'Save', edit: 'Edit', navigate: 'Go', directions: 'Directions', searchAll: 'Where to?', search: 'Search temples', district: 'District', taluk: 'Taluk', village: 'Village', clear: 'Clear filters', show: 'Show', direct: 'Directly controlled', special: 'Special priority', noloc: 'No location', unverified: 'Unverified', archive: 'Archive', close: 'Close',
     secWhere: 'Location', secInsp: 'Inspection', secRec: 'Records', fromMap: 'from OpenStreetMap', notRec: 'Not recorded', willFill: 'Will be filled from the map automatically', address: 'Address', mapPos: 'Map position',
     onSite: 'Checked on site', notOnSite: 'Not checked on site yet', lastVisit: 'Last inspection', freq: 'How often', every: 'every {n} days', notSet: 'Not set', nextDue: 'Next due', priority: 'Priority', officer: 'Officer (sheet)',
     yes: 'Yes', no: 'No', altNames: 'Other names', lists: 'Google Maps lists', cats: 'Categories', notes: 'Notes', ids: 'IDs', nameChk: 'Name', nameOk: 'Checked', nameNo: 'Not checked yet', complete: 'Profile {c}% complete', toAdd: 'Still to add', addNow: 'Add ›', inspect: 'Inspect', movePin: 'Move pin', setLoc: 'Set map location',
@@ -33,7 +33,7 @@ const IC = { home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', map: 'M9 4L3 6v14l6-2 
   search: 'M10.5 4a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM15.5 15.5L21 21', mic: 'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3', dir: 'M12 2l10 10-10 10L2 12zM9 15v-4h6M13 8l3 3-3 3', go: 'M12 3l7 17-7-4-7 4z', loc: 'M12 5a7 7 0 100 14 7 7 0 000-14zM12 2v3M12 19v3M2 12h3M19 12h3M12 11a1 1 0 100 2 1 1 0 000-2z',
   pin: 'M12 21s7-6.5 7-11.5A7 7 0 005 9.5C5 14.5 12 21 12 21zM12 7a2.5 2.5 0 100 5 2.5 2.5 0 000-5z', call: 'M6 3h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z', share: 'M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
   star: 'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', grip: 'M5 9h14M5 15h14', check: 'M5 13l4 4L19 7', edit: 'M4 20h4L19 9l-4-4L4 16z', clock: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2', filter: 'M4 6h16M7 12h10M10 18h4', info: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 11v5M12 8v.1',
-  route: 'M6 21a2 2 0 100-4 2 2 0 000 4zM18 7a2 2 0 100-4 2 2 0 000 4zM8 19h7a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h7', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', down: 'M6 9l6 6 6-6', dl: 'M12 4v11M7 11l5 5 5-5M5 20h14', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13' };
+  route: 'M6 21a2 2 0 100-4 2 2 0 000 4zM18 7a2 2 0 100-4 2 2 0 000 4zM8 19h7a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h7', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', down: 'M6 9l6 6 6-6', dl: 'M12 4v11M7 11l5 5 5-5M5 20h14', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', bank: 'M3 9l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 21h18', gem: 'M6 4h12l4 6-10 11L2 10zM2 10h20M8 10l4 11 4-11', people: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 100-6M22 21a6 6 0 00-5-6', list: 'M8 6h13M8 12h13M8 18h13M4 6h.1M4 12h.1M4 18h.1', flag: 'M5 21V4M5 4h12l-2 4 2 4H5', doc: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', help: 'M12 4a8 8 0 100 16 8 8 0 000-16zM10 10a2 2 0 113 1.7c-.7.4-1 .8-1 1.6M12 16v.1' };
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 // the sheet's marks on a temple, in words he knows
 const TAG_TA = { okp: 'OKP', 'sub-temple': 'உபகோயில்', kattalai: 'கட்டளை', administration: 'நிர்வாகம்', 'administration-scheme': 'நிர்வாகத் திட்டம்', hereditary: 'பரம்பரை', litigation: 'வழக்கு', 'village-list': 'கிராமவாரிப் பட்டியல்', 'not-in-list': 'பட்டியலில் சாராதது', 'non-listed': 'நிலுவைப் பட்டியல்', listed: 'பட்டியலில் உள்ளது', 'check location': 'இடம் சரிபார்க்க' };
@@ -94,7 +94,7 @@ const setHtml = (el, html) => { if (el._h !== html || !el.firstChild) { el._h = 
 function chrome() {
   document.documentElement.lang = S.lang === 'ta' ? 'ta' : 'en'; document.documentElement.style.fontSize = ({ normal: '16px', large: '18px', xl: '20px' })[S.textSize] || '18px';
   $$('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
-  $('#q2').placeholder = t('search'); $$('[data-ic]').forEach(e => { if (!e.innerHTML) e.innerHTML = ic(e.dataset.ic); }); Plan.lang(S.lang); $$('[data-l]').forEach(e => { if (e.tagName === 'BUTTON' && e.closest('.gbar,.fabs,.fhead')) e.setAttribute('aria-label', t(e.dataset.l)); }); $$('.mic').forEach(e => { e.hidden = !App.listen; });
+  q2Ph(); $$('[data-ic]').forEach(e => { if (!e.innerHTML) e.innerHTML = ic(e.dataset.ic); }); Plan.lang(S.lang); $$('[data-l]').forEach(e => { if (e.tagName === 'BUTTON' && e.closest('.gbar,.fabs,.fhead')) e.setAttribute('aria-label', t(e.dataset.l)); }); $$('.mic').forEach(e => { e.hidden = !App.listen; }); lookBtn();
   const demo = mode === 'demo', off = !navigator.onLine;
   $('#modeBtn').textContent = demo ? 'DEMO ▾' : 'REAL ▾'; $('#modeBtn').hidden = !DEMO_OK;
   const b = $('#banner'); b.hidden = !(demo || off);
@@ -117,7 +117,7 @@ function render() {
 function chips(sel) {
   const c = []; const add = (k, label) => c.push(`<span class="chip">${esc(label)} <b data-act="unf" data-k="${k}" role="button" aria-label="${tx('Remove filter', 'வடிகட்டியை நீக்கு')}">✕</b></span>`);
   if (F.q) add('q', '“' + F.q + '”'); if (F.district) add('district', F.district === '∅' ? t('district') + ': ' + t('notRec') : F.district); if (F.taluk) add('taluk', F.taluk === '∅' ? t('taluk') + ': ' + t('notRec') : F.taluk); if (F.village) add('village', F.village === '∅' ? t('village') + ': ' + t('notRec') : F.village);
-  if (F.ck) add('ck', t('c_' + F.ck)); if (F.mine) add('mine', t('allMine'));
+  if (sel !== '#chips2') { if (F.ck) add('ck', t('c_' + F.ck)); if (F.mine) add('mine', t('allMine')); } // the list shows its coloured buttons instead
   if (F.tag) add('tag', tagT(F.tag)); if (F.direct) add('direct', t('direct')); if (F.special) add('special', t('special')); if (F.unverified) add('unverified', t('unverified')); if (F.noloc) add('noloc', t('noloc')); if (F.archived) add('archived', tx('Archived shown', 'காப்பகமும் காட்டப்படுகிறது'));
   $(sel).innerHTML = c.join('') + (c.length ? `<span class="chip">${list().length} / ${cur().temples.filter(x => !x.archived).length}</span><button class="chip" data-act="clearF">${t('clear')}</button>` : '');
   $$('.fbtn').forEach(b => b.classList.toggle('on', Object.entries(F).some(([k, v]) => k !== 'q' && v)));
@@ -143,22 +143,38 @@ function openFilters() {
 }
 function readF() { Object.assign(F, { district: $('#fD').value, taluk: $('#fT').value, village: $('#fV').value, tag: $('#fG').value }); for (const k of ['direct', 'special', 'unverified', 'noloc', 'archived']) F[k] = $('#fc-' + k).checked; }
 
+// ---------- a temple's own colour, everywhere it is shown ----------
+// [strong, light, letters on the strong colour]. The category is always written too: colour alone is not enough for everyone.
+const SKIN = { mine: ['#17743a', '#dcf1e3', '#fff'], okp: ['#1257a8', '#dce9f9', '#fff'], nirvagam: ['#f2b705', '#fff0bd', '#2a2100'], parampara: ['#7a4520', '#f1e2d3', '#fff'], eo: ['#c0272d', '#fce1df', '#fff'], other: ['#5a656d', '#e7ebee', '#fff'] };
+/** The words in a search box while one group of temples is open: "Search OKP temples". */
+const searchIn = k => k ? tx(`Search ${ckShort(k)} temples`, `${k === 'other' ? 'மற்ற' : ckShort(k)} கோயில் தேடு`) : '';
+/** A temple's name as a button in its category colour (plan, tour, calendar). */
+const tem = (x, pre = '') => `<button class="tem" style="${skin(Core.colorKey(x))}" data-act="showT" data-id="${x.id}">${pre}${esc(nm(x))}</button>`;
+const skin = k => { const c = SKIN[k] || SKIN.other; return `--ck:${c[0]};--ckt:${c[1]};--cki:${c[2]}`; };
+const CATS = ['mine', 'okp', 'nirvagam', 'parampara', 'eo', 'other'], CK_TA = { mine: 'ஆய்வர்', okp: 'OKP', nirvagam: 'நிர்வாகம்', parampara: 'பரம்பரை', eo: 'EO', other: 'மற்றவை' }, CK_EN = { mine: 'Inspector', okp: 'OKP', nirvagam: 'Nirvagam', parampara: 'Parambarai', eo: 'EO', other: 'Other' };
+const ckShort = k => tx(CK_EN[k], CK_TA[k]);
+/** Coloured buttons for the categories, with their counts. act gets data-k ('' = all). */
+const catChips = (cur, act, L) => `<div class="cchips" role="group"><button class="cc all${cur ? '' : ' on'}" aria-pressed="${!cur}" data-act="${act}" data-k="">${tx('All', 'எல்லாம்')} <b>${L.length}</b></button>${CATS.map(k => { const n = L.filter(x => Core.inCat(x, k)).length; return n || cur === k ? `<button class="cc${cur === k ? ' on' : ''}" aria-pressed="${cur === k}" style="${skin(k)}" data-act="${act}" data-k="${k}">${ckShort(k)} <b>${n}</b></button>` : ''; }).join('')}</div>`;
+/** The categories of one temple as labels: the one that gives the colour is filled. */
+const pills = x => { const ck = Core.colorKey(x), c = Core.catOf(x); return `<span class="pillc" style="${skin(ck)}">${esc(ck === 'other' ? ckShort(ck) : t('c_' + ck))}</span>${['nirvagam', 'parampara', 'okp', 'eo'].filter(k => k !== ck && c[k]).map(k => `<span class="pillc o" style="${skin(k)}">${esc(t('c_' + k))}</span>`).join('')}`; };
+
 // ---------- list ----------
 const kmTxt = m => Guide.dist(m, S.lang, true);
 /** One temple in a list: name, place, its categories, and only the notes that need him (no location, inspection due). */
 function row(x) {
-  const bs = [], ck = Core.colorKey(x), cat = Core.catOf(x);
-  if (ck !== 'other') bs.push(`<span class="badge ckb" style="background:${Core.COLORS[ck]};border-color:${Core.COLORS[ck]};color:${ck === 'nirvagam' ? '#2a2100' : '#fff'}">${esc(t('c_' + ck))}</span>`);
-  bs.push(...['nirvagam', 'parampara', 'okp', 'eo'].filter(k => k !== ck && cat[k]).map(k => `<span class="badge" style="padding-left:12px;box-shadow:inset 5px 0 0 ${Core.COLORS[k]}">${esc(t('c_' + k))}</span>`)); // every category it belongs to, not only the colour's
+  const bs = [], ck = Core.colorKey(x);
   if (x.special) bs.push(`<span class="badge b-bad">${t('special')}</span>`); if (x.direct && (x.insp.freqDays || cur().visits.some(v => v.templeId === x.id))) bs.push(dueBadge(x));
   if (x.lat == null) bs.push(`<span class="badge b-bad">${t('noloc')}</span>`); if (x.archived) bs.push(`<span class="badge">${tx('archived', 'காப்பகத்தில்')}</span>`);
   const sub = x.nameTa && x.nameEn ? x.nameEn : '', d = me && x.lat != null ? Core.haversine(me.lat, me.lng, x.lat, x.lng) : null;
-  return `<div class="t${cat.mine ? ' mine' : ''}" style="border-left:7px solid ${Core.COLORS[ck]}"><button class="m" data-act="open" data-id="${x.id}"><div class="n">${esc(nm(x))}</div><div class="s">${esc([sub, x.village + (x.villageGuessed ? ' (?)' : ''), x.taluk].filter(Boolean).join(' · ') || (Core.needsAdmin(x) ? t('willFill') : tx('No village recorded', 'கிராமம் பதிவு இல்லை')))}</div>${bs.join('')}</button>
+  return `<div class="t ckc" style="${skin(ck)}"><button class="m" data-act="open" data-id="${x.id}"><div class="n">${esc(nm(x))}</div><div class="s">${esc([sub, x.village + (x.villageGuessed ? ' (?)' : ''), x.taluk].filter(Boolean).join(' · ') || (Core.needsAdmin(x) ? t('willFill') : tx('No village recorded', 'கிராமம் பதிவு இல்லை')))}</div>${pills(x)}${bs.join('')}</button>
     ${x.lat != null ? `<button class="tgo" data-act="goT" data-id="${x.id}" aria-label="${t('navigate')}">${ic('go', 'fill')}<span>${d != null ? kmTxt(d) : t('navigate')}</span></button>` : ''}</div>`;
 }
 const byNear = L => { if (!me || S.sort !== 'near') return L; const D0 = new Map(L.map(x => [x, x.lat == null ? 1e9 : Core.haversine(me.lat, me.lng, x.lat, x.lng)])); return L.slice().sort((a, b) => D0.get(a) - D0.get(b)); };
+const q2Ph = () => { $('#q2').placeholder = searchIn(F.ck || (F.mine ? 'mine' : '')) || t('search'); };
 function renderList() {
+  q2Ph();
   chips('#chips2'); const L = byNear(list());
+  $('#catBar').innerHTML = catChips(F.ck || (F.mine ? 'mine' : ''), 'listCat', Core.filterTemples(cur().temples, { ...F, ck: '', mine: '' }));
   $('#sortBar').innerHTML = `<div class="seg2"><button class="${S.sort === 'near' ? '' : 'on'}" data-act="sortBy" data-k="name">${tx('List order', 'பட்டியல் வரிசை')}</button><button class="${S.sort === 'near' ? 'on' : ''}" data-act="sortBy" data-k="near">${ic('loc')} ${tx('Nearest first', 'அருகில் உள்ளவை')}</button></div>`;
   $('#list').innerHTML = L.length ? L.slice(0, shown).map(row).join('') + (L.length > shown ? `<button class="btn wide" data-act="more">${tx(`Show more (${L.length - shown} left)`, `மேலும் காட்டு (இன்னும் ${L.length - shown})`)}</button>` : '')
     : `<div class="card"><b>${t('noMatch')}</b><p class="mute">${Object.values(F).some(Boolean) ? tx('Try removing a filter.', 'ஒரு வடிகட்டியை நீக்கிப் பார்க்கவும்.') : tx('The directory is empty — use Import.', 'பட்டியல் காலியாக உள்ளது — இறக்குமதி செய்யவும்.')}</p>${Object.values(F).some(Boolean) ? `<button class="btn" data-act="clearF">${t('clear')}</button>` : ''}</div>`;
@@ -169,14 +185,21 @@ function renderList() {
 const CK = Object.keys(Core.COLORS), COLOR = ['match', ['get', 'ck'], ...CK.flatMap(k => [k, Core.COLORS[k]]), Core.COLORS.other];
 const ckDot = (k, big) => `<span class="dot${big ? ' big' : ''}" style="background:${Core.COLORS[k]}${k === 'nirvagam' ? ';box-shadow:inset 0 0 0 2px #4a3800' : ''}"></span>`;
 // The map library (784 KB) is loaded when the map is first opened, or quietly after Home is on the screen: it used to hold up every start.
-const loadLib = () => loadLib.p || (loadLib.p = new Promise((ok, no) => { if (window.maplibregl) return ok(); const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'lib/maplibre-gl.css'; document.head.insertBefore(c, document.head.querySelector('link[href="style.css"]')); const e = document.createElement('script'); e.src = 'lib/maplibre-gl.js'; e.onload = ok; e.onerror = () => { loadLib.p = null; no(new Error('map library')); }; document.head.appendChild(e); }));
+const loadLib = () => loadLib.p || (loadLib.p = new Promise((ok, no) => { if (window.maplibregl) return ok(); const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'lib/maplibre-gl.css'; document.head.insertBefore(c, document.head.querySelector('link[href="style.css"]')); const add = (src, then) => { const e = document.createElement('script'); e.src = src; e.onload = then; e.onerror = () => { loadLib.p = null; no(new Error('map library')); }; document.head.appendChild(e); }; add('lib/pmtiles.js', () => add('lib/maplibre-gl.js', ok)); }));
+// Map or picture from above: his choice is remembered. With a key for the sharp picture, that is what he sees first (he is used to it).
+const isSat = () => S.sat != null ? !!S.sat : MapStyle.sharp(), tplImg = () => ['concat', isSat() ? 'L|tpl*|' : 'L|tpl|', ['get', 'nm']], spotImg = () => { const i = ['concat', 'L|spot:', ['get', 'ic'], isSat() ? '*|' : '|']; return ['step', ['zoom'], i, 13, ['concat', i, ['get', 'nm']]]; }; // a spot: its picture, and its name from close up
+function lookBtn() { const sat = isSat(); $$('[data-act=look]').forEach(b => { b.classList.toggle('sat', !sat); setHtml(b, `${ic('layers')}<span>${sat ? tx('Map', 'வரைபடம்') : tx('Satellite', 'வான்படம்')}</span>`); }); }
+function look() {
+  S.sat = !isSat(); localStorage.setItem(K.set, JSON.stringify(S)); lookBtn(); if (mapReady) { MapStyle.setLook(map, S.sat); map.setLayoutProperty('pt-n', 'icon-image', tplImg()); map.setLayoutProperty('spots', 'icon-image', spotImg()); }
+  const n = $('#mapNote'); clearTimeout(look.h); n.hidden = !(S.sat && !MapStyle.sharp()); if (!n.hidden) { n.textContent = navigator.onLine ? tx('This free picture is blurry close up. For a sharp one: More → Settings → Satellite picture.', 'இந்த இலவசப் படம் கிட்டப் பார்த்தால் மங்கலாக இருக்கும். தெளிவான படத்துக்கு: மேலும் → அமைப்புகள் → வான்படம்.') : tx('The satellite picture needs internet.', 'வான்படத்துக்கு இணையம் தேவை.'); look.h = setTimeout(() => { n.hidden = true; }, 9000); }
+}
 const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'; // the old default; any other address he typed in Settings is still used
-let making = false;
+let making = false, keepAt = null; MapStyle.SAT.onBad = () => { toast(tx('The satellite key no longer works (they last up to a year). More → Settings → Satellite picture.', 'வான்படச் சாவி வேலை செய்யவில்லை (ஓராண்டு வரை மட்டுமே செல்லும்). மேலும் → அமைப்புகள் → வான்படம்.')); resetMap(); };
 async function ensureMap() {
   if (map) { setTimeout(() => map.resize(), 0); return; } if (making) return; making = true;
   try { await loadLib(); } catch (e) { making = false; $('#mapNote').hidden = false; $('#mapNote').textContent = tx('The map could not be opened. Close the app and open it again.', 'வரைபடத்தைத் திறக்க முடியவில்லை. செயலியை மூடி மீண்டும் திறக்கவும்.'); return; }
   const vec = S.tiles && (!S.tileUrl || S.tileUrl === OSM_TILES), fs = parseFloat(document.documentElement.style.fontSize) / 16 || 1; MapStyle.protocol(maplibregl);
-  map = new maplibregl.Map({ container: 'map', style: MapStyle.style(S.lang, vec, S.tiles && !vec ? S.tileUrl : ''), center: [77.13, 11.0], zoom: 9.5, maxZoom: 19, fadeDuration: 100, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false }); making = false;
+  map = new maplibregl.Map({ container: 'map', style: MapStyle.style(S.lang, vec, S.tiles && !vec ? S.tileUrl : '', isSat()), center: keepAt ? keepAt.c : [77.13, 11.0], zoom: keepAt ? keepAt.z : 9.5, maxZoom: 19, fadeDuration: 100, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false }); making = false;
   MapStyle.attachLabels(map, fs); map.touchZoomRotate.disableRotation(); map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left'); // no accidental rotation; navigation turns the map itself
   map.once('style.load', () => { // not 'load': that waits for every tile, and on a weak signal his temples and the navigation must not wait
     map.addSource('ov', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }); const first = (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id, sel = ['==', ['get', 'sel'], 1]; // routes lie under the names
@@ -187,19 +210,22 @@ async function ensureMap() {
     map.addLayer({ id: 'pts', type: 'circle', source: 'temples', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': COLOR, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['case', ['==', ['get', 'ck'], 'other'], 5, 7], 14, ['case', ['==', ['get', 'sp'], 1], 13, ['==', ['get', 'ck'], 'other'], 8, 11]], 'circle-stroke-width': 2.5, 'circle-stroke-color': ['case', ['==', ['get', 'ck'], 'nirvagam'], '#4a3800', '#ffffff'] } });
     // counts and temple names are map pictures too (MapStyle.label): they move with the map instead of jumping after it
     map.addLayer({ id: 'cl-n', type: 'symbol', source: 'temples', filter: ['has', 'point_count'], layout: { 'icon-image': ['concat', 'L|num|', ['to-string', ['get', 'point_count']]], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
-    map.addLayer({ id: 'pt-n', type: 'symbol', source: 'temples', minzoom: 12, filter: ['!', ['has', 'point_count']], layout: { 'icon-image': ['concat', 'L|tpl|', ['get', 'nm']], 'icon-anchor': 'top', 'icon-offset': [0, 12], 'icon-padding': 1 } });
+    map.addLayer({ id: 'pt-n', type: 'symbol', source: 'temples', minzoom: 12, filter: ['!', ['has', 'point_count']], layout: { 'icon-image': tplImg(), 'icon-anchor': 'top', 'icon-offset': [0, 12], 'icon-padding': 1 } });
+    map.addSource('spots', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }); // places he saved himself: petrol, tea, food, anything
+    map.addLayer({ id: 'spots-c', type: 'circle', source: 'spots', minzoom: 9, paint: { 'circle-color': '#ffffff', 'circle-radius': 15 * fs, 'circle-stroke-width': 3, 'circle-stroke-color': '#a02c78' } });
+    map.addLayer({ id: 'spots', type: 'symbol', source: 'spots', minzoom: 9, layout: { 'icon-image': spotImg(), 'icon-anchor': 'top', 'icon-offset': [0, -(18.85 * fs + 1)], 'icon-allow-overlap': true } });
     map.on('click', e => {
       if (placing || (App.NV && App.NV.on)) return; const q = (l, r) => map.getLayer(l) ? map.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: [l] })[0] : null; // a finger is wider than a dot: look around the tap
-      const c = q('clusters', 4), p = q('pts', 14) || q('pt-n', 2), o = App.tripTap && App.tripTap(e), poi = !c && !p && !o && q('b-poi', 6); $('#legend') && ($('#legend').hidden = true);
-      if (c) map.getSource('temples').getClusterExpansionZoom(c.properties.cluster_id).then(z => map.easeTo({ center: c.geometry.coordinates, zoom: z + 0.5 })); else if (p) App.peek({ id: p.properties.id }); else if (o) return;
+      const c = q('clusters', 4), p = q('pts', 14) || q('pt-n', 2), sp = !p && q('spots-c', 8), o = App.tripTap && App.tripTap(e), poi = !c && !p && !o && (q('b-poi', 6) || q('b-poi-s', 6));
+      if (c) map.getSource('temples').getClusterExpansionZoom(c.properties.cluster_id).then(z => map.easeTo({ center: c.geometry.coordinates, zoom: z + 0.5 })); else if (p) App.peek({ id: p.properties.id }); else if (sp) App.spotPeek(sp.properties.id); else if (o) return;
       else if (poi) App.peek({ lat: poi.geometry.coordinates[1], lng: poi.geometry.coordinates[0], label: (S.lang === 'ta' && poi.properties['name:ta']) || poi.properties.name }); else if ($('#sheet').classList.contains('peek')) closeSheet();
     });
-    longPress(); mapReady = true; updateMap(!(App.NV && App.NV.on) && !pendingOverlay && !placing && !(App.tripOpen && App.tripOpen())); if (pendingOverlay) { const o = pendingOverlay; pendingOverlay = null; drawOverlay(o); } meDot(); if (App.tripDraw) App.tripDraw();
+    longPress(); mapReady = true; updateMap(!(App.NV && App.NV.on) && !pendingOverlay && !placing && !(App.tripOpen && App.tripOpen()) && !keepAt); keepAt = null; if (pendingOverlay) { const o = pendingOverlay; pendingOverlay = null; drawOverlay(o); } meDot(); if (App.tripDraw) App.tripDraw();
   });
   map.on('error', e => { const m = String(e && e.error && (e.error.message || e.error)); if (/offline|fetch|Failed|HTTP|tile/i.test(m) && !navigator.onLine && !S.mapAt) { const n = $('#mapNote'); n.hidden = false; n.textContent = tx('No internet. To see the map without it: More → Map without internet.', 'இணையம் இல்லை. இணையம் இல்லாமலும் வரைபடம் தெரிய: மேலும் → இணையம் இல்லாத வரைபடம்.'); } });
 }
 /** A new language or map setting: the map is built again the next time it is shown. */
-function resetMap() { if (!map) return; clearOverlay(); if (meM) { meM.remove(); meM = null; } map.remove(); map = null; mapReady = false; if (view === 'map') ensureMap(); }
+function resetMap() { if (!map) return; const c = map.getCenter(); keepAt = { c: [c.lng, c.lat], z: map.getZoom() }; clearOverlay(); if (meM) { meM.remove(); meM = null; } map.remove(); map = null; mapReady = false; if (view === 'map') ensureMap(); }
 /** Press and hold on the map, as in other map apps: a pin and its card ("go", "add to trip", "temple here"). */
 function longPress() {
   const el = map.getCanvasContainer(); let h = 0, x = 0, y = 0; const stop = () => clearTimeout(h);
@@ -214,7 +240,7 @@ function drawOverlay(o) {
   if (!mapReady) { pendingOverlay = o; return; }
   clearOverlay(); const feats = (o.lines || []).map(l => ({ type: 'Feature', properties: { sel: l.sel ? 1 : 0 }, geometry: { type: 'LineString', coordinates: l.coords } }));
   map.getSource('ov').setData({ type: 'FeatureCollection', features: feats });
-  for (const s of o.stops || []) { const e = mk('mk-num ' + (s.cls || ''), s.n == null ? '' : String(s.n)); e.title = s.label || ''; if (s.onClick) e.onclick = s.onClick; OM.push(new maplibregl.Marker({ element: e }).setLngLat([s.lng, s.lat]).addTo(map)); }
+  for (const s of o.stops || []) { const e = mk('mk-num ' + (s.cls || ''), s.n == null ? '' : String(s.n)); e.title = s.label || ''; if (s.color) e.style.background = s.color; if (s.onClick) e.onclick = s.onClick; OM.push(new maplibregl.Marker({ element: e }).setLngLat([s.lng, s.lat]).addTo(map)); }
   const pts = [...(o.stops || []).map(s => [s.lng, s.lat]), ...(o.lines || []).flatMap(l => l.coords)];
   if (o.fit !== false && pts.length) { const b = new maplibregl.LngLatBounds(); pts.forEach(q => b.extend(q)); map.fitBounds(b, { padding: { top: o.top || 120, bottom: o.bottom || 150, left: 46, right: 46 }, maxZoom: 16, duration: 600 }); }
 }
@@ -223,6 +249,7 @@ function updateMap(fit) {
   if (!map || !mapReady) return;
   const L = list().filter(x => x.lat != null), fc = { type: 'FeatureCollection', features: L.map(x => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lng, x.lat] }, properties: { id: x.id, nm: short(x), ck: Core.colorKey(x), sp: x.special ? 1 : 0 } })) };
   map.getSource('temples').setData(fc);
+  map.getSource('spots').setData({ type: 'FeatureCollection', features: cur().places.filter(p => p.lat != null).map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { id: p.id, ic: App.spotKind(p.kind)[0], nm: String(p.name || '').replace(/~/g, '-') } })) });
   if (fit && L.length) { if (L.length === 1) map.flyTo({ center: [L[0].lng, L[0].lat], zoom: 15 }); else { const b = new maplibregl.LngLatBounds(); L.forEach(x => b.extend([x.lng, x.lat])); map.fitBounds(b, { padding: { top: 120, bottom: 90, left: 40, right: 80 }, maxZoom: 16, duration: 500 }); } }
 }
 // ---------- where he is: a blue dot that follows him while the map is open ----------
@@ -251,7 +278,7 @@ function endPlace(ok) {
   const c = map.getCenter(), d = cur();
   if (p.cb) { p.cb({ lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6) }); return; }
   if (p.id) { const x = d.temples.find(z => z.id === p.id); x.lat = +c.lat.toFixed(6); x.lng = +c.lng.toFixed(6); x.locVerified = false; Core.clearMapAdmin(x); save(); updateMap(false); toast(tx('Pin moved — mark the location verified after checking on site.', 'இடம் மாற்றப்பட்டது — நேரில் சரிபார்த்த பின் “இடம் சரிபார்க்கப்பட்டது” எனக் குறிக்கவும்.')); showTemple(p.id); fillAdmin(); }
-  else { const pt = { lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6) }; App.pinChoice ? App.pinChoice(pt) : newTemple(pt); }
+  else { const pt = { lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6) }; App.spotAt(pt); }
 }
 /** A new temple at a map point (TEMP id until it is named). */
 function newTemple(pt, name, tags) { const d = cur(), nm0 = (name || '').trim(), x = Core.blank(d, { tempId: Core.nextTemp(d), lat: pt.lat, lng: pt.lng, sources: [{ type: 'manual', at: new Date().toISOString() }], tags: tags || [], ...(nm0 ? (/[஀-௿]/.test(nm0) ? { nameTa: nm0 } : { nameEn: nm0 }) : {}) }); d.temples.push(x); save(); updateMap(false); toast(x.tempId + ' ✓'); showTemple(x.id, true); fillAdmin(); }
@@ -287,7 +314,7 @@ function adminProgress() { const e = $('#adminProg'); if (e) { e.textContent = a
 
 // ---------- temple sheet ----------
 /** The card that slides up. peek: a small one that leaves the map usable. */
-function sheet(html, peek) { $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; $('#sheet').classList.toggle('peek', !!peek); document.body.classList.toggle('peek-on', !!peek); $('.panel').scrollTop = 0; delete $('.panel').dataset.mine; }
+function sheet(html, peek, ck) { const P = $('.panel'); P.style.cssText = ck ? skin(ck) : ''; P.classList.toggle('skin', !!ck); $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; $('#sheet').classList.toggle('peek', !!peek); document.body.classList.toggle('peek-on', !!peek); P.scrollTop = 0; }
 function closeSheet() { $('#sheet').hidden = true; $('#sheet').classList.remove('peek'); document.body.classList.remove('peek-on'); if (App.onSheetClose) App.onSheetClose(); }
 const TABS = [{ id: 'overview', label: 'Overview', render: (x, el) => { el.innerHTML = overviewHtml(x); } }];
 function dueBadge(x) {
@@ -307,45 +334,44 @@ function overviewHtml(x) {
   const adm = k => x[k] ? esc(x[k]) + (x.villageGuessed && k === 'village' ? ' <span class="badge b-warn">(?)</span>' : '') + ((x.fromMap || []).includes(k) ? `<small class="src">${esc(t('fromMap'))}</small>` : '') : '';
   const pending = Core.needsAdmin(x), lastV = cur().visits.filter(v => v.templeId === x.id && v.status === 'completed').map(v => v.date).sort().pop() || x.insp.lastVisit;
   const due = x.insp.freqDays ? Plan.dueInfo(x, cur().visits, today) : null;
-  return `<div class="acts2" style="margin:0 0 12px"><button class="btn" data-act="edit" data-id="${x.id}">${ic('edit')} ${t('edit')}</button>${x.lat != null ? `<button class="btn" data-act="setLoc" data-id="${x.id}">${ic('pin')} ${t('movePin')}</button>` : ''}</div>
+  return `
    ${x.tags.includes(Core.CHECK_TAG) ? `<div class="warn">📍 ${esc(t('checkSpot'))}</div>` : ''}
    ${App.careHtml ? App.careHtml(x) : ''}
    ${section('📍', t('secWhere'), [
      [t('village'), adm('village') || (pending ? `<span class="mute">${esc(t('willFill'))}</span>` : '')], [t('taluk'), adm('taluk'), pending], [t('district'), adm('district'), pending],
-     [t('address'), esc(x.address)], [t('mapPos'), x.lat != null ? `${x.lat.toFixed(5)}, ${x.lng.toFixed(5)}` : ''],
+     [t('address'), esc(x.address)], [t('mapPos'), x.lat != null ? `${x.lat.toFixed(5)}, ${x.lng.toFixed(5)} <button class="btn sm" data-act="setLoc" data-id="${x.id}">${ic('pin')} ${t('movePin')}</button>` : ''],
      [t('onSite'), x.lat == null ? '' : x.locVerified ? `<b class="ok">✓ ${esc(t('yes'))}</b>` : `<span class="mute">${esc(t('nameNo'))}</span>`, true]], x)}
    ${section('🛕', t('secInsp'), [
      [t('lastVisit'), esc(fmtD(lastV)), true], [t('freq'), x.insp.freqDays ? esc(t('every').replace('{n}', x.insp.freqDays)) : `<span class="mute">${esc(t('notSet'))}</span>`],
      [t('nextDue'), due && due.due ? esc(fmtD(due.due)) + (due.state === 'overdue' ? ` <span class="badge b-bad">${tx(`overdue ${due.overdueDays} d`, `${due.overdueDays} நாள் தாமதம்`)}</span>` : '') : '', true],
      [t('priority'), esc(prio(x.priority))], [t('direct'), x.direct ? esc(t('yes')) : esc(t('no'))], [t('officer'), esc(x.officer), true]], x)}
-   <details class="more"><summary>${tx('Records, IDs and what is still missing', 'பதிவுகள், எண்கள், சேர்க்க வேண்டியவை')} (${c}%)</summary>${section('🗂', t('secRec'), [
+   ${section('🗂', t('secRec'), [
      [t('nameChk'), x.nameVerified ? `<b class="ok">✓ ${esc(t('nameOk'))}</b>` : `<span class="mute">${esc(t('nameNo'))}</span>`],
      [t('altNames'), esc((x.aliases || []).join(' · ')), true], [t('cats'), x.tags.map(g => `<span class="badge">${esc(tagT(g))}</span>`).join(''), true],
      [t('notes'), esc(x.notes), true], [t('ids'), esc([x.itms && 'ITMS ' + x.itms, x.tmId, x.tempId, x.id].filter(Boolean).join(' · ')), true]], x)}
    <section class="sec"><h4>${esc(t('complete').replace('{c}', c))}</h4><div class="bar"><i style="width:${c}%"></i></div>
-     ${miss.length ? `<div class="miss" style="border:0">${esc(t('toAdd'))}: ${esc(miss.map(k => t('m_' + k)).join(', '))}</div>` : ''}</section></details>`;
+     ${miss.length ? `<div class="miss" style="border:0">${esc(t('toAdd'))}: ${esc(miss.map(k => t('m_' + k)).join(', '))}</div>` : ''}</section>`;
 }
 const distTxt = p => me && p.lat != null ? ` <span class="mute">· ${kmTxt(Core.haversine(me.lat, me.lng, p.lat, p.lng))}</span>` : '';
 let sheetTemple = null;
-function showTemple(id, edit, tab) {
+/** The top of a temple's card, in its own colour: name, place, distance, categories. */
+function head(x) {
+  const cat = Core.catOf(x), where = [x.village, x.taluk, x.district].filter(Boolean).join(' · ');
+  return `<div class="chead"><div class="row sp shead"><h2>${esc(nm(x))}</h2><button class="btn sm" data-act="closeSheet" aria-label="${t('close')}">${ic('x')}</button></div>${x.nameTa && x.nameEn ? `<div class="sub">${esc(x.nameEn)}</div>` : ''}${where || x.lat != null ? `<div class="sub">${ic('pin')} ${esc(where)}${x.lat != null && me ? ` · <b>${kmTxt(Core.haversine(me.lat, me.lng, x.lat, x.lng))}</b>` : ''}</div>` : ''}
+    <div class="cpl">${pills(x)}${x.itms || x.tempId ? `<span class="pillc w">${esc(x.itms ? 'ITMS ' + x.itms : x.tempId)}</span>` : ''}${x.demo ? '<span class="pillc w">DEMO</span>' : ''}${x.special ? `<span class="pillc w">★ ${t('special')}</span>` : ''}${x.archived ? `<span class="pillc w">${tx('archived', 'காப்பகத்தில்')}</span>` : ''}</div>${cat.eo && cat.eo !== 'EO' ? `<div class="sub">${tx('EO', 'செயல் அலுவலர்')}: ${esc(cat.eo)}</div>` : ''}</div>`;
+}
+function showTemple(id, edit, tab, keep) {
   const x = cur().temples.find(z => z.id === id); if (!x) return;
   if (edit) return editTemple(x);
   sheetTemple = id; tab = tab || x._tab || 'overview'; if (!TABS.some(z => z.id === tab)) tab = 'overview'; x._tab = tab;
-  const where = [x.village, x.taluk, x.district].filter(Boolean).join(' · '), ck = Core.colorKey(x), cat = Core.catOf(x), main = ['overview', 'fest', 'people', 'inspect'], cur4 = main.includes(tab);
-  const tabB = z => `<button role="tab" aria-selected="${z.id === tab}" class="${z.id === tab ? 'on' : ''}" data-act="tab" data-id="${x.id}" data-tab="${z.id}">${(TXT[S.lang] || {})['tab_' + z.id] || z.label}</button>`;
-  sheet(`<div class="row sp shead"><h2>${esc(nm(x))}</h2><button class="btn sm" data-act="closeSheet" aria-label="${t('close')}">${ic('x')}</button></div>
-   ${x.nameTa && x.nameEn ? `<div class="mute">${esc(x.nameEn)}</div>` : ''}${where ? `<div class="where">${ic('pin')} ${esc(where)}${distTxt(x)}</div>` : ''}
-   <div class="catline">${ckDot(ck, 1)}<b>${esc(t('c_' + ck))}</b>${cat.eo ? `<span class="mute"> · ${esc(cat.eo)}</span>` : ''}</div>
-   <div>${x.demo ? '<span class="badge b-demo">DEMO</span>' : ''}${x.itms ? `<span class="badge">ITMS ${esc(x.itms)}</span>` : x.tempId ? `<span class="badge">${esc(x.tempId)}</span>` : ''}${x.special ? `<span class="badge b-bad">${t('special')}</span>` : ''}${['high', 'very high', 'critical'].includes(x.priority) ? `<span class="badge">${t('priority')}: ${esc(prio(x.priority))}</span>` : ''}${x.archived ? `<span class="badge">${tx('archived', 'காப்பகத்தில்')}</span>` : ''}${x.insp.freqDays ? dueBadge(x) : ''}</div>
-   ${App.acts ? App.acts(x) : ''}
-   <div class="tabs" role="tablist">${TABS.filter(z => main.includes(z.id) || (!cur4 && z.id === tab)).map(tabB).join('')}<button data-act="tabsMore" data-id="${x.id}" class="tmore" aria-label="${t('more')}">${t('more')} ${ic('down')}</button></div>
-   <div id="tabsMore" class="tabs" hidden>${TABS.filter(z => !main.includes(z.id)).map(tabB).join('')}</div>
-   <div id="tabBody"></div>`);
-  if (cat.mine) $('.panel').dataset.mine = '1'; // the inspector's own temples open on green
-  Promise.resolve(TABS.find(z => z.id === tab).render(x, $('#tabBody'))).catch(e => { $('#tabBody').innerHTML = `<div class="warn err">${esc(e.message)}</div>`; });
+  const first = tab === 'overview', tabB = ([k, icon, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-act="${k === 'edit' ? 'edit' : 'tab'}" data-id="${x.id}" data-tab="${k}">${ic(icon)}<span>${esc(l)}</span></button>`;
+  sheet(`${head(x)}${first ? (App.acts ? App.acts(x) : '') + (App.facts ? App.facts(x) : '') : ''}
+   <div class="tgrid" role="tablist">${[['overview', 'temple', tx('Main', 'பொது')], ['fest', 'plan', tx('Details', 'விவரம்')], ['people', 'people', tx('People', 'நபர்கள்')], ['inspect', 'check', t('inspect')], ['assets', 'gem', tx('Assets', 'சொத்து')], ['finance', 'bank', tx('Bank', 'வங்கி')], ['fields', 'list', tx('More info', 'கூடுதல்')], ['edit', 'edit', t('edit')]].map(tabB).join('')}</div>
+   <div id="tabBody"></div>`, false, Core.colorKey(x));
+  Promise.resolve(TABS.find(z => z.id === tab).render(x, $('#tabBody'))).then(() => { if (keep) $('.panel').scrollTop = keep; }).catch(e => { $('#tabBody').innerHTML = `<div class="warn err">${esc(e.message)}</div>`; });
 }
 /** Re-render only the open tab (after an edit inside it). */
-const refreshTab = () => { const x = cur().temples.find(z => z.id === sheetTemple); if (x && !$('#sheet').hidden) showTemple(x.id, false, x._tab); };
+const refreshTab = () => { const x = cur().temples.find(z => z.id === sheetTemple); if (x && !$('#sheet').hidden) showTemple(x.id, false, x._tab, $('.panel').scrollTop); }; // stays where he was reading
 let editSnap = null; // what the form showed for village/taluk/district when it opened (the map lookup may fill them while it is open)
 function editTemple(x) {
   editSnap = { id: x.id, village: x.village, taluk: x.taluk, district: x.district };
@@ -449,8 +475,8 @@ const ACT = {
   tab: e => showTemple(e.dataset.id, false, e.dataset.tab),
   open: e => showTemple(e.dataset.id), edit: e => showTemple(e.dataset.id, true), saveEdit: e => saveEdit(e.dataset.id), closeSheet, place: e => startPlace(e.dataset.id),
   archive: e => { const x = cur().temples.find(z => z.id === e.dataset.id); x.archived = !x.archived; save(); closeSheet(); render(); updateMap(false); toast(x.archived ? tx('Archived (restore any time via “Show archived”)', 'காப்பகத்தில் வைக்கப்பட்டது (எப்போது வேண்டுமானாலும் மீட்டெடுக்கலாம்)') : tx('Restored', 'மீட்டெடுக்கப்பட்டது')); },
-  more: () => { shown += 60; renderList(); }, sortBy: async e => { S.sort = e.dataset.k; localStorage.setItem(K.set, JSON.stringify(S)); if (S.sort === 'near') try { await getPos(); } catch (x) { if (!me) { S.sort = 'name'; toast(x.message); } } shown = 40; renderList(); },
-  tabsMore: () => { const m = $('#tabsMore'); m.hidden = !m.hidden; }, openFilters: () => openFilters(), tileHere: e => { F = Object.assign({ q: '' }, JSON.parse(e.dataset.f)); shown = 40; closeSheet(); render(); updateMap(true); },
+  more: () => { shown += 60; renderList(); }, look, sortBy: async e => { S.sort = e.dataset.k; localStorage.setItem(K.set, JSON.stringify(S)); if (S.sort === 'near') try { await getPos(); } catch (x) { if (!me) { S.sort = 'name'; toast(x.message); } } shown = 40; renderList(); },
+  listCat: e => { F.mine = ''; F.ck = e.dataset.k; shown = 40; renderList(); }, openFilters: () => openFilters(), tileHere: e => { F = Object.assign({ q: '' }, JSON.parse(e.dataset.f)); shown = 40; closeSheet(); render(); updateMap(true); },
   inspT: e => App.inspect(e.dataset.id),
   clearF: () => { F = { q: '' }; shown = 40; closeSheet(); render(); updateMap(true); },
   applyF: () => { readF(); shown = 40; closeSheet(); render(); updateMap(true); },
@@ -467,23 +493,24 @@ document.addEventListener('input', e => {
 });
 $('#q2').addEventListener('input', e => { F.q = e.target.value; shown = 40; clearTimeout(e.target.h); e.target.h = setTimeout(renderList, 120); });
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); };
-$('#locBtn').onclick = locate; $('#zinBtn').onclick = () => map && map.zoomIn(); $('#zoutBtn').onclick = () => map && map.zoomOut(); $('#addBtn').onclick = () => startPlace(null); $('#placeNo').onclick = () => endPlace(false); $('#placeOk').onclick = () => endPlace(true);
+$('#locBtn').onclick = locate; $('#zinBtn').onclick = () => map && map.zoomIn(); $('#zoutBtn').onclick = () => map && map.zoomOut(); $('#placeNo').onclick = () => endPlace(false); $('#placeOk').onclick = () => endPlace(true);
 $('#modeBtn').onclick = () => { if (mode === 'demo' && !D.real.temples.length) { toast(tx('Real dataset is empty — import your files first.', 'உண்மைத் தரவு இன்னும் இல்லை — முதலில் கோப்புகளை இறக்குமதி செய்யவும்.')); go('import'); return; } mode = mode === 'demo' ? 'real' : 'demo'; save(); F = { q: '' }; chrome(); render(); updateMap(true); toast(mode === 'demo' ? tx('Showing DEMO data', 'மாதிரி (DEMO) தரவு காட்டப்படுகிறது') : tx('Showing REAL data', 'உண்மைத் தரவு காட்டப்படுகிறது')); fillAdmin(); };
 addEventListener('online', () => { chrome(); fillAdmin(); $('#mapNote').hidden = true; }); addEventListener('offline', chrome);
 document.addEventListener('visibilitychange', () => { watchMe(); if (!document.hidden) fillAdmin(); }); // back from a locked screen: carry on with the village/taluk/district lookups
 /** One step back, as the phone's Back button should: what is on top closes first. false = nothing left to close. */
 function back() {
-  if ($('#find') && !$('#find').hidden) { App.findClose(); return true; } if (!$('#sheet').hidden) { closeSheet(); return true; } if (App.NV && App.NV.on) { if (confirm(tx('Stop the navigation?', 'வழிகாட்டுதலை நிறுத்தவா?'))) App.navEnd(); return true; }
+  if ($('#find') && !$('#find').hidden) { if (!App.findUp()) App.findClose(); return true; } if (!$('#sheet').hidden) { closeSheet(); return true; } if (App.NV && App.NV.on) { if (confirm(tx('Stop the navigation?', 'வழிகாட்டுதலை நிறுத்தவா?'))) App.navEnd(); return true; }
   if (placing) { endPlace(false); return true; } if (view === 'map' && App.tripOpen && App.tripOpen()) { App.tripClose(); return true; } if (['import', 'sub'].includes(view)) { go('more'); return true; } if (view !== 'home') { go('home'); return true; } return false;
 }
 addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
-const start = () => { init(); chrome(); go('home'); App.afterStart && App.afterStart(); setTimeout(fillAdmin, 6000);
+const start = () => { init(); MapStyle.SAT.key = S.satKey || ''; chrome(); go('home'); App.afterStart && App.afterStart(); setTimeout(fillAdmin, 6000);
   const idle = f => (window.requestIdleCallback || setTimeout)(f, { timeout: 4000 }); if (D.real.temples.length) setTimeout(() => idle(seedCheck), 2500); else seedCheck(); // the list is a big file: read it later when he already has one
   setTimeout(() => idle(() => loadLib().catch(() => {})), 1500); posQuiet().then(p => { const f = () => { if (p && view === 'home') render(); }; if (!calm('home', f)) f(); });
+  if (!S.satKey && window.Capacitor) fetch('keys.json').then(r => r.ok ? r.json() : null).then(j => { if (j && j.esri) { S.satKey = MapStyle.SAT.key = j.esri; localStorage.setItem(K.set, JSON.stringify(S)); resetMap(); lookBtn(); } }).catch(() => {}); // a key put into the APK (android-build/copy-www.js)
   const native = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   // In the Android app the files come from the phone itself (and from the update folder), so no offline cache: remove any left by an older version.
   if ('serviceWorker' in navigator) { if (native) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {}); else if (location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {}); } };
-window.App = { VERSION, views: {}, TABS, ACT, start, back, whenMap, calm, setHtml, ic, fmtD, clock, LOC, kmTxt, distTxt, getPos, posQuiet, get me() { return me; }, watchMe, resetMap, loadLib, row, OSM_TILES, esc, $, $$, toast, sheet, closeSheet, go, render, chrome, showTemple, refreshTab, nm, t, tx, prio, save, K,
+window.App = { VERSION, views: {}, TABS, ACT, start, back, skin, tem, searchIn, SKIN, CATS, ckShort, catChips, pills, head, isSat, lookBtn, whenMap, calm, setHtml, ic, fmtD, clock, LOC, kmTxt, distTxt, getPos, posQuiet, get me() { return me; }, watchMe, resetMap, loadLib, row, OSM_TILES, esc, $, $$, toast, sheet, closeSheet, go, render, chrome, showTemple, refreshTab, nm, t, tx, prio, save, K,
   get D() { return D; }, get mode() { return mode; }, get cur() { return cur(); }, get S() { return S; }, saveS: () => localStorage.setItem(K.set, JSON.stringify(S)), get view() { return view; },
   get adminRun() { return adminRun; }, fillAdmin, DEMO_OK, get seedOffer() { return seedOffer; }, useSeed, dropSeed: () => { S.seedId = seedOffer.seedId; seedOffer = null; localStorage.setItem(K.set, JSON.stringify(S)); render(); }, TXT, ckDot, newTemple, setPosition, overviewHtml, get F() { return F; }, setF: f => { F = Object.assign({ q: '' }, f); shown = 40; }, startPlace, drawOverlay, clearOverlay, dirUrl, get map() { return map; }, get mapReady() { return mapReady; }, updateMap, today: () => Plan.ymd(new Date()), PRIORITIES, get placing() { return placing; } };
 })();

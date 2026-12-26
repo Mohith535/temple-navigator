@@ -1,15 +1,15 @@
 {
- "version": "1.6.0",
+ "version": "1.7.0",
  "nativeMin": 6,
  "date": "2026-12-26",
  "notes": {
-  "ta": "புதிய வசதிகள்: எந்த இடங்களையும் உங்கள் வரிசையில் வைத்துப் பயணம் செய்யலாம் (முகப்பு → என் பயணம்). ஒரே தேடல் பெட்டியில் கோயில்கள், மருத்துவமனை, வங்கி, பெட்ரோல், கடைகள். தமிழில் வரைபடம்; இணையம் இல்லாமலும் பார்க்கலாம். வழிகாட்டும்போது பொத்தான்கள் உடனே வேலை செய்யும்.",
-  "en": "New: make a trip with any places in your own order (Home → My trip). One search box for temples, hospitals, banks, petrol and shops. A Tamil map that also works without internet. Buttons now respond every time during navigation."
+  "ta": "புதிது: வரைபடத்தில் “இடம் சேர்” (கோயில், பெட்ரோல், டீக்கடை, எதுவும்). வான்படம். வகைவாரியாக வண்ண அட்டைகள், அந்த வகைக்குள் தேடல். வழியில் உள்ள கோயில்கள் எந்த இரண்டு இடங்களுக்கு நடுவில் என்று தெரியும். கோவை, திருப்பூர் மாவட்டங்கள் முழுவதும்.",
+  "en": "New: add a spot on the map (temple, petrol, tea, anything). Satellite view. Cards in the colour of each group, and search inside a group. Temples on the way are listed between your stops. All of Coimbatore and Tiruppur districts."
  },
  "files": [
   {
    "p": "app.js",
-   "h": "9981be7be6ca350fb410ea2c7ef8cf77990682c2fe2b9dfb3e42344eafe856c4"
+   "h": "a2fbebc9f116f9e01a5d01e9b5fc4dd1be632e1f0e23eb4ba9bfad4ce5812c51"
   },
   {
    "p": "core.js",
@@ -29,7 +29,7 @@
   },
   {
    "p": "index.html",
-   "h": "0decd9287d97fd25ef2f578f0aa2ae10b67de31c6837a57feb58443ddf9fcf49"
+   "h": "bef915c8b716686ec6c35c6cca93d8d13127fbe6fa19efae5d9bcdaa92a15d26"
   },
   {
    "p": "lib/maplibre-gl.css",
@@ -40,12 +40,16 @@
    "h": "be9633c4d870e26fb37f1cfe5c5a77181667114003ea16207ac7850d8da8add1"
   },
   {
+   "p": "lib/pmtiles.js",
+   "h": "ca16879182f180bd18648457701ec7106d2159944dca107fd17afc4110c79056"
+  },
+  {
    "p": "manifest.webmanifest",
    "h": "0aafe142197655bd9a7151a4d5c6ddbde283ca72e845226e0cf73b6ca8b95a38"
   },
   {
    "p": "mapstyle.js",
-   "h": "6f45c5ed120bdd995714c24ec32f45a48cc4f2c72d261022dcfde373e7c91acd"
+   "h": "3b60a587c435a7f245f1dd4dad3543a5077c5ffeceaea55c6d9a16defff273bb"
   },
   {
    "p": "native.js",
@@ -53,11 +57,11 @@
   },
   {
    "p": "places.js",
-   "h": "5c703fd3fcb8adb170ecdca9b75add9d827de417943f4d256e4b5331f32fba94"
+   "h": "d329c4a2dd3883e3c177ba53db1239fa0ce4464ab00028b0fb3a9c9a72340be8"
   },
   {
    "p": "places.txt",
-   "h": "a44793859d4e922c0592850a5880283b9375556e456b8f39a7b46c22d8ad2b46"
+   "h": "25103586dbc29aafeaf2ac8c87930378e82631c8a14941b450762b7e92e7e1f3"
   },
   {
    "p": "plan.js",
@@ -73,31 +77,31 @@
   },
   {
    "p": "style.css",
-   "h": "86c76bfdb3cd56f000cf5dcb9e56fbc38d1d6994a203c427ded3cc79e7afeace"
+   "h": "4f1d2d668649ff056b0b14d39659ad6963de229cadcdaab5fe45dc01bc07aff1"
   },
   {
    "p": "sw.js",
-   "h": "80a244eeab32d2af8b7ace6cdb60c474f29e7c33cf4589a6d8b997560704dead"
+   "h": "b22878a640c8ee8cda7d6763c00bcea7b2eaa9f439da1f421c530b4b4338ee49"
   },
   {
    "p": "ui-details.js",
-   "h": "56ea1313ab4df010d48ae3aca1ba5f980ec7d2d47c4bff9b18cd819a4edbc9eb"
+   "h": "939b57853639d022d7a6fee11894ba2f9776112974da274e19aa7df295c72fe7"
   },
   {
    "p": "ui-find.js",
-   "h": "836351a7c0534f774414100e377c25e75328667697f16a2da7369871b7f9c540"
+   "h": "4a4f1715bf712b38b9a0163d2584a2a5daf2c0ef183a0d62f8ed1efcbaf287ab"
   },
   {
    "p": "ui-more.js",
-   "h": "e2c82453442f33a76829518e3685372f96c996f75b8af5a9b49f6366c7ac79b4"
+   "h": "51ce7fa9b96c5551e56e71c237d8f401b04afe8a3cf44e3cbec90289772e1854"
   },
   {
    "p": "ui-nav.js",
-   "h": "df28d33364b0134aaf18f448b4f97058bfef7f6b69c45b67370ac9fe0e2bffdd"
+   "h": "afb6b391ded425e17f022fda293c9ffafab43587c07305e5273d9286e49fdaba"
   },
   {
    "p": "ui-plan.js",
-   "h": "f3e25ea2b3c8c51fc204784ccae7d3e0e7b692f709304363369474c823de666a"
+   "h": "608d66a70de44f5057d668c893fa7accb865ab04c1befd498ed110ffd161ac92"
   },
   {
    "p": "ui-temple.js",
@@ -105,11 +109,11 @@
   },
   {
    "p": "ui-tour.js",
-   "h": "55d5d44e6fa81c52e1d349973679aea6e30f59097ac866cffd2338b21b79a3ab"
+   "h": "67a501e5de1948035e371f8a7a2173747785c405cffd92239409a35dda77cff7"
   },
   {
    "p": "ui-trip.js",
-   "h": "75bff28fcd583112bd42f8c37380f307aadc757873477529289a82490e5a8ffb"
+   "h": "34289ac31d1b20206277d2e567f28da9494e83c7ab4d14660b91b611aef4611d"
   },
   {
    "p": "ui-visit.js",
