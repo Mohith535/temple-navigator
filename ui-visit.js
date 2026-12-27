@@ -58,7 +58,10 @@ ACT.rotSave = e => {
   x.priority = $('#rotprio').value; x.special = $('#rotsp').checked; x.direct = $('#rotdir').checked; A.save(); toast(tx('Rotation saved', 'இடைவெளி சேமிக்கப்பட்டது')); A.refreshTab();
 };
 /** A visit with nothing to note: one tap, today, done. It can be opened and completed later. */
-ACT.vQuick = e => { const v = V.start(e.dataset.id); v.status = 'completed'; v.completion = now(); v.completedAt = new Date().toISOString(); A.save(); toast(tx('Today’s visit is recorded ✓', 'இன்றைய வருகை பதிவானது ✓')); A.showTemple(e.dataset.id, false, 'inspect'); A.render(); };
+ACT.vQuick = e => {
+  const undo = A.snap(), v = V.start(e.dataset.id, e.dataset.v); v.status = 'completed'; v.completion = now(); v.completedAt = new Date().toISOString(); A.save(); const inCard = e.closest && e.closest('#sheet');
+  if (inCard) A.showTemple(e.dataset.id, false, 'inspect'); A.render(); toast(tx('Today’s visit is recorded ✓', 'இன்றைய வருகை பதிவானது ✓'), () => { undo(); if (inCard) A.refreshTab(); });
+};
 ACT.vStart = e => { const x = T(e.dataset.id); inspectScreen(V.start(x.id).id); };
 ACT.vOpen = e => { const v = d().visits.find(z => z.id === e.dataset.v); v.status === 'in-progress' || v.status === 'planned' ? inspectScreen(V.start(v.templeId, v.id).id) : visitView(v.id); };
 A.inspect = (templeId, visitId) => inspectScreen(V.start(templeId, visitId).id);
@@ -156,11 +159,11 @@ A.fuOpen = (id, back) => {
    <h4 style="margin:12px 0 4px">${tx('Action history', 'நடவடிக்கை வரலாறு')}</h4>${f.comments.map(c => `<div class="mute">${esc(c.at.slice(0, 16).replace('T', ' '))} — ${esc(c.text)}</div>`).join('')}
    <div class="row"><input id="fu-new" class="btn" style="flex:1;text-align:left" placeholder="${tx('Add a comment / action taken', 'குறிப்பு / எடுத்த நடவடிக்கை')}"><button class="btn sm" data-act="fuComment" data-f="${f.id}">${tx('Add', 'சேர்')}</button></div>
    <div class="row" style="margin-top:8px">${(f.files || []).map(p => /\.pdf$/i.test(p.name) ? `<span class="badge">${esc(p.name)}</span>` : `<img class="photo" data-fid="${p.id}" alt="${esc(p.name)}">`).join('')}<label class="btn sm">+ ${tx('Attach', 'இணை')}<input type="file" id="fu-file" hidden multiple accept="image/*,.pdf"></label></div>
-   <div class="row" style="margin-top:12px">${f.status === 'open' ? `<button class="btn primary" style="flex:1" data-act="fuResolve" data-f="${f.id}">✔ ${tx('Mark resolved', 'முடிந்தது எனக் குறி')}</button>` : `<button class="btn" data-act="fuReopen" data-f="${f.id}">${tx('Reopen', 'மீண்டும் திற')}</button>`}<button class="btn" data-act="showT" data-id="${x.id}">${tx('Open temple', 'கோயிலைத் திற')}</button></div>`);
+   <div class="row" style="margin-top:12px">${f.status === 'open' ? `<button class="btn primary" style="flex:1" data-act="fuResolve" data-f="${f.id}">✔ ${tx('Mark resolved', 'முடிந்தது எனக் குறி')}</button>` : `<button class="btn" data-act="fuReopen" data-f="${f.id}">${tx('Reopen', 'மீண்டும் திற')}</button>`}<button class="btn" data-act="open" data-id="${x.id}">${tx('Open temple', 'கோயிலைத் திற')}</button></div>`);
   A.thumbs($('#sheetBody')); $('#fu-file').onchange = async e => { for (const file of e.target.files) { const b = file.type.startsWith('image/') ? await Store.shrinkImage(file) : file; f.files.push({ id: await FL.put(b, { name: file.name, kind: 'followup', demo: x.demo }), name: file.name }); } A.save(); A.fuOpen(id); };
 };
 const fu = id => d().followUps.find(z => z.id === id), logFu = (f, text) => f.comments.push({ at: new Date().toISOString(), text });
-ACT.fuOpen = e => A.fuOpen(e.dataset.f); ACT.fuClose = () => { A.closeSheet(); A.render(); }; ACT.showT = e => A.showTemple(e.dataset.id);
+ACT.fuOpen = e => A.fuOpen(e.dataset.f); ACT.fuClose = () => { A.closeSheet(); A.render(); };
 ACT.fuSave = e => { const f = fu(e.dataset.f), v = k => $('#fu-' + k).value.trim(); const ch = []; for (const [k, p, l] of [['type', 'type', 'type'], ['desc', 'desc', 'description'], ['who', 'responsible', 'responsible person'], ['dl', 'deadline', 'deadline']]) if (v(k) !== (f[p] || '')) { ch.push(`${l}: ${f[p] || '—'} → ${v(k) || '—'}`); f[p] = v(k); } if (ch.length) logFu(f, 'Changed ' + ch.join('; ')); A.save(); toast(A.t('saved')); A.fuOpen(f.id); };
 ACT.fuComment = e => { const t = $('#fu-new').value.trim(); if (!t) return; logFu(fu(e.dataset.f), t); A.save(); A.fuOpen(e.dataset.f); };
 ACT.fuResolve = e => { const f = fu(e.dataset.f); f.status = 'resolved'; f.resolvedAt = new Date().toISOString(); logFu(f, 'Marked resolved'); A.save(); toast(tx('Resolved', 'முடிந்தது')); A.fuOpen(f.id); };

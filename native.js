@@ -18,7 +18,8 @@
     App.download = async (name, data, type) => {
       try {
         const blob = data instanceof Blob ? data : new Blob([data], { type }), safe = String(name).replace(/[\\/:*?"<>|]+/g, '-');
-        await call(FS, 'writeFile', { path: safe, data: await b64(blob), directory: 'CACHE' });
+        const step = 3 * 512 * 1024; await call(FS, 'writeFile', { path: safe, data: await b64(blob.slice(0, step)), directory: 'CACHE' }); // in pieces (a multiple of 3 bytes): a backup with many photos would not fit through the bridge at once
+        for (let i = step; i < blob.size; i += step) await call(FS, 'appendFile', { path: safe, data: await b64(blob.slice(i, i + step)), directory: 'CACHE' });
         const { uri } = await call(FS, 'getUri', { path: safe, directory: 'CACHE' });
         await call(SH, 'share', { title: safe, dialogTitle: App.tx('Save or send', 'சேமி அல்லது அனுப்பு'), url: uri });
       } catch (e) { if (!/cancel/i.test(String(e && e.message))) App.toast(App.tx('Could not save the file: ', 'கோப்பைச் சேமிக்க முடியவில்லை: ') + (e && e.message || e)); }

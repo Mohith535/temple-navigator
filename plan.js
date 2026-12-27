@@ -105,6 +105,17 @@ function buildDay(M, nodes, E, o) {
 
 // ---------- geometry: route corridor ----------
 function lineIndex(line) { const cum = [0]; for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + haversine(line[i - 1][1], line[i - 1][0], line[i][1], line[i][0])); return { line, cum, total: cum[cum.length - 1] }; }
+/** The road cut into its stretches: pts[0] → pts[1], pts[1] → pts[2] … A stretch ends where the road is nearest to the stop and about as far along as the
+ *  road service says (a road can pass the same place twice). Returns one line per leg. */
+function cutLegs(line, legs, pts) {
+  const { cum, total } = lineIndex(line), sum = legs.reduce((a, l) => a + l.distM, 0) || 1, out = []; let from = 0, acc = 0;
+  legs.forEach((l, i) => {
+    acc += l.distM; let to = line.length - 1, best = Infinity; const want = total * acc / sum, p = pts[i + 1];
+    if (i < legs.length - 1) for (let j = from; j < line.length; j++) { const c = haversine(p.lat, p.lng, line[j][1], line[j][0]) + .3 * Math.abs(cum[j] - want); if (c < best) { best = c; to = j; } }
+    out.push(to > from ? line.slice(from, to + 1) : [line[from], line[from]]); from = to;
+  });
+  return out;
+}
 function nearestOnLine(lat, lng, L) {
   const { line, cum } = L, ky = 110540, kx = 111320 * Math.cos(lat * Math.PI / 180); let best = { distM: Infinity };
   for (let i = 0; i < line.length - 1; i++) {
@@ -174,6 +185,6 @@ function festivalsBetween(temples, from, to) {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-root.Plan = { haversine, PRIORITIES, rank, ymd, parse, addDays, diffDays, hhmm, toSec, fmtDur, lang, lastDone, dueInfo, score, dailyCandidates, EST, estMatrix, simulate, twoOpt, optimizeOrder, buildDay, lineIndex, nearestOnLine, corridor, cheapestInsertion, splitDays, planDays, TAMIL_MONTHS, tamilToGregorian, festivalsBetween };
+root.Plan = { haversine, PRIORITIES, rank, ymd, parse, addDays, diffDays, hhmm, toSec, fmtDur, lang, lastDone, dueInfo, score, dailyCandidates, EST, estMatrix, simulate, twoOpt, optimizeOrder, buildDay, lineIndex, cutLegs, nearestOnLine, corridor, cheapestInsertion, splitDays, planDays, TAMIL_MONTHS, tamilToGregorian, festivalsBetween };
 if (typeof module !== 'undefined') module.exports = root.Plan;
 })(typeof window !== 'undefined' ? window : globalThis);

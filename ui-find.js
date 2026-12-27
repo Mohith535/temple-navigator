@@ -1,7 +1,9 @@
 /* "Where do you want to go?" — one search for everything: his temples, saved places, shops / hospitals / banks… (places.js, works without
    internet), then an online search (Photon, OpenStreetMap data) when little was found. Also the small card of a place on the map.
-   A.find({title, cb, here, q, cat, only, at}) — with cb the chosen place is handed back ({id} for a temple, or {lat, lng, label}); without, it opens on the map.
-   cat: open inside one group of temples. only: temples alone, those without a location first, the ones of the village around `at` on top. */
+   A.find({title, cb, here, q, cat, only, at, multi, sel, ok}) — with cb the chosen place is handed back ({id} for a temple, or {lat, lng, label}); without, it opens on the map.
+   cat: open inside one group of temples. only: temples alone, those without a location first, the ones of the village around `at` on top.
+   multi: he ticks as many as he likes ('t' = temples alone, 'any' = any place); they are numbered in the order he ticks them and cb gets the list.
+   Also A.info: the small card of a temple that the ⓘ button opens everywhere. */
 (function () {
 'use strict';
 const A = App, { esc, $, toast, ACT, ic } = A, tx = (en, ta) => A.tx(en, ta), L = k => A.t(k), Le = k => esc(A.t(k)), ta = () => A.S.lang === 'ta';
@@ -22,41 +24,59 @@ const ofPlace = p => { const v = p.kind === 'v' ? null : Places.village(p); retu
 const SPOTS = { petrol: ['⛽', 'Petrol', 'பெட்ரோல்', 'F'], restaurant: ['🍽️', 'Food', 'உணவகம்', 'R'], tea: ['☕', 'Tea', 'டீக்கடை', 'T'], parking: ['🅿️', 'Parking', 'பார்க்கிங்'], toilet: ['🚻', 'Toilet', 'கழிப்பறை'], hospital: ['🏥', 'Hospital', 'ஆஸ்பத்திரி', 'H'], hotel: ['🛏️', 'Lodge', 'விடுதி', 'L'], repair: ['🔧', 'Repair', 'பழுது கடை', 'E'], house: ['🏡', 'House', 'ஒருவர் வீடு'], home: ['🏠', 'My home', 'என் வீடு'], office: ['🏢', 'Office', 'அலுவலகம்'], other: ['⭐', 'Other', 'மற்றவை'] };
 A.SPOTS = SPOTS; A.spotKind = k => SPOTS[k] || SPOTS.other; const spotName = k => A.spotKind(k)[ta() ? 2 : 1];
 const ofSaved = p => ({ lat: p.lat, lng: p.lng, label: p.name, sub: `${spotName(p.kind)} · ${L('myPlaces')}`, icon: A.spotKind(p.kind)[0], saved: p.id });
-let F = { cb: null, res: [], q: '', on: null, more: false, cat: '' };
-const rowH = it => { const m = kmOf(it), i = F.res.push(it) - 1; return `<button class="fr${it.ck ? ' ckc' : ''}"${it.ck ? ` style="${A.skin(it.ck)}"` : ''} data-act="fdPick" data-i="${i}"><i class="fi">${it.icon || '📍'}</i><span class="ft"><b>${esc(it.label)}</b><span>${it.ck ? `<u>${esc(A.ckShort(it.ck))}${it.lat == null ? ' · ' + Le('noloc') : m != null ? ' · ' + A.kmTxt(m) : ''}</u> ` : ''}${esc(it.sub || '')}</span></span>${it.lat == null ? `<em class="no">${Le('noloc')}</em>` : m != null ? `<em>${A.kmTxt(m)}</em>` : ''}</button>`; };
+let F = { cb: null, res: [], q: '', on: null, more: false, cat: '', order: [] };
+const sameP = (a, b) => a.id || b.id ? a.id === b.id : a.lat === b.lat && a.lng === b.lng, nth = it => F.order.findIndex(z => sameP(z, it)) + 1; // which number he gave it, 0 = not ticked
+/** One result: the row chooses it, ⓘ beside a temple opens its card. */
+const rowH = it => {
+  const m = kmOf(it), i = F.res.push(it) - 1, n = F.multi ? nth(it) : 0, in1 = `<i class="fi${F.multi ? ' tick' + (n ? ' on' : '') : ''}">${n || (F.multi && it.ck ? '' : it.icon || '📍')}</i><span class="ft"><b>${esc(it.label)}</b><span>${it.ck ? `<u>${esc(A.ckShort(it.ck))}${it.lat == null ? ' · ' + Le('noloc') : m != null ? ' · ' + A.kmTxt(m) : ''}</u> ` : ''}${esc(it.sub || '')}${it.last ? `<br>${esc(it.last)}` : ''}</span></span>`;
+  const at = `data-act="fdPick" data-i="${i}"${F.multi ? ` aria-pressed="${!!n}"` : ''}`;
+  return it.id ? `<div class="fr ckc${n ? ' sel' : ''}" style="${A.skin(it.ck)}"><button class="frm" ${at}>${in1}</button>${A.iB(it.id, 'find')}</div>` : `<button class="fr${n ? ' sel' : ''}" ${at}>${in1}${m != null ? `<em>${A.kmTxt(m)}</em>` : ''}</button>`;
+};
 const head = (t, x = '') => `<h3 class="sec">${t}${x}</h3>`;
 
 A.find = (o = {}) => {
-  F = { cb: o.cb || null, here: !!o.here, res: [], q: o.q || '', on: null, more: false, cat: o.cat || '', only: !!o.only, at: o.at, title: o.title || tx('Place or temple', 'இடம், கோயில் பெயர்') }; places().then(() => { if (!$('#find').hidden) draw(); }); if (A.S.geoOk) A.posQuiet().then(() => { if (!$('#find').hidden && !F.q) draw(); });
-  $('#find').hidden = false; const q = $('#fq'); q.value = F.q; draw(); if (o.speak) speak(); else if (!o.only) setTimeout(() => q.focus(), 60);
+  F = { o, cb: o.cb || null, here: !!o.here, res: [], q: o.q || '', on: null, more: false, cat: o.cat || '', only: !!o.only, at: o.at, multi: o.multi || '', order: [...(o.sel || [])], title: o.title || tx('Place or temple', 'இடம், கோயில்') }; places().then(() => { if (!$('#find').hidden) draw(); }); if (A.S.geoOk) A.posQuiet().then(() => { if (!$('#find').hidden && !F.q) draw(); });
+  $('#info').hidden = true; $('#sheet').classList.remove('over'); $('#find').hidden = false; const q = $('#fq'); q.value = F.q; draw(); $('#fbody').scrollTop = 0; if (o.speak) speak(); else if (!o.only && !o.multi) setTimeout(() => q.focus(), 60);
 };
 /** Back inside the search: from one group to the whole list first. */
 A.findUp = () => { if (F.cat) { F.cat = ''; draw(); return true; } return false; };
-A.findClose = () => { $('#find').hidden = true; $('#fq').blur(); clearTimeout(F.h); };
+A.findClose = () => { $('#find').hidden = true; if ($('#sheet').classList.contains('over')) A.closeSheet(); $('#fq').blur(); clearTimeout(F.h); };
 function start() {
-  const D = d(), sp = k => D.places.find(p => p.kind === k), rec = (A.S.recent || []).map(r => r.id ? T(r.id) && !T(r.id).archived && ofTemple(T(r.id)) : r).filter(Boolean).slice(0, 6);
-  const near = A.me ? D.temples.filter(x => x.lat != null && !x.archived).map(x => [kmOf(x), x]).sort((a, b) => a[0] - b[0]).slice(0, 5).map(z => ofTemple(z[1])) : [], others = D.places.filter(p => !['home', 'office'].includes(p.kind));
-  const spot = (k, i) => { const p = sp(k); return `<button class="fspot" data-act="${p ? 'fdSpot' : 'fdSetSpot'}" data-k="${k}"><i>${i}</i><b>${Le(k + 'P')}</b><span>${p ? A.me ? A.kmTxt(kmOf(p)) : '' : tx('set', 'அமை')}</span></button>`; };
+  const D = d(), sp = k => D.places.find(p => p.kind === k), rec = (A.S.recent || []).map(r => r.id ? T(r.id) && !T(r.id).archived && ofTemple(T(r.id)) : r).filter(Boolean).slice(0, 4);
+  const near = A.me ? D.temples.filter(x => x.lat != null && !x.archived).map(x => [kmOf(x), x]).sort((a, b) => a[0] - b[0]).slice(0, 6).map(z => ofTemple(z[1])) : [], others = D.places.filter(p => !['home', 'office'].includes(p.kind)), nx = !F.multi && A.nextToday && A.nextToday();
+  const spot = (k, i) => { const p = sp(k), n = p && F.multi ? nth(ofSaved(p)) : 0; return `<button class="fspot${n ? ' sel' : ''}" data-act="${p ? 'fdSpot' : 'fdSetSpot'}" data-k="${k}"><i>${n ? `<em class="tn">${n}</em>` : i}</i><b>${Le(k + 'P')}</b><span>${p ? A.me ? A.kmTxt(kmOf(p)) : '' : tx('set', 'அமை')}</span></button>`; };
   return `${F.cb ? `${F.here ? `<button class="fr" data-act="fdHere"><i class="fi blue">${ic('loc')}</i><span class="ft"><b>${Le('hereNow')}</b></span></button>` : ''}<button class="fr" data-act="fdMap"><i class="fi red">${ic('pin')}</i><span class="ft"><b>${Le('onMap')}</b></span></button>` : ''}
-   ${head(tx('Temples by type', 'வகைவாரியாகக் கோயில்கள்'))}<div class="ftem">${A.CATS.map(k => { const n = D.temples.filter(x => !x.archived && Core.inCat(x, k)).length; return n ? `<button style="${A.skin(k)}" data-act="fdCat" data-k="${k}"><b>${n}</b>${esc(A.ckShort(k))}</button>` : ''; }).join('')}</div>
-   ${head(tx('Places near you', 'அருகில் உள்ள இடங்கள்'))}<div class="fcat">${['F', 'R', 'T', 'H', 'M', 'B', 'A', 'X', 'G'].map(k => `<button data-act="fdKind" data-k="${k}"><i>${K(k)[0]}</i>${esc((ta() && K(k)[4]) || kname(k))}</button>`).join('')}</div>
    <div class="fspots">${spot('home', '🏠')}${spot('office', '🏢')}</div>
-   ${others.length ? head(Le('myPlaces')) + others.slice(0, 8).map(p => rowH(ofSaved(p))).join('') : ''}${rec.length ? head(Le('recent')) + rec.map(rowH).join('') : ''}${near.length ? head(Le('nearT')) + near.map(rowH).join('') : ''}`;
+   ${nx ? head(tx('Next in today’s plan', 'இன்றைய திட்டத்தில் அடுத்து')) + rowH(ofTemple(nx)) : ''}${rec.length ? head(Le('recent')) + rec.map(rowH).join('') : ''}${near.length ? head(Le('nearT')) + near.map(rowH).join('') : ''}
+   ${head(tx('Places near you', 'அருகில் உள்ள இடங்கள்'))}<div class="fcat">${['F', 'R', 'T', 'H', 'M', 'B', 'A', 'X', 'G'].map(k => `<button data-act="fdKind" data-k="${k}"><i>${K(k)[0]}</i>${esc((ta() && K(k)[4]) || kname(k))}</button>`).join('')}</div>
+   ${others.length ? head(Le('myPlaces')) + others.slice(0, 8).map(p => rowH(ofSaved(p))).join('') : ''}`;
+}
+/** Ticking temples: those that are due or were missed first, then all, nearest first. Each says when he was there last. */
+function ticks(tm) {
+  const D = d(), t0 = A.today(), n = F.more ? 400 : 60, last = x => { const v = Plan.lastDone(x, D.visits); return v ? tx('Last visit ', 'கடைசி ஆய்வு ') + A.fmtD(v) : tx('No visit recorded', 'ஆய்வு பதிவு இல்லை'); }, H = x => rowH({ ...ofTemple(x), last: last(x) });
+  const due = F.q || F.cat ? [] : tm.filter(x => { if (!x.direct || x.lat == null) return false; const i = Plan.dueInfo(x, D.visits, F.o.date || t0); return i.missedPending || ['due', 'overdue'].includes(i.state); }), rest = tm.filter(x => !due.includes(x));
+  return `${due.length ? head(tx('Visit is due', 'ஆய்வு நாள் வந்தவை'), ` (${due.length})`) + due.slice(0, 40).map(H).join('') + head(tx('All temples', 'எல்லாக் கோயில்களும்')) : ''}${rest.slice(0, n).map(H).join('')}${rest.length > n ? `<button class="btn big wide" data-act="fdMore">${tx(`All ${rest.length}`, `எல்லா ${rest.length} கோயில்களும்`)}</button>` : ''}${tm.length ? '' : `<p class="mute fmsg">${tx('No temple with this name.', 'இந்தப் பெயரில் கோயில் இல்லை.')}</p>`}`;
+}
+/** The bar below while ticking: what is chosen, in his order, and one button to finish. */
+function tickBar() {
+  const b = $('#fbar'), n = F.order.length; b.hidden = !F.multi; if (!F.multi) return; const lab = z => z.id && T(z.id) ? nm(T(z.id)) : z.label;
+  b.innerHTML = `${n ? `<div class="fsel">${F.order.map((z, i) => `<b>${i + 1}</b> ${esc(lab(z))}`).join(' &nbsp;')}</div>` : `<div class="mute">${tx('Tap each one, in the order you will go.', 'செல்லும் வரிசையில் ஒவ்வொன்றாகத் தொடவும்.')}</div>`}<button class="btn primary big wide" data-act="fdDone"${n || (F.o.sel || []).length ? '' : ' disabled'}>${ic('check')} ${F.multi === 't' ? tx(`OK — ${n} temple${n === 1 ? '' : 's'}`, `சரி — ${n} கோயில்${n === 1 ? '' : 'கள்'}`) : tx(`OK — ${n} place${n === 1 ? '' : 's'}`, `சரி — ${n} ${n === 1 ? 'இடம்' : 'இடங்கள்'}`)}</button>`;
 }
 /** Temples of the village he stands in: by the village names around the point, and those of temples close by. */
 const hereabouts = at => { const S = new Set(), key = n => Core.sounds(n).trim(), add = n => n && S.add(key(n)); Places.villagesNear(at, 3).forEach(v => { add(v.name); add(v.ta); }); d().temples.forEach(x => { if (x.lat != null && Core.haversine(at.lat, at.lng, x.lat, x.lng) < 2500) add(x.village); }); return x => !!x.village && S.has(key(x.village)); };
 /** Inside one group the box says so and wears its colour. */
-const dress = () => { const h = $('.fhead'); h.classList.toggle('ckh', !!F.cat); h.style.cssText = F.cat ? A.skin(F.cat) : ''; $('#fq').placeholder = A.searchIn(F.cat) || F.title; };
+const dress = () => { const h = $('.fhead'); h.classList.toggle('ckh', !!F.cat); h.style.cssText = F.cat ? A.skin(F.cat) : ''; $('#fq').placeholder = A.searchIn(F.cat) || F.title; $('#fFil').classList.toggle('on', !!F.cat); };
 function draw() {
-  dress(); const el = $('#fbody'), q = F.q.trim(); F.res = []; if (!q && !F.cat && !F.only) { el.innerHTML = start(); return; }
+  dress(); tickBar(); const el = $('#fbody'), q = F.q.trim(); F.res = []; F.tAll = Core.filterTemples(d().temples, { q }); if (!q && !F.cat && !F.only && F.multi !== 't') { el.innerHTML = start(); return; }
   if (/^(geo:|https?:\/\/)/i.test(q) || /^-?\d{1,2}\.\d+\s*[, ]\s*-?\d{1,3}\.\d+$/.test(q)) { el.innerHTML = `<button class="btn primary big wide" data-act="fdLink">${tx('Open this place', 'இந்த இடத்தைத் திற')}</button>`; return; } // a Google Maps link or a pair of coordinates pasted here
   const D = d(), nq = Core.norm(q), sq = Core.sounds(q).trim(), kd = Places.kindOf(q), sv = D.places.filter(p => Core.norm(p.name).includes(nq) || (sq.length > 2 && Core.sounds(p.name).includes(' ' + sq)) || (kd && A.spotKind(p.kind)[3] === kd)).map(ofSaved);
-  const tAll = Core.filterTemples(D.temples, { q }), bar = tAll.length ? A.catChips(F.cat, 'fdCat', tAll) : ''; let tm = F.cat ? tAll.filter(x => Core.inCat(x, F.cat)) : tAll; if (A.me) tm = tm.map(x => [x.lat == null ? 1e9 : kmOf(x), x]).sort((a, b) => a[0] - b[0]).map(z => z[1]);
+  const tAll = F.tAll, bar = F.cat ? `<div class="fgrp"><b>${esc(L(F.cat === 'mine' ? 'allMine' : 'c_' + F.cat))} · ${tAll.filter(x => Core.inCat(x, F.cat)).length}</b><button class="btn sm" data-act="fdCat" data-k="">${ic('x')} ${tx('All groups', 'எல்லா வகையும்')}</button></div>` : ''; let tm = F.cat ? tAll.filter(x => Core.inCat(x, F.cat)) : tAll; if (A.me) tm = tm.map(x => [x.lat == null ? 1e9 : kmOf(x), x]).sort((a, b) => a[0] - b[0]).map(z => z[1]);
+  if (F.multi === 't') { el.innerHTML = bar + ticks([...tm].sort((a, b) => (a.lat == null) - (b.lat == null))); return; } // without GPS too: the ones he can be guided to come first
   if (F.only) { if (F.at && !F.near && Places.size) F.near = hereabouts(F.at); const G = [[], [], []], n = F.more ? 400 : 40; tm.forEach(x => G[x.lat != null ? 2 : F.near && F.near(x) ? 0 : 1].push(x));
     el.innerHTML = bar + [tx('In this village, no location yet', 'இந்த ஊரில், இன்னும் இடம் இல்லாதவை'), tx('No location yet', 'இன்னும் இடம் இல்லாதவை'), tx('Already on the map', 'ஏற்கெனவே வரைபடத்தில் உள்ளவை')].map((h, i) => G[i].length ? head(h, ` (${G[i].length})`) + G[i].slice(0, n).map(x => rowH(ofTemple(x))).join('') + (G[i].length > n ? `<button class="lnk" data-act="fdMore">${tx(`All ${G[i].length}`, `எல்லா ${G[i].length} கோயில்களும்`)} ›</button>` : '') : '').join('') + (tm.length ? '' : `<p class="mute fmsg">${tx('No temple with this name.', 'இந்தப் பெயரில் கோயில் இல்லை.')}</p>`); return; }
   if (F.cat) { const n = F.more ? 400 : 40; el.innerHTML = bar + (tm.slice(0, n).map(x => rowH(ofTemple(x))).join('') || `<p class="mute fmsg">${tx('None with these words in this group.', 'இந்த வகையில் இந்தப் பெயரில் கோயில் இல்லை.')}</p>`) + (tm.length > n ? `<button class="btn big wide" data-act="fdMore">${tx(`All ${tm.length}`, `எல்லா ${tm.length} கோயில்களும்`)}</button>` : '') + (q ? `<button class="btn big wide" data-act="fdCat" data-k="">🔍 ${tx('Search everywhere', 'எல்லாவற்றிலும் தேடு')}</button>` : ''); return; } // one group of temples, nearest first; typing narrows it
   const pr = Places.search(q, A.me || { lat: 11.0266, lng: 77.1254 }, 14).map(ofPlace), on = F.on && F.on.q === q ? F.on : null, seen = [...pr], web = on ? on.list.filter(r => !seen.some(z => Core.haversine(z.lat, z.lng, r.lat, r.lng) < 200 && Core.sounds(z.label).slice(0, 4) === Core.sounds(r.label).slice(0, 4))) : [];
-  const nT = F.more ? 40 : 5, tH = tm.length ? head(Le('temples1')) + (tm.length > 1 ? bar : '') + tm.slice(0, nT).map(x => rowH(ofTemple(x))).join('') + (tm.length > nT ? `<button class="lnk" data-act="fdMore">${tx(`All ${tm.length} temples`, `எல்லா ${tm.length} கோயில்களும்`)} ›</button>` : '') : '';
+  const nT = F.more ? 40 : 5, tH = tm.length ? head(Le('temples1')) + tm.slice(0, nT).map(x => rowH(ofTemple(x))).join('') + (tm.length > nT ? `<button class="lnk" data-act="fdMore">${tx(`All ${tm.length} temples`, `எல்லா ${tm.length} கோயில்களும்`)} ›</button>` : '') : '';
   const pH = pr.length || web.length ? head(tm.length ? Le('others') : '') + pr.map(rowH).join('') + web.map(rowH).join('') : '', first = pr[0] && (Places.kindOf(q.split(' ').pop()) || (pr[0].kind === 'v' && Core.sounds(pr[0].label) === Core.sounds(q)));
   el.innerHTML = sv.map(rowH).join('') + (first ? pH + tH : tH + pH) + (on && on.busy ? `<p class="mute fmsg">${tx('Searching online…', 'இணையத்தில் தேடுகிறது…')}</p>` : '') + (on && on.err ? `<p class="mute fmsg">${esc(on.err)}</p>` : '')
     + (!on && F.q.trim().length > 2 ? `<button class="fr" data-act="fdWeb"><i class="fi">🌐</i><span class="ft"><b>${tx('Search more on the internet', 'இணையத்தில் மேலும் தேடு')}</b></span></button>` : '')
@@ -80,7 +100,8 @@ async function speak() { try { toast(tx('Speak now…', 'இப்போது �
 // ---------- choosing ----------
 const remember = it => { const r = it.id ? { id: it.id } : { lat: it.lat, lng: it.lng, label: it.label, sub: it.sub, icon: it.icon }, same = z => it.id ? z.id === it.id : z.label === it.label && z.lat === it.lat; A.S.recent = [r, ...(A.S.recent || []).filter(z => !same(z))].slice(0, 12); A.saveS(); };
 function chosen(it) {
-  if (it.lat == null && !F.only) { if (F.cb) return toast(tx('This temple has no map location yet.', 'இந்தக் கோயிலுக்கு இன்னும் வரைபட இடம் இல்லை.')); A.findClose(); return A.showTemple(it.id); }
+  if (it.lat == null && !F.only) { A.info(it.id, 'find'); return toast(tx('This temple has no map location yet.', 'இந்தக் கோயிலுக்கு இன்னும் வரைபட இடம் இல்லை.')); }
+  if (F.multi) { const n = nth(it); if (n) F.order.splice(n - 1, 1); else F.order.push(it.id ? { id: it.id, lat: it.lat, lng: it.lng, label: it.label } : { lat: it.lat, lng: it.lng, label: it.label }); const y = $('#fbody').scrollTop; draw(); $('#fbody').scrollTop = y; return; }
   if (!it.saved && !it.here) remember(it); const cb = F.cb; A.findClose(); const s = it.id ? { id: it.id, lat: it.lat, lng: it.lng, label: it.label } : { lat: it.lat, lng: it.lng, label: it.label, ...(it.here ? { here: true } : {}) };
   if (cb) return cb(s); if (!it.id || !Core.inCat(T(it.id), A.F.ck)) A.setF({}); A.go('map'); A.fly(it, 16); A.peek(it);
 }
@@ -90,26 +111,36 @@ const setSpot = (kind, then) => A.find({ title: kind === 'home' ? tx('Where is y
 A.setSpot = setSpot;
 Object.assign(ACT, {
   find: () => A.find({ cat: A.view === 'map' ? A.F.ck || (A.F.mine ? 'mine' : '') : '' }), findMic: () => { if ($('#find').hidden) A.find({ speak: 1 }); else speak(); }, findBack: () => { if (!A.findUp()) A.findClose(); }, listMic: async () => { try { const s = await A.listen(A.S.lang); if (s) { A.F.q = s; A.render(); } } catch (e) { toast(L('speak')); } },
-  fdPick: e => chosen(F.res[+e.dataset.i]), fdMore: () => { F.more = true; draw(); }, fdCat: e => { F.cat = e.dataset.k; F.more = false; draw(); $('#fbody').scrollTop = 0; $('#fq').blur(); }, fdWeb: () => web(F.q.trim(), 1), fdKind: e => { F.q = $('#fq').value = kname(e.dataset.k); $('#fq').blur(); places().then(draw); },
+  fdPick: e => chosen(F.res[+e.dataset.i]), fdMore: () => { F.more = true; draw(); }, fdDone: () => { const cb = F.cb, L = F.order; L.forEach(z => { if (!(F.o.sel || []).some(s => sameP(s, z))) remember(z); }); A.findClose(); cb(L); },
+  fdTake: e => { const x = T(e.dataset.id); chosen(ofTemple(x)); },
+  fdFilter: () => A.sheet(`<div class="row sp shead"><h2>${tx('Which temples?', 'எந்தக் கோயில்கள்?')}</h2><button class="btn sm" data-act="closeSheet" aria-label="${Le('close')}">${ic('x')}</button></div>${A.catList(F.tAll, k => `data-act="fdCat" data-k="${k}"`, F.cat)}<button class="catb" style="border-left-color:var(--line)" data-act="fdCat" data-k="">${ic('list')}<span>${F.multi === 't' || F.only ? tx('All temples', 'எல்லாக் கோயில்களும்') : tx('All temples and places', 'எல்லாக் கோயில்களும் இடங்களும்')}</span></button>`),
+  fdCat: e => { if ($('#sheet').classList.contains('over')) A.closeSheet(); F.cat = e.dataset.k; F.more = false; draw(); $('#fbody').scrollTop = 0; $('#fq').blur(); }, fdWeb: () => web(F.q.trim(), 1), fdKind: e => { F.q = $('#fq').value = kname(e.dataset.k); $('#fq').blur(); places().then(draw); },
   fdHere: async () => { try { toast(tx('Finding your location…', 'உங்கள் இடம் கண்டறியப்படுகிறது…')); const p = await A.getPos(15000); chosen({ lat: p.lat, lng: p.lng, label: L('hereNow'), here: true }); } catch (x) { toast(x.message); } },
-  fdMap: () => { const cb = F.cb; A.findClose(); A.startPlace(null, c => { const v = Places.size ? Places.village(c) : null; cb({ ...c, label: L('dropped') + (v ? ' (' + (ta() && v.ta ? v.ta : v.name) + ')' : '') }); }, tx('Move the map until the pin is on the place', 'குறி இடத்தின் மேல் வரும்படி வரைபடத்தை நகர்த்தவும்')); },
-  fdSpot: e => chosen(ofSaved(d().places.find(p => p.kind === e.dataset.k))), fdSetSpot: e => { const o = { ...F }; setSpot(e.dataset.k, () => { if (o.cb) A.find({ title: o.title, cb: o.cb, here: o.here }); }); },
-  fdLink: async () => { const q = F.q.trim(), cb = F.cb; if (!cb) { A.findClose(); return A.openShared(q); } let p = Core.parseShared(q); if (p.lat == null && p.url && A.resolveLink) p = Core.parseShared(await A.resolveLink(p.url).catch(() => '')); if (p.lat == null) return toast(tx('Could not read a place from this link.', 'இந்த இணைப்பிலிருந்து இடத்தைப் படிக்க முடியவில்லை.')); A.findClose(); cb({ lat: p.lat, lng: p.lng, label: p.name || L('dropped') }); },
+  fdMap: () => { const g = F.cb, sel = F.order, cb = F.multi ? z => g([...sel, z]) : g; A.findClose(); A.startPlace(null, c => { const v = Places.size ? Places.village(c) : null; cb({ ...c, label: L('dropped') + (v ? ' (' + (ta() && v.ta ? v.ta : v.name) + ')' : '') }); }, tx('Move the map until the pin is on the place', 'குறி இடத்தின் மேல் வரும்படி வரைபடத்தை நகர்த்தவும்')); },
+  fdSpot: e => chosen(ofSaved(d().places.find(p => p.kind === e.dataset.k))), fdSetSpot: e => { const o = F.o, sel = F.order; setSpot(e.dataset.k, () => { if (o.cb) A.find({ ...o, q: '', ...(o.multi ? { sel } : {}) }); }); },
+  fdLink: async () => { const q = F.q.trim(), g = F.cb, sel = F.order, cb = g && F.multi ? z => g([...sel, z]) : g; if (!cb) { A.findClose(); return A.openShared(q); } let p = Core.parseShared(q); if (p.lat == null && p.url && A.resolveLink) p = Core.parseShared(await A.resolveLink(p.url).catch(() => '')); if (p.lat == null) return toast(tx('Could not read a place from this link.', 'இந்த இணைப்பிலிருந்து இடத்தைப் படிக்க முடியவில்லை.')); A.findClose(); cb({ lat: p.lat, lng: p.lng, label: p.name || L('dropped') }); },
 });
 
 // ---------- the round action buttons of a temple or place ----------
 let PK = null, pinM = null; // the place whose card is open, its red pin
 const act = (a, icon, label, data = '', cls = '') => `<button class="ab ${cls}" data-act="${a}" ${data}><i>${ic(icon, icon === 'go' ? 'fill' : '')}</i><span>${esc(label)}</span></button>`;
 const big = (a, icon, label, data = '', cls = '') => `<button class="btn big ${cls}" data-act="${a}" ${data}>${ic(icon, icon === 'go' ? 'fill' : '')} ${esc(label)}</button>`;
-A.acts = x => { // x: a temple record
-  PK = x.lat != null ? { id: x.id, lat: x.lat, lng: x.lng, label: nm(x) } : { id: x.id, label: nm(x) }; const c = (x.contacts || []).filter(z => z.active !== false && String(z.phone || z.alt || '').replace(/\D/g, '')), id = `data-id="${x.id}"`;
-  return `<div class="acts2">${x.lat != null ? big('pkGo', 'go', L('go'), id, 'primary') + big('pkAdd', 'plus', L('addTrip'), id) : big('setLoc', 'pin', L('setLoc'), id, 'primary')}</div><div class="acts">${c.length ? act('callT', 'call', L('call'), id) : ''}${act('inspT', 'check', L('inspect'), id)}${x.lat != null ? act('pkShare', 'share', L('shareP'), id) : ''}</div>`;
+A.acts = (x, only) => { // x: a temple record. only: without Go and Add (while he is choosing for something else)
+  const c = (x.contacts || []).filter(z => z.active !== false && String(z.phone || z.alt || '').replace(/\D/g, '')), id = `data-id="${x.id}"`;
+  return `${only && x.lat != null ? '' : `<div class="acts2">${x.lat != null ? big('pkGo', 'go', L('go'), id, 'primary') + big('pkAdd', 'plus', L('addTrip'), id) : big('setLoc', 'pin', L('setLoc'), id, 'primary')}</div>`}<div class="acts">${c.length ? act('callT', 'call', L('call'), id) : ''}${x.lat != null ? act('planT', 'plan', L('plan'), id) : ''}${act('inspT', 'check', L('inspect'), id)}${x.lat != null ? act('pkShare', 'share', L('shareP'), id) : ''}</div>`;
 };
+/** What each screen adds to the card: CTX[name](temple, n) → { top, only }. top: its own lines and buttons, above the usual ones. */
+const CTX = A.CTX; Object.assign(CTX, {
+  find: x => { const n = F.multi && nth({ id: x.id }); return { only: !!F.cb, top: x.lat == null && !F.only ? '' : `<button class="btn ${F.cb ? 'primary ' : ''}big wide" data-act="fdTake" data-id="${x.id}">${F.cb ? `${ic(n ? 'x' : 'check')} ${n ? tx('Take it off the list', 'பட்டியலிலிருந்து எடு') : tx('Choose this one', 'இதைத் தேர்ந்தெடு')}` : `${ic('map')} ${tx('Show on the map', 'வரைபடத்தில் காட்டு')}`}</button>` }; },
+});
+const card = (x, z = {}) => `${A.head(x)}${z.top || ''}${A.acts(x, z.only)}${A.photo ? A.photo(x) : ''}${A.factsBrief ? A.factsBrief(x) : ''}<button class="btn big wide full" data-act="full" data-id="${x.id}">${ic('info')} ${tx('Full details', 'முழு விவரம்')}</button>`;
+/** The small card, over whatever is on the screen. Closing it leaves that screen as it was. */
+A.info = (id, c, n) => { const x = T(id), P = $('#info .panel'); if (!x) return; P.style.cssText = A.skin(Core.colorKey(x)); $('#infoBody').innerHTML = card(x, c && CTX[c] ? CTX[c](x, n) : {}); $('#info').hidden = false; $('#toast').classList.remove('on', 'act'); P.scrollTop = 0; A.thumbs($('#infoBody')); };
 /** The small card over the map: a temple, a found place, or a spot he pressed on. */
 A.peek = p => {
   const x = p.id && T(p.id); if (pinM) { pinM.remove(); pinM = null; }
   const mark = q => A.whenMap(m => { if (PK && PK.lat === q.lat && !pinM && $('#sheet').classList.contains('peek')) pinM = new maplibregl.Marker({ color: '#d32f2f' }).setLngLat([q.lng, q.lat]).addTo(m); }); // the chosen one stands out
-  if (x) { A.sheet(`${A.head(x)}${A.acts(x)}${A.factsBrief ? A.factsBrief(x) : ''}<button class="btn big wide" data-act="open" data-id="${x.id}">${ic('info')} ${tx('Full details', 'முழு விவரம்')}</button>`, true, Core.colorKey(x)); if (x.lat != null) mark(x); return; }
+  if (x) { PK = { id: x.id, lat: x.lat, lng: x.lng, label: nm(x) }; A.sheet(card(x), true, Core.colorKey(x)); A.thumbs($('#sheetBody')); if (x.lat != null) mark(x); return; }
   const v = Places.size ? Places.village(p) : null, vn = v ? (ta() && v.ta ? v.ta : v.name) : ''; PK = { lat: p.lat, lng: p.lng, label: p.label || L('dropped') + (vn ? ' (' + vn + ')' : ''), sub: p.sub, name: p.label || '' };
   if (!Places.size) places().then(() => { if (PK && PK.lat === p.lat && $('#sheet').classList.contains('peek')) A.peek(p); });
   mark(p);
@@ -170,5 +201,5 @@ Object.assign(ACT, {
   spEdit: e => { A.closeSheet(); A.sub('places'); ACT.plEdit({ dataset: { p: e.dataset.p } }); },
 });
 const prev = A.afterStart; A.afterStart = () => { if (prev) prev(); setTimeout(() => (window.requestIdleCallback || setTimeout)(places), 5000); };
-A.places = places; A.findRes = i => F.res[i] && F.res[i].id; A.findPick = id => chosen(ofTemple(T(id))); // for the tests
+A.places = places; A.findOrder = () => F.order; A.findRes = i => F.res[i] && F.res[i].id; A.findPick = id => chosen(ofTemple(T(id))); // for the tests
 })();

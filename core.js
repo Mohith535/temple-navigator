@@ -207,10 +207,10 @@ function parseRegistry(sheets) {
   const skipped = new Set();
   const upsert = (key, f, src) => {
     let r = recs.get(key);
-    if (!r) { r = { key, itms: '', tmId: '', nameTa: '', address: '', villageGuess: '', taluk: '', district: '', village: '', officer: '', contactText: '', tags: [], direct: false, sources: [] }; recs.set(key, r); }
+    if (!r) { r = { key, itms: '', tmId: '', nameTa: '', address: '', villageGuess: '', taluk: '', district: '', village: '', officer: '', cls: '', sheetNote: '', contactText: '', tags: [], direct: false, sources: [] }; recs.set(key, r); }
     if (f.itms) r.itms = f.itms; if (f.tmId) r.tmId = f.tmId;
     if (f.name) { if (!r.nameTa) Object.assign(r, { nameTa: f.name, address: f.address, villageGuess: f.villageGuess, taluk: r.taluk || f.taluk, district: r.district || f.district }); else if (norm(f.name) !== norm(r.nameTa)) (r.aliases = r.aliases || []).push(f.name); }
-    for (const k of ['village', 'officer', 'taluk', 'district']) if (f[k] && !r[k]) r[k] = f[k];
+    for (const k of ['village', 'officer', 'taluk', 'district', 'cls', 'sheetNote']) if (f[k] && !r[k]) r[k] = f[k];
     if (f.contact && !r.contactText.includes(f.contact)) r.contactText = squash((r.contactText + ' ' + f.contact));
     for (const t of f.tags || []) if (!r.tags.includes(t)) r.tags.push(t);
     if (f.direct) r.direct = true;
@@ -227,11 +227,11 @@ function parseRegistry(sheets) {
       if (c === k.hdr) continue;
       const idv = c[k.id];
       if (k.kind === 'tm' ? !isTm(idv) : !isItms(idv)) continue;
-      const src = { sheet: sh.name, row: r }; n++;
+      const src = { sheet: sh.name, row: r }; n++; if (/^\d{1,4}$/.test(c[0] || '')) src.no = +c[0]; // the sheet's own serial number, to compare with Excel
       if (k.kind === 'list') {
         const nm = splitName(c[col(/பெயர்/)]);
         const tags = [/பரம்பரை/.test(title) ? 'hereditary' : /நிர்வாகத்திட்டம்|நிர்வாகம்/.test(title) ? 'administration-scheme' : 'listed'];
-        upsert('itms:' + idv, { itms: idv, ...nm, officer: c[col(/பொறுப்பு/)], contact: c[col(/தொலைபேசி/)], tags }, src);
+        upsert('itms:' + idv, { itms: idv, ...nm, officer: c[col(/பொறுப்பு/)], cls: squash(c[col(/^வகை/)]), contact: c[col(/தொலைபேசி/)], tags }, src); // வகைபாடு: the section of the Act, 46(1) / 49(1)
       } else if (k.kind === 'tm') {
         const nm = splitName(c[col(/திருக்கோயில் பெயர்/)]);
         const code = c[4], tags = [/பட்டியலில் சாராத/.test(title) ? 'not-in-list' : 'non-listed'];
@@ -251,7 +251,8 @@ function parseRegistry(sheets) {
         const nm = splitName(c[col(/திருக்கோ/)]);
         const note = c[k.id + 2] || '', tags = ['village-list']; // the INSPECTOR column sometimes names the scheme
         if (/\bokp\b/i.test(note)) tags.push('okp'); if (/நிர்வாகத்திட்டம்/.test(note)) tags.push('administration-scheme'); if (/பரம்பரை/.test(note)) tags.push('hereditary');
-        upsert('itms:' + idv, { itms: idv, ...nm, village, contact: c[k.id + 3], direct: true, tags }, src);
+        const more = note.replace(/okp|நிர்வாகத்திட்டம்|பரம்பரை/gi, '').replace(/[\s.,()-]+/g, ''); // he also wrote other things there: kept as a note
+        upsert('itms:' + idv, { itms: idv, ...nm, village, sheetNote: more ? squash(note) : '', contact: c[k.id + 3], direct: true, tags }, src);
       }
     }
     stats.sheets.push({ name: sh.name, kind: k.kind, rows: n });
@@ -261,7 +262,7 @@ function parseRegistry(sheets) {
   for (const r of [...recs.values()]) {
     const m = r.tmId && !r.itms && /^TM0*(\d+)$/i.exec(r.tmId), o = m && byNum.get(String(+m[1])); if (!o) continue;
     const [s0, ...more] = r.sources;
-    upsert(o.key, { tmId: r.tmId, name: r.nameTa, address: r.address, villageGuess: r.villageGuess, village: r.village, officer: r.officer, taluk: r.taluk, district: r.district, contact: r.contactText, tags: r.tags, direct: r.direct }, s0);
+    upsert(o.key, { tmId: r.tmId, name: r.nameTa, address: r.address, villageGuess: r.villageGuess, village: r.village, officer: r.officer, taluk: r.taluk, district: r.district, cls: r.cls, sheetNote: r.sheetNote, contact: r.contactText, tags: r.tags, direct: r.direct }, s0);
     o.sources.push(...more); for (const x of r.aliases || []) if (!(o.aliases || []).includes(x)) (o.aliases = o.aliases || []).push(x);
     recs.delete(r.key); stats.joined = (stats.joined || 0) + 1;
   }
@@ -457,9 +458,23 @@ const nextTemp = d => 'TEMP-' + String(++d.seq.temp).padStart(3, '0');
 const blank = (d, o) => Object.assign({
   id: nextId(d), tempId: '', itms: '', tmId: '', nameTa: '', nameEn: '', aliases: [], village: '', taluk: '', district: '', address: '',
   lat: null, lng: null, tags: [], lists: [], direct: false, special: false, priority: 'normal',
-  locVerified: false, nameVerified: false, archived: false, notes: '', contactText: '', officer: '', sources: [], demo: !!d.demo,
+  locVerified: false, nameVerified: false, archived: false, notes: '', contactText: '', officer: '', cls: '', sheetNote: '', sources: [], demo: !!d.demo,
   insp: { freqDays: null, cycle: '', durMin: null, lastVisit: '' }, fields: {}, contacts: [], festivals: [], sec: null, wish: false,
 }, o);
+
+/** Where in the spreadsheet a temple stands. The same row is kept once, however often the file is imported. */
+function addSources(t, L) { for (const s of L) { const o = t.sources.find(z => z.sheet === s.sheet && z.row === s.row); if (!o) t.sources.push({ type: 'registry', ...s }); else if (s.no && !o.no) o.no = s.no; } }
+/** A corrected list inside a new APK, on a phone that already has data: only what the older list did not have (வகைபாடு, the sheet's remarks,
+ *  serial numbers) is added to the same temples. Nothing he typed, moved or deleted is touched. Returns how many temples gained something. */
+function fillFrom(d, temples) {
+  const idx = new Map(); for (const t of d.temples) { if (t.itms) idx.set('i' + +t.itms, t); if (t.tmId) idx.set('i' + +t.tmId.replace(/^TM0*/i, ''), t); } let n = 0;
+  for (const s of temples) {
+    const t = s.itms ? idx.get('i' + +s.itms) : s.tmId ? idx.get('i' + +s.tmId.replace(/^TM0*/i, '')) : null; if (!t) continue; let ch = false;
+    for (const k of ['cls', 'sheetNote']) if (!t[k] && s[k]) { t[k] = s[k]; ch = true; }
+    addSources(t, s.sources.filter(z => z.type === 'registry' && z.row)); if (ch) n++;
+  }
+  return n;
+}
 
 /** Merge parsed registry rows into the dataset. Only fills EMPTY fields on existing temples, so edits and verified data are never overwritten. */
 function mergeRegistry(d, records) {
@@ -467,15 +482,14 @@ function mergeRegistry(d, records) {
   const idx = new Map(); for (const t of d.temples) { if (t.itms) idx.set('itms:' + t.itms, t); if (t.tmId) idx.set('tm:' + t.tmId, t); }
   for (const r of records) {
     let t = idx.get(r.key);
-    if (!t) { t = blank(d, { itms: r.itms, tmId: r.tmId, nameTa: r.nameTa, address: r.address, taluk: r.taluk, district: r.district, village: r.village || r.villageGuess, aliases: r.aliases || [], officer: r.officer, contactText: r.contactText, tags: r.tags.slice(), direct: r.direct, sources: r.sources.map(s => ({ type: 'registry', ...s })) });
+    if (!t) { t = blank(d, { itms: r.itms, tmId: r.tmId, nameTa: r.nameTa, address: r.address, taluk: r.taluk, district: r.district, village: r.village || r.villageGuess, aliases: r.aliases || [], officer: r.officer, cls: r.cls || '', sheetNote: r.sheetNote || '', contactText: r.contactText, tags: r.tags.slice(), direct: r.direct, sources: r.sources.map(s => ({ type: 'registry', ...s })) });
       if (!r.village && r.villageGuess) t.villageGuessed = true; d.temples.push(t); idx.set(r.key, t); added++; continue; }
     let ch = false;
-    for (const k of ['itms', 'tmId', 'nameTa', 'address', 'officer', 'contactText', 'taluk', 'district']) if (!t[k] && r[k]) { t[k] = r[k]; ch = true; }
+    for (const k of ['itms', 'tmId', 'nameTa', 'address', 'officer', 'cls', 'sheetNote', 'contactText', 'taluk', 'district']) if (!t[k] && r[k]) { t[k] = r[k]; ch = true; }
     if (!t.village && (r.village || r.villageGuess)) { t.village = r.village || r.villageGuess; t.villageGuessed = !r.village; ch = true; }
     for (const g of r.tags) if (!t.tags.includes(g)) { t.tags.push(g); ch = true; }
     if (r.direct && !t.direct) { t.direct = true; ch = true; }
-    t.sources.push(...r.sources.map(s => ({ type: 'registry', ...s })));
-    if (ch) updated++;
+    addSources(t, r.sources); if (ch) updated++;
   }
   const joined = joinTwins(d); sheetContacts(d); tidyTaluks(d.temples); const linked = linkPins(d);
   return { added, updated, linked, joined };
@@ -632,7 +646,7 @@ const cKey = c => String(c.phone || '').replace(/\D/g, '') || norm(c.name) + '|'
 function absorb(d, r, p) {
   if (r.lat == null && p.lat != null) Object.assign(r, { lat: p.lat, lng: p.lng, locVerified: !!p.locVerified, adminAt: p.adminAt || '' });
   for (const k of ADMIN) if (!r[k] && p[k]) { r[k] = p[k]; if ((p.fromMap || []).includes(k)) r.fromMap = [...new Set([...(r.fromMap || []), k])]; if (k === 'village' && p.villageGuessed) r.villageGuessed = true; } // the sheet's own values win
-  for (const k of ['itms', 'tmId', 'address', 'officer']) if (!r[k] && p[k]) r[k] = p[k];
+  for (const k of ['itms', 'tmId', 'address', 'officer', 'cls', 'sheetNote']) if (!r[k] && p[k]) r[k] = p[k];
   if (p.contactText && !(r.contactText || '').includes(p.contactText)) r.contactText = squash((r.contactText || '') + ' ' + p.contactText);
   for (const n of [p.nameTa, p.nameEn, ...(p.aliases || [])]) if (n && norm(n) !== norm(r.nameTa) && !r.aliases.includes(n)) r.aliases.push(n);
   for (const l of p.lists || []) if (!r.lists.includes(l)) r.lists.push(l);
@@ -643,7 +657,7 @@ function absorb(d, r, p) {
   r.festivals.push(...(p.festivals || []));
   for (const k of Object.keys(p.fields || {})) if (r.fields[k] == null || r.fields[k] === '') r.fields[k] = p.fields[k];
   for (const k of DETAILS) if (p[k] && !r[k]) r[k] = p[k];
-  if (p.sec && !r.sec) r.sec = p.sec; // the PIN-locked records (gold, silver, bank)
+  if (p.sec && !r.sec) r.sec = p.sec; // gold, silver, bank
   if (!r.insp.freqDays && p.insp && p.insp.freqDays) r.insp = p.insp;
   invalidate(r);
   d.temples.splice(d.temples.indexOf(p), 1); d.merged.push({ pin: p, into: r.id, at: new Date().toISOString() });
@@ -661,7 +675,7 @@ function joinTwins(d) {
   }
   return n;
 }
-const DETAILS = ['kumba', 'idols', 'land', 'cat']; // typed in the Details tab / temple card; valuables live in the PIN vault (t.sec)
+const DETAILS = ['kumba', 'idols', 'land', 'cat']; // typed in the Details tab / temple card; valuables, assets and bank are in t.sec
 
 // ---------- village / taluk / district from the map position ----------
 const ADMIN = ['village', 'taluk', 'district'];
@@ -706,7 +720,7 @@ function completeness(t) { return Math.round(100 * CHECKS.filter(([, f]) => f(t)
 const missing = t => CHECKS.filter(([, f]) => !f(t)).map(([k]) => k);
 
 root.Core = { norm, stripStop, hasTamil, sound, sounds, dice, haversine, validLL, maskDigits, unzip, readXlsx, parseRegistry, parseAddress, parseKml, pinsFromCsv, pinsFromJson, parseUpload,
-  newData, ensure, uid, nextId, nextTemp, blank, mergeRegistry, planPins, applyPins, suggest, mergePin, filterTemples, invalidate, uniq, completeness, missing, label, DUP_M, CHECK_TAG, ADMIN, adminKey, needsAdmin, applyAdmin, clearMapAdmin,
+  newData, ensure, uid, nextId, nextTemp, blank, mergeRegistry, fillFrom, planPins, applyPins, suggest, mergePin, filterTemples, invalidate, uniq, completeness, missing, label, DUP_M, CHECK_TAG, ADMIN, adminKey, needsAdmin, applyAdmin, clearMapAdmin,
   parseCsv, fold, tidyTaluks, parseContacts, ROLES, catFrom, catOf, colorKey, inCat, COLORS, linkPins, planArchive, applyArchive, pinsFromRows, DETAILS, matchScore, matchQueue, joinTwins, parseShared };
 if (typeof module !== 'undefined') module.exports = root.Core;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,7 +2,7 @@
    - who looks after it and its scheme (sets the map colour), editable in the temple card
    - contacts (priest, administrator, hereditary trustee, EO, any label) with Call and WhatsApp buttons
    - Details tab: kumbabishekam (last / next = +12 years), important festivals (names remembered and suggested), idols, land,
-     gold / silver / diamond (kept in the PIN vault)
+     gold / silver / diamond
    - a new map pin: new temple / a list temple without a location / an existing temple
    - pending temples panel, map-pin ↔ sheet-temple matching, reminders, app update. */
 (function () {
@@ -32,7 +32,7 @@ Object.assign(A.TXT.en, {
   noFest: 'No festivals added yet.', addFest: 'Add festival', fNoDate: 'add this year’s date', fNeed: 'Enter the festival name.', fDel: 'Remove this festival?',
   idols: 'Idols', stone: 'Stone idols', metal: 'Metal idols', land: 'Temple land', acres: 'Acres', cents: 'Cents', landHint: '100 cents = 1 acre', centsMax: 'Cents must be below 100 (100 cents = 1 acre).',
   valuables: 'Gold, silver, diamond', gold: 'Gold (grams)', silver: 'Silver (grams)', diamond: 'Diamond (carat)', otherStones: 'Other stones', stoneName: 'Stone (e.g. Emerald)', stoneWt: 'Weight (e.g. 2 carat)', addStone: 'Add a stone',
-  vaultNote: 'Kept locked with your PIN.', notEntered: 'Not entered yet', mustNum: 'Enter numbers only (0 or more).', updatedOn: 'updated {d}', passed: 'date has passed', inDays: 'in {n} days', todayW: 'today', tomorrow: 'tomorrow',
+  notEntered: 'Not entered yet', mustNum: 'Enter numbers only (0 or more).', updatedOn: 'updated {d}', passed: 'date has passed', inDays: 'in {n} days', todayW: 'today', tomorrow: 'tomorrow',
   upcoming: 'Coming up', pinNewS: 'Not in any list yet', pinList: 'A list temple without a location', pinListS: '{n} temples are waiting for a location (pending temples first)',
   pinOld: 'An existing temple', pinOldS: 'Nearest first — move its pin here or update its details', moveHere: 'Move its pin here', openDet: 'Open its details', chooseTemple: 'Which temple?', kmAway: '{n} km from this spot', moveVerQ: 'This temple’s location was checked on site. Move it anyway?',
   pending: 'Pending temples', pendingS: '{n} temples from the pending list — tap one to add its details', m_kumba: 'kumbabishekam date', m_fest: 'festivals', allDoneP: 'all details added',
@@ -61,7 +61,7 @@ Object.assign(A.TXT.ta, {
   noFest: 'இன்னும் திருவிழாக்கள் சேர்க்கப்படவில்லை.', addFest: 'திருவிழா சேர்', fNoDate: 'இந்த ஆண்டின் தேதியைச் சேர்க்கவும்', fNeed: 'திருவிழாப் பெயரை உள்ளிடவும்.', fDel: 'இந்தத் திருவிழாவை நீக்கவா?',
   idols: 'சிலைகள்', stone: 'கற்சிலைகள்', metal: 'உலோகச் சிலைகள்', land: 'கோயில் நிலம்', acres: 'ஏக்கர்', cents: 'சென்ட்', landHint: '100 சென்ட் = 1 ஏக்கர்', centsMax: 'சென்ட் 100-க்குக் குறைவாக இருக்க வேண்டும் (100 சென்ட் = 1 ஏக்கர்).',
   valuables: 'தங்கம், வெள்ளி, வைரம்', gold: 'தங்கம் (கிராம்)', silver: 'வெள்ளி (கிராம்)', diamond: 'வைரம் (காரட்)', otherStones: 'மற்ற கற்கள்', stoneName: 'கல் (எ.கா. மரகதம்)', stoneWt: 'எடை (எ.கா. 2 காரட்)', addStone: 'கல் சேர்',
-  vaultNote: 'உங்கள் PIN மூலம் பூட்டி வைக்கப்பட்டுள்ளது.', notEntered: 'இன்னும் உள்ளிடப்படவில்லை', mustNum: 'எண்களை மட்டும் உள்ளிடவும் (0 அல்லது அதற்கு மேல்).', updatedOn: '{d} புதுப்பிக்கப்பட்டது', passed: 'தேதி கடந்துவிட்டது', inDays: '{n} நாளில்', todayW: 'இன்று', tomorrow: 'நாளை',
+  notEntered: 'இன்னும் உள்ளிடப்படவில்லை', mustNum: 'எண்களை மட்டும் உள்ளிடவும் (0 அல்லது அதற்கு மேல்).', updatedOn: '{d} புதுப்பிக்கப்பட்டது', passed: 'தேதி கடந்துவிட்டது', inDays: '{n} நாளில்', todayW: 'இன்று', tomorrow: 'நாளை',
   upcoming: 'வரவிருப்பவை', pinNewS: 'எந்தப் பட்டியலிலும் இல்லாதது', pinList: 'இடம் இல்லாத பட்டியல் கோயில்', pinListS: '{n} கோயில்கள் இடத்திற்காகக் காத்திருக்கின்றன (நிலுவைக் கோயில்கள் முதலில்)',
   pinOld: 'ஏற்கனவே உள்ள கோயில்', pinOldS: 'அருகிலுள்ளவை முதலில் — இடத்தை இங்கே மாற்ற அல்லது விவரங்களைப் புதுப்பிக்க', moveHere: 'அதன் இடத்தை இங்கே மாற்று', openDet: 'விவரங்களைத் திற', chooseTemple: 'எந்தக் கோயில்?', kmAway: 'இந்த இடத்திலிருந்து {n} கி.மீ', moveVerQ: 'இந்தக் கோயிலின் இடம் நேரில் சரிபார்க்கப்பட்டது. இருந்தாலும் மாற்றவா?',
   pending: 'நிலுவைக் கோயில்கள்', pendingS: 'நிலுவைப் பட்டியலில் {n} கோயில்கள் — விவரம் சேர்க்க ஒன்றைத் தொடவும்', m_kumba: 'கும்பாபிஷேகத் தேதி', m_fest: 'திருவிழாக்கள்', allDoneP: 'எல்லா விவரங்களும் உள்ளன',
@@ -145,14 +145,17 @@ A.careHtml = x => {
 };
 // ---------- everything about a temple at a glance: each fact is a button that opens its page; what is missing says so ----------
 function factList(x) {
-  const c = x.contacts.find(z => z.active !== false && digits(z.phone || z.alt)), v = Plan.lastDone(x, d().visits), due = x.insp.freqDays ? Plan.dueInfo(x, d().visits, today()) : null, k = kNext(x.kumba), f = x.festivals.filter(z => !z.archived).map(z => ({ z, n: nextFest(x, z) })).filter(z => z.n).sort((a, b) => a.n.date.localeCompare(b.n.date))[0], fu = d().followUps.filter(z => z.templeId === x.id && z.status === 'open').length, l = x.land, i = x.idols, yr = ymd => new Date(ymd + 'T00:00:00').toLocaleDateString(A.LOC(), { month: 'short', year: 'numeric' });
+  const c = x.contacts.find(z => z.active !== false && digits(z.phone || z.alt)), v = Plan.lastDone(x, d().visits), due = x.insp.freqDays ? Plan.dueInfo(x, d().visits, today()) : null, k = kNext(x.kumba), f = x.festivals.filter(z => !z.archived).map(z => ({ z, n: nextFest(x, z) })).filter(z => z.n).sort((a, b) => a.n.date.localeCompare(b.n.date))[0], fu = d().followUps.filter(z => z.templeId === x.id && z.status === 'open').length, l = x.land, i = x.idols, sc = U.secGet(x), g = sc.totals || {}, w = [g.gold && `${L('gold').split(' ')[0]} ${g.gold} g`, g.silver && `${L('silver').split(' ')[0]} ${g.silver} g`].filter(Boolean).join(' · '), yr = ymd => new Date(ymd + 'T00:00:00').toLocaleDateString(A.LOC(), { month: 'short', year: 'numeric' });
   return [['people', '📞', c ? roleName(c) : L('contacts'), c ? c.name || c.phone || c.alt : ''], ['inspect', '✅', ta() ? 'கடைசி ஆய்வு' : 'Last visit', v ? fmtD(v) : ''], ['inspect', '🗓️', ta() ? 'அடுத்த ஆய்வு' : 'Next visit', due ? due.overdueDays > 0 ? (ta() ? `${due.overdueDays} நாள் தாமதம்` : `${due.overdueDays} days late`) : fmtD(due.due) : '', due && due.overdueDays > 0], ['fest', '🎉', f ? fname(f.z) : (ta() ? 'அடுத்த திருவிழா' : 'Next festival'), f ? fmtD(f.n.date) : ''],
-    ['fest', '🪔', L('kumba'), k ? yr(k) : ''], ['fest', '🌾', L('land'), l && (l.acres !== undefined || l.cents !== undefined) ? `${+l.acres || 0} ${L('acres')} ${+l.cents || 0} ${L('cents')}` : ''], ['fest', '🗿', L('idols'), i && (i.stone !== undefined || i.metal !== undefined) ? String((+i.stone || 0) + (+i.metal || 0)) : ''], ['inspect', '🚩', L('fuOpen'), fu ? String(fu) : (ta() ? 'இல்லை' : 'none'), !!fu]];
+    ['fest', '🪔', L('kumba'), k ? yr(k) : ''], ['fest', '🌾', L('land'), l && (l.acres !== undefined || l.cents !== undefined) ? `${+l.acres || 0} ${L('acres')} ${+l.cents || 0} ${L('cents')}` : ''], ['fest', '🗿', L('idols'), i && (i.stone !== undefined || i.metal !== undefined) ? String((+i.stone || 0) + (+i.metal || 0)) : ''], ['fest', '💰', ta() ? 'தங்கம், வெள்ளி' : 'Gold, silver', w], ['finance', '🏦', ta() ? 'வங்கி' : 'Bank', [sc.bank.bankName, sc.bank.account].filter(Boolean).join(' · ')], ['inspect', '🚩', L('fuOpen'), fu ? String(fu) : (ta() ? 'இல்லை' : 'none'), !!fu]];
 }
 const factB = (x, [tab, i, l, v, hot]) => `<button class="fact${v ? '' : ' none'}${hot ? ' hot' : ''}" data-act="tab" data-id="${x.id}" data-tab="${tab}"><i>${i}</i><span>${esc(l)}</span><b>${v ? esc(v) : '+ ' + (ta() ? 'சேர்' : 'Add')}</b></button>`;
-A.facts = x => `<div class="facts">${factList(x).map(f => factB(x, f)).join('')}</div>${x.notes ? `<button class="note" data-act="edit" data-id="${x.id}">📝 ${esc(x.notes)}</button>` : ''}`;
-/** On the small card over the map: only what is known, at most four. */
-A.factsBrief = x => { const L2 = factList(x).filter(f => f[3] && !(f[0] === 'inspect' && f[1] === '🚩' && !f[4])).slice(0, 4); return L2.length ? `<div class="facts">${L2.map(f => factB(x, f)).join('')}</div>` : ''; };
+A.facts = x => `<div class="facts">${factList(x).map(f => factB(x, f)).join('')}</div>${x.notes ? `<button class="note" data-act="edit" data-id="${x.id}">📝 ${esc(x.notes)}</button>` : ''}${x.sheetNote ? `<div class="note">📊 Excel: ${esc(x.sheetNote)}</div>` : ''}`;
+/** The temple's own picture: easier to recognise than a name. Taken with the phone, kept on the phone. */
+A.photo = (x, edit) => `${x.photo ? `<img class="tpic" data-fid="${x.photo}" alt="">` : ''}${edit ? `<label class="btn wide">📷 ${x.photo ? (ta() ? 'படத்தை மாற்று' : 'Change the picture') : (ta() ? 'கோயில் படம் சேர்' : 'Add a picture of the temple')}<input type="file" data-tpic="${x.id}" accept="image/*" hidden></label>` : ''}`;
+document.addEventListener('change', async e => { const id = e.target.dataset && e.target.dataset.tpic, f = id && e.target.files[0]; if (!f) return; try { const x = T(id), old = x.photo; x.photo = await Store.Files.put(await Store.shrinkImage(f), { name: f.name, kind: 'temple' }); if (old) Store.Files.del(old); A.save(); A.refreshTab(); } catch (z) { toast(z.message); } });
+/** On the small card: only what is known, at most six. */
+A.factsBrief = x => { const L2 = factList(x).filter(f => f[3] && !(f[0] === 'inspect' && f[1] === '🚩' && !f[4])).slice(0, 6); return L2.length ? `<div class="facts">${L2.map(f => factB(x, f)).join('')}</div>` : ''; };
 
 // ---------- phone book: everyone he may need to call, from all temples ----------
 let PB = { q: '', role: '', n: 40 };
@@ -231,23 +234,22 @@ function landHtml(x, ed) {
   if (ed) return box('🌾', L('land'), x, 'land', `<div class="row"><div style="flex:1">${numField('ld-ac', L('acres'), v.acres)}</div><div style="flex:1">${numField('ld-ce', L('cents'), v.cents, 'max="99.99"')}</div></div><div class="mute">${Le('landHint')}</div>${saveRow(x, 'land')}`, 1);
   return box('🌾', L('land'), x, 'land', v.acres !== undefined || v.cents !== undefined ? `<div class="big1">${esc(+v.acres || 0)} ${Le('acres')} ${esc(+v.cents || 0)} ${Le('cents')}</div>${upd(v)}` : none());
 }
-async function valHtml(x, ed) {
-  if (!U.gate(x)) return box('💰', L('valuables'), x, '', `<p class="mute">🔒 ${Le('vaultNote')}</p>${U.lockHtml()}`, 1);
-  Store.Vault.touch(); const s = await U.secGet(x), v = s.totals || {};
+function valHtml(x, ed) {
+  const v = U.secGet(x).totals || {};
   if (ed) { const st = S.det.stones || (S.det.stones = (v.others || []).map(o => ({ ...o }))), w = S.det.vals || v;
     return box('💰', L('valuables'), x, 'val', `${numField('vl-gold', L('gold'), w.gold)}${numField('vl-silver', L('silver'), w.silver)}${numField('vl-diamond', L('diamond'), w.diamond)}
       <div class="mute">${Le('otherStones')}</div>${st.map((o, i) => `<div class="row stone"><input class="btn" data-stone="name" data-i="${i}" value="${esc(o.name)}" placeholder="${Le('stoneName')}"><input class="btn" data-stone="wt" data-i="${i}" value="${esc(o.wt)}" placeholder="${Le('stoneWt')}"><button class="btn sm danger" data-act="vlDelStone" data-i="${i}" aria-label="${Le('cDel')}">✕</button></div>`).join('')}
       <button class="btn wide" data-act="vlAddStone">+ ${Le('addStone')}</button>${saveRow(x, 'val')}`, 1); }
   const rows = [['gold', 'g'], ['silver', 'g'], ['diamond', 'ct']].filter(([k]) => v[k] !== undefined && v[k] !== '').map(([k, u]) => kv(L(k), `<b>${esc(v[k])}</b> ${u}`)).join('') + (v.others || []).map(o => kv(o.name, esc(o.wt))).join('');
-  return box('💰', L('valuables'), x, 'val', (rows || none()) + upd(v) + `<div class="mute">🔒 ${Le('vaultNote')}</div>`);
+  return box('💰', L('valuables'), x, 'val', U.oldNote(x) + (rows || none()) + upd(v));
 }
 const readStones = () => { for (const el of document.querySelectorAll('[data-stone]')) S.det.stones[+el.dataset.i][el.dataset.stone] = el.value.trim(); S.det.vals = { gold: $('#vl-gold').value, silver: $('#vl-silver').value, diamond: $('#vl-diamond').value }; }; // typed values survive adding / removing a stone row
 
 const det = TABS.find(z => z.id === 'fest');
 det.label = 'Details';
-det.render = async (x, el) => {
+det.render = (x, el) => {
   const e = S.det && S.det.t === x.id ? S.det.s : '';
-  el.innerHTML = kumbaHtml(x, e === 'kumba') + festHtml(x) + idolHtml(x, e === 'idols') + landHtml(x, e === 'land') + await valHtml(x, e === 'val');
+  el.innerHTML = kumbaHtml(x, e === 'kumba') + festHtml(x) + idolHtml(x, e === 'idols') + landHtml(x, e === 'land') + valHtml(x, e === 'val');
   if (e === 'fest') { const inp = $('#fe-name'); inp.oninput = sugs; sugs(); }
 };
 // the tabs in the order he uses them: Overview, Details, Contacts, Inspect, then the rest
@@ -268,7 +270,7 @@ Object.assign(ACT, {
   feDel: e => { if (!confirm(L('fDel'))) return; const x = T(e.dataset.id), f = x.festivals.find(z => z.id === S.det.f); f.archived = true; S.det = null; A.save(); A.refreshTab(); },
   vlAddStone: () => { readStones(); S.det.stones.push({ name: '', wt: '' }); A.refreshTab(); },
   vlDelStone: e => { readStones(); S.det.stones.splice(+e.dataset.i, 1); A.refreshTab(); },
-  detSave: async e => {
+  detSave: e => {
     const x = T(e.dataset.id), s = e.dataset.s, v = id => $('#' + id).value.trim();
     if (s === 'kumba') {
       const k = { last: v('k-last'), next: v('k-next'), remind: num(v('k-rem')) };
@@ -289,7 +291,7 @@ Object.assign(ACT, {
       x.land = o.acres === '' && o.cents === '' ? undefined : { ...o, at: today() };
     } else if (s === 'val') {
       readStones(); const o = { gold: num(v('vl-gold')), silver: num(v('vl-silver')), diamond: num(v('vl-diamond')) }; if (![o.gold, o.silver, o.diamond].every(okNum)) return err('deterr', 'mustNum');
-      const sec = await U.secGet(x); sec.totals = { ...o, others: S.det.stones.filter(z => z.name || z.wt), at: today() }; await U.secSet(x, sec); U.audit('valuables-saved', x.id);
+      const sec = U.secGet(x); sec.totals = { ...o, others: S.det.stones.filter(z => z.name || z.wt), at: today() }; U.secSet(x, sec); U.audit('valuables-saved', x.id);
     }
     S.det = null; A.save(); toast(L('saved')); A.refreshTab();
   },
@@ -302,7 +304,7 @@ Object.assign(ACT, {
   pcList: () => A.pickTemple(L('chooseTemple'), x => { A.setPosition(x.id, S.pt); roughTag(x.id); }, x => x.lat == null && !x.archived, (a, b) => sim(b) - sim(a) || isPending(b) - isPending(a) || nm(a).localeCompare(nm(b), 'ta')),
   pcOld: () => A.pickTemple(L('chooseTemple'), x => {
     A.sheet(`<h2 style="margin:0 0 4px">${esc(nm(x))}</h2><div class="mute">${esc(L('kmAway').replace('{n}', kmFrom(x).toFixed(1)))}</div>
-      <button class="bigopt" data-act="pcMove" data-id="${x.id}"><i>📍</i><b>${Le('moveHere')}</b></button><button class="bigopt" data-act="open" data-id="${x.id}"><i>📝</i><b>${Le('openDet')}</b></button>`);
+      <button class="bigopt" data-act="pcMove" data-id="${x.id}"><i>📍</i><b>${Le('moveHere')}</b></button><button class="bigopt" data-act="full" data-id="${x.id}"><i>📝</i><b>${Le('openDet')}</b></button>`);
   }, x => x.lat != null && !x.archived, (a, b) => kmFrom(a) - kmFrom(b), '', x => [x.village, L('kmAway').replace('{n}', kmFrom(x).toFixed(1))].filter(Boolean).join(' · ')),
   pcMove: e => { const x = T(e.dataset.id); if (x.locVerified && !confirm(L('moveVerQ'))) return; A.setPosition(x.id, S.pt); roughTag(x.id); },
 });
@@ -341,7 +343,7 @@ ACT.pendOpen = () => {
   const P = d().temples.filter(x => isPending(x) && !x.archived).map(x => ({ x, g: gaps(x) })).sort((a, b) => b.g.length - a.g.length || nm(a.x).localeCompare(nm(b.x), 'ta'));
   A.sheet(`<div class="row sp"><h2 style="margin:0 0 4px">📋 ${Le('pending')}</h2><button class="btn sm" data-act="closeSheet">${Le('close')}</button></div><p class="mute">${esc(L('pendingS').replace('{n}', P.length))}</p>
    ${P.map(({ x, g }) => `<button class="t ckc" style="${A.skin(Core.colorKey(x))}" data-act="open" data-id="${x.id}"><div class="m"><div class="n">${esc(nm(x))}</div><div class="s">${esc(x.village || '')}</div>
-     <div>${g.length ? g.map(k => `<span class="badge b-warn">${Le('m_' + k)}</span>`).join('') : `<span class="badge b-ok">✓ ${Le('allDoneP')}</span>`}</div></div></button>`).join('')}`);
+     <div>${g.length ? g.map(k => `<span class="badge b-warn">${Le('m_' + k)}</span>`).join('') : `<span class="badge b-ok">✓ ${Le('allDoneP')}</span>`}</div></div>${A.iS()}</button>`).join('')}`);
 };
 
 // ---------- map pins that may be sheet temples: one question at a time ----------
@@ -372,7 +374,7 @@ Object.assign(ACT, {
 // ---------- Home: update banner, what is coming up, things to finish ----------
 const UP = { info: null };
 A.homeTop = () => { const u = UP.info, j = A.S.joinNote, s = A.seedOffer;
-  return (s ? `<div class="card upd"><b>📋 ${esc(ta() ? `உங்கள் முழுக் கோயில் பட்டியல் தயார்: ${s.temples.length} கோயில்கள், OKP / நிர்வாகம் / பரம்பரை / EO விவரங்கள், தொடர்பு எண்கள், வரைபட இடங்களுடன்.` : `Your full temple list is ready: ${s.temples.length} temples with OKP / Nirvagam / Parambarai / EO details, contact numbers and map positions.`)}</b>
+  return (A.oldLocked() && !A.S.ovLater ? `<div class="card upd"><b>🔓 ${esc(ta() ? 'இனி PIN தேவையில்லை' : 'No PIN any more')}</b><p class="mute">${esc(ta() ? 'முன்பு PIN மூலம் பூட்டிய வங்கி, தங்கம், வெள்ளி விவரங்களை ஒருமுறை திறக்க வேண்டும்.' : 'Bank, gold and silver details locked earlier must be opened once.')}</p><button class="btn primary big wide" data-act="ovOpen">${esc(ta() ? 'இப்போது திற' : 'Open them now')}</button></div>` : '') + (s ? `<div class="card upd"><b>📋 ${esc(ta() ? `உங்கள் முழுக் கோயில் பட்டியல் தயார்: ${s.temples.length} கோயில்கள், OKP / நிர்வாகம் / பரம்பரை / EO விவரங்கள், தொடர்பு எண்கள், வரைபட இடங்களுடன்.` : `Your full temple list is ready: ${s.temples.length} temples with OKP / Nirvagam / Parambarai / EO details, contact numbers and map positions.`)}</b>
      <p class="mute">${esc(ta() ? `இது இந்த போனில் உள்ள ${A.D.real.temples.length} கோயில்களுக்குப் பதிலாக வரும். இப்போதுள்ள தரவின் நகல் முதலில் சேமிக்கப்படும் (மேலும் → அமைப்புகள் → Original import files).` : `It replaces the ${A.D.real.temples.length} temples on this phone. A copy of the current data is saved first (More → Settings → Original import files).`)}</p>
      <button class="btn primary big wide" data-act="seedYes">✓ ${esc(ta() ? 'முழுப் பட்டியலை ஏற்று' : 'Load the full list')}</button><button class="btn big wide" style="margin-top:8px" data-act="seedNo">${esc(ta() ? 'வேண்டாம், இப்போதுள்ளதே போதும்' : 'No, keep what I have')}</button></div>` : '') + (j ? `<div class="card upd"><b>📋 ${esc(L('joinNote').replace('{n}', j))}</b><p class="mute">${Le('joinNote2')}</p><button class="btn primary big wide" data-act="joinOk">${Le('okBtn')} ✓</button></div>` : '') + (u && u.newer ? `<div class="updbar"><div><b>⬆ ${esc(L('updNew').replace('{v}', u.version))}</b><div>${Le('updData')}</div></div><button class="btn big" data-act="updNow">${Le('updNow')}</button></div>` : ''); };
 ACT.joinOk = () => { delete A.S.joinNote; A.saveS(); A.render(); };
@@ -386,7 +388,7 @@ function upcoming(from, days) {
 }
 A.homeMid = () => {
   const ev = upcoming(today(), 30); if (!ev.length) return '';
-  return `<h3 class="sec">📅 ${Le('upcoming')}</h3>${ev.slice(0, 6).map(e => `<button class="t ckc" style="${A.skin(Core.colorKey(e.x))}" data-act="open" data-id="${e.x.id}"><div class="m"><div class="n">${esc(e.what)}</div><div class="s">${esc(nm(e.x))}</div><div class="s">${esc(fmtD(e.date))}${e.approx ? ' (±2)' : ''} ${when(e.date)}</div></div></button>`).join('')}`;
+  return `<h3 class="sec">📅 ${Le('upcoming')}</h3>${ev.slice(0, 6).map(e => `<button class="t ckc" style="${A.skin(Core.colorKey(e.x))}" data-act="open" data-id="${e.x.id}"><div class="m"><div class="n">${esc(e.what)}</div><div class="s">${esc(nm(e.x))}</div><div class="s">${esc(fmtD(e.date))}${e.approx ? ' (±2)' : ''} ${when(e.date)}</div></div>${A.iS()}</button>`).join('')}`;
 };
 A.homeCheck = all => {
   const p = all.filter(isPending).length, m = A.mode === 'real' && mayMatch(), n = m && mq ? queue().length : 0;
@@ -443,6 +445,7 @@ Object.assign(ACT, {
 const prevStart = A.afterStart;
 A.afterStart = () => {
   if (prevStart) prevStart();
+  if (A.S.vault && !A.oldLocked()) { delete A.S.vault; A.saveS(); } // nothing is locked with the old PIN
   if (!A.S.langChosen) { A.S.langChosen = true; A.saveS(); } // Tamil from the first start; English is in More → Settings
   resched();
   if (navigator.onLine && Date.now() - (A.S.updAt || 0) > 12 * 3600e3) check().then(u => { if (u.newer && A.view === 'home') A.render(); }).catch(() => {}); // quietly, twice a day at most

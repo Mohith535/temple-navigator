@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14614a">
-<title>கோயில் வழிகாட்டி</title>
+<title>Temple Navigator</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-v="home">
 <header id="top">
-  <div class="brand"><span class="logo" data-ic="temple" aria-hidden="true"></span><b data-t="app">கோயில் வழிகாட்டி</b></div>
+  <div class="brand"><span class="logo" data-ic="temple" aria-hidden="true"></span><b data-t="app">Temple Navigator</b></div>
   <button id="modeBtn" class="pill" aria-label="Switch dataset" hidden></button>
 </header>
 <div id="banner" hidden></div>
@@ -20,13 +20,14 @@
   <section id="v-map" class="view">
     <div id="map"></div>
     <div class="maptop">
-      <div class="gbar"><button class="gin" data-act="find"><i data-ic="search"></i><span data-t="searchAll">எங்கே செல்ல வேண்டும்?</span></button><button class="gic mic" data-act="findMic" data-l="speak" hidden><i data-ic="mic"></i></button><button class="gic fbtn" data-act="openFilters" data-l="filters"><i data-ic="filter"></i></button></div>
+      <div class="gbar"><button class="gin" data-act="find"><i data-ic="search"></i><span id="mapQ">எங்கே செல்ல வேண்டும்?</span></button><button id="catX" class="gic" data-act="clearF" data-l="allTemples" hidden><i data-ic="x"></i></button><button class="gic mic" data-act="findMic" data-l="speak" hidden><i data-ic="mic"></i></button><button class="gic fbtn" data-act="openFilters" data-l="filters"><i data-ic="filter"></i></button></div>
       <div id="chips"></div>
       <div id="mapNote" class="mapnote" hidden></div>
     </div>
     <div id="trip" hidden></div>
     <div class="fabs">
       <button class="look" data-act="look"></button>
+      <button class="look oth" data-act="others"></button>
       <div class="zoom"><button id="zinBtn" data-l="zoomIn"><i data-ic="plus"></i></button><button id="zoutBtn" data-l="zoomOut"><i data-ic="minus"></i></button></div>
       <button id="locBtn" class="fab" data-l="myLoc"><i data-ic="loc"></i></button>
       <button class="look add" data-act="spot"><i data-ic="pin"></i><span data-t="addSpot">இடம் சேர்</span></button>
@@ -58,7 +59,8 @@
   <button data-v="more"><i data-ic="more"></i><span data-t="more">மேலும்</span></button>
 </nav>
 <div id="sheet" hidden><div class="scrim"></div><div class="panel" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div></div>
-<div id="find" hidden><div class="fhead"><button class="gic" data-act="findBack" data-l="back"><i data-ic="back"></i></button><input id="fq" type="search" autocomplete="off" enterkeyhint="search"><button class="gic mic" data-act="findMic" data-l="speak" hidden><i data-ic="mic"></i></button></div><div id="fbody"></div></div>
+<div id="find" hidden><div class="fhead"><button class="gic" data-act="findBack" data-l="back"><i data-ic="back"></i></button><input id="fq" type="search" autocomplete="off" enterkeyhint="search"><button class="gic mic" data-act="findMic" data-l="speak" hidden><i data-ic="mic"></i></button><button id="fFil" class="gic fbtn" data-act="fdFilter" data-l="filters"><i data-ic="filter"></i></button></div><div id="fbody"></div><div id="fbar" hidden></div></div>
+<div id="info" hidden><div class="scrim"></div><div class="panel skin" role="dialog" aria-modal="true"><div class="grab"></div><div id="infoBody"></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="core.js"></script>
 <script src="plan.js"></script>
@@ -79,6 +81,7 @@
 <script src="ui-details.js"></script>
 <script src="ui-find.js"></script>
 <script src="ui-trip.js"></script>
+<script src="ui-route.js"></script>
 <script src="native.js"></script>
 <script>App.start();</script>
 </body>

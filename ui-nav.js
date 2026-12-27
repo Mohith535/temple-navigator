@@ -24,14 +24,14 @@ async function awake(on) {
 
 // ---------- map layers ----------
 const whenMap = () => new Promise((ok, no) => { let n = 0; const h = setInterval(() => { if (A.map && A.mapReady) { clearInterval(h); ok(A.map); } else if (++n > 150) { clearInterval(h); no(new Error(tx('Map did not load', 'வரைபடம் ஏறவில்லை'))); } }, 100); });
-function layers(map) {
-  if (map.getSource('nav')) return;
-  map.addSource('nav', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  map.addLayer({ id: 'nav-case', type: 'line', source: 'nav', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 13 } });
-  map.addLayer({ id: 'nav-line', type: 'line', source: 'nav', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1a6fd1', 'line-width': 8 } });
-  map.on('dragstart', () => { if (NV.on && NV.follow) { NV.follow = false; draw(); } });
+function layers(map) { if (map._nav) return; map._nav = true; map.on('dragstart', () => { if (NV.on && NV.follow) { NV.follow = false; draw(); } }); }
+/** What is still ahead, stretch by stretch, from where he is now. */
+const legsNow = () => { const N = NV.N, E = N && toStop(N), k = NV.reached - NV.base; return NV.route.legs.map((l, i) => i < k ? { durS: 0, distM: 0 } : i === k ? { durS: E.s, distM: E.m } : l); };
+/** The road with its stretches in colours, the driven ones grey. The times on it are shown when he looks at the whole way, not while he follows the arrow. */
+function road() {
+  const many = NV.stops.length > 1, pin = (s, i) => { const x = s.templeId && A.cur.temples.find(z => z.id === s.templeId), dn = i < NV.reached; return { lat: s.lat, lng: s.lng, n: dn ? '✓' : many ? i + 1 : '🏁', label: s.label, cls: dn ? 'done' : 'end', color: !dn && x ? A.SKIN[Core.colorKey(x)][0] : '' }; }, P0 = NV.stops.map(pin), r = NV.route;
+  A.road({ nav: true, big: true, quiet: true, fit: false, route: r, legs: r && NV.N ? legsNow() : null, start: r ? { ...NV.start, here: true } : null, done: NV.reached - NV.base, stops: r ? P0.slice(NV.base) : P0, extra: r ? P0.slice(0, NV.base) : [] });
 }
-function setLine(coords) { const s = A.map && A.map.getSource('nav'); if (s) s.setData({ type: 'FeatureCollection', features: coords ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } }] : [] }); }
 function puck(fix) {
   if (!A.map) return;
   if (!NV.puck) { const e = document.createElement('div'); e.className = 'puck'; e.innerHTML = '<svg viewBox="0 0 40 40" width="46" height="46"><circle cx="20" cy="20" r="17" fill="#1a6fd1" stroke="#fff" stroke-width="4"/><path d="M20 8 L29 28 L20 23 L11 28 Z" fill="#fff"/></svg>'; NV.puck = new maplibregl.Marker({ element: e, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([fix.lng, fix.lat]).addTo(A.map); }
@@ -42,13 +42,9 @@ function camera(fix, now) {
   A.map.easeTo({ center: [fix.lng, fix.lat], zoom: sp > 16 ? 15.6 : sp > 8 ? 16.3 : 17, bearing: h != null ? h : A.map.getBearing(), pitch: 50, duration: now ? 0 : 900, padding: { top: 170, bottom: 230, left: 0, right: 0 } });
 }
 function overview() {
-  if (!A.map || !NV.route) return; NV.follow = false; const b = new maplibregl.LngLatBounds(); NV.route.geometry.forEach(c => b.extend(c)); if (NV.here) b.extend([NV.here.lng, NV.here.lat]);
-  A.map.fitBounds(b, { padding: { top: 190, bottom: 250, left: 40, right: 40 }, bearing: 0, pitch: 0, duration: 600 }); draw();
+  if (!A.map || !NV.route) return; NV.follow = false; A.map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); road(); setTimeout(A.roadRun, 800); const b = new maplibregl.LngLatBounds(); NV.route.geometry.forEach(c => b.extend(c)); if (NV.here) b.extend([NV.here.lng, NV.here.lat]);
+  A.map.fitBounds(b, { padding: { top: 160, bottom: ($('#nvBot .nv-bar') || $('#nvBot')).offsetHeight + 110, left: 44, right: 44 }, bearing: 0, pitch: 0, duration: 600 }); draw();
 }
-function stopMarkers() {
-  A.drawOverlay({ lines: [], fit: false, stops: NV.stops.map((s, i) => ({ lat: s.lat, lng: s.lng, n: NV.stops.length > 1 ? i + 1 : '🏁', label: s.label, cls: i < NV.reached ? 'done' : i === NV.stops.length - 1 ? 'end' : '' })) });
-}
-
 // ---------- start / route / reroute ----------
 /** Navigate inside the app to one or more stops [{lat,lng,label,templeId?,visitId?}] in order. */
 A.navTo = async (stops, o = {}) => {
@@ -57,9 +53,9 @@ A.navTo = async (stops, o = {}) => {
   if (NV.on) end(true);
   Object.assign(NV, { on: true, stops, reached: 0, base: 0, title: o.title || stops[stops.length - 1].label, planId: o.planId || '', from: o.from || null, route: null, N: null, here: null, follow: true, distM: 0, last: null, startedAt: new Date().toISOString(),
     arrived: null, err: '', trip: !!o.trip, ready: o.route || null, msg: tx('Finding your location…', 'உங்கள் இருப்பிடம் கண்டறியப்படுகிறது…'), lastReroute: 0, rerouting: false, sim: null, back: A.view === 'map' ? 'map' : A.view, muted: !!A.S.navMuted });
-  document.body.classList.add('nav-on'); A.closeSheet(); A.go('map'); $('#navui').hidden = false; draw();
+  document.body.classList.add('nav-on'); A.closeSheet(); A.ovBar(''); A.go('map'); $('#navui').hidden = false; draw();
   try { layers(await whenMap()); } catch (e) { return fail(e.message); }
-  if (A.tripPins) A.tripPins(true); awake(true); stopMarkers();
+  A.others(); awake(true); road();
   NV.vlang = lang(); if (NV.vlang === 'ta' && A.voiceOk && !(await A.voiceOk('ta'))) { NV.vlang = 'en'; toast(tx('No Tamil voice on this phone, so directions are spoken in English. To get Tamil: phone Settings → Text-to-speech → install Tamil.', 'இந்த போனில் தமிழ்க் குரல் இல்லை, அதனால் வழி ஆங்கிலத்தில் சொல்லப்படும். தமிழுக்கு: போன் Settings → Text-to-speech → Tamil நிறுவவும்.')); }
   A.watchMe(); try { NV.here = NV.from || await A.P.getHere(); } catch (e) { return fail(e.message, true); }
   if (!(await routeFrom(NV.here, true))) return;
@@ -76,7 +72,7 @@ async function routeFrom(here, firstTime) {
     NV.msg = tx('Could not get a new route (no network?). Keep following the blue line.', 'புதிய வழி கிடைக்கவில்லை. நீல கோட்டைப் பின்பற்றவும்.'); draw(); return false;
   }
   NV.route = r; NV.base = NV.reached; NV.N = G.prepare(r, rest, here); NV.N.last = { lat: here.lat, lng: here.lng }; NV.err = ''; NV.msg = '';
-  setLine(r.geometry); G.update(NV.N, { ...here, acc: 10 }, NV.vlang); puck(here); camera(here, firstTime); draw(); return true;
+  NV.start = { lat: here.lat, lng: here.lng }; G.update(NV.N, { ...here, acc: 10 }, NV.vlang); road(); puck(here); camera(here, firstTime); draw(); return true;
 }
 async function reroute(fix) {
   const now = Date.now(); if (NV.rerouting || now - NV.lastReroute < 30000) return; // ponytail: max one re-route per 30 s (public routing server's fair-use rule)
@@ -93,7 +89,7 @@ function watch() {
     { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
 }
 /** Changed stops while driving: a new road from here, at once. */
-const again = () => { NV.arrived = null; stopMarkers(); draw(); if (NV.here) { NV.lastReroute = 0; NV.rerouting = false; reroute(NV.here); } };
+const again = () => { NV.arrived = null; road(); draw(); if (NV.here) { NV.lastReroute = 0; NV.rerouting = false; reroute(NV.here); } };
 function unwatch() { if (NV.wid != null) navigator.geolocation.clearWatch(NV.wid); NV.wid = null; if (NV.sim) clearInterval(NV.sim); NV.sim = null; }
 function onFix(fix) {
   if (!NV.on) return;
@@ -103,7 +99,7 @@ function onFix(fix) {
   const { events } = G.update(NV.N, fix, NV.vlang);
   for (const e of events) {
     if (e.type === 'say') speak(e.text);
-    else if (e.type === 'arrive') { const i = NV.base + e.stop; NV.reached = i + 1; NV.arrived = i; stopMarkers(); if (NV.trip && NV.stops[i].k) A.tripReached(NV.stops[i].k); }
+    else if (e.type === 'arrive') { const i = NV.base + e.stop; NV.reached = i + 1; NV.arrived = i; road(); if (NV.trip && NV.stops[i].k) A.tripReached(NV.stops[i].k); }
     else if (e.type === 'offroute') reroute(fix);
   }
   if (NV.N.off >= 3 && !NV.rerouting && Date.now() - NV.lastReroute >= 30000) reroute(fix);
@@ -148,7 +144,7 @@ function draw() {
   const arrBtns = ar ? `<div class="nv-arr">${ar.templeId ? `<button class="btn primary big" data-act="navInspect" data-id="${ar.templeId}">${ic('check')} ${tx('Start inspection', 'ஆய்வைத் தொடங்கு')}</button>` : ''}
       <button class="btn big ${ar.templeId ? '' : 'primary'}" data-act="${last ? 'navEnd' : 'navContinue'}">${last ? tx('Finish', 'முடி') : tx('Next stop ›', 'அடுத்த இடம் ›')}</button></div>` : '';
   const E = toStop(N), kmh = NV.here && NV.here.speed != null ? Math.round(NV.here.speed * 3.6) : null, rest = NV.stops.length - NV.reached;
-  A.setHtml(bot, `${kmh != null ? `<div class="nv-sp"><b>${kmh}</b>${tx('km/h', 'கி.மீ/ம')}</div>` : ''}<button class="look nv-look${A.isSat() ? '' : ' sat'}" data-act="look">${ic('layers')}<span>${A.isSat() ? tx('Map', 'வரைபடம்') : tx('Satellite', 'வான்படம்')}</span></button><div class="nv-bar">${arrBtns}
+  A.setHtml(bot, `${kmh != null ? `<div class="nv-sp"><b>${kmh}</b>${tx('km/h', 'கி.மீ/ம')}</div>` : ''}<button class="look nv-look${A.isSat() ? '' : ' sat'}" data-act="look">${ic('layers')}<span>${A.isSat() ? tx('Map', 'வரைபடம்') : tx('Satellite', 'வான்படம்')}</span></button><button class="look oth nv-look nv-oth${A.S.others ? '' : ' off'}" data-act="others">${A.othIn()}</button><div class="nv-bar">${arrBtns}
     <div class="nv-eta"><b>${fmtDur(E.s)}</b><span>${G.dist(E.m, lang(), true)} · ${fmtClock(E.s)}</span></div>
     ${stop ? `<button class="nv-stop" data-act="navStops"><span class="tn">${multi ? NV.reached + 1 : ic('pin')}</span><b>${esc(stop.label)}</b>${rest > 1 ? `<em>+ ${rest - 1}</em>` : ''}${ic('down', 'rt')}</button>` : ''}
     <div class="nv-btns"><button class="btn" data-act="navMute"><i>${NV.muted ? '🔇' : '🔊'}</i>${NV.muted ? tx('Sound on', 'ஒலி இயக்கு') : tx('Mute', 'ஒலி நிறுத்து')}</button>
@@ -159,8 +155,10 @@ function draw() {
 }
 /** The places still ahead: go to another one first, leave one out, add one. */
 function stopsSheet() {
-  const L = NV.stops.slice(NV.reached); A.sheet(`<div class="row sp shead"><h2>${tx('Places ahead', 'அடுத்து செல்லும் இடங்கள்')}</h2><button class="btn sm" data-act="closeSheet" aria-label="${A.t('close')}">${ic('x')}</button></div>
-    ${L.map((s, i) => `<div class="t"><div class="m"><div class="n">${NV.reached + i + 1}. ${esc(s.label)}</div>${i ? `<button class="btn sm" data-act="navFirst" data-i="${NV.reached + i}">${ic('sort')} ${tx('Go here first', 'முதலில் இங்கே செல்')}</button>` : `<div class="s">${tx('going there now', 'இப்போது அங்கே செல்கிறீர்கள்')}</div>`}</div>${L.length > 1 ? `<button class="trx" data-act="navDrop" data-i="${NV.reached + i}" aria-label="${tx('Leave out', 'தவிர்')}">${ic('x')}</button>` : ''}</div>`).join('')}
+  const L = NV.stops.slice(NV.reached), T = NV.route && NV.N ? legsNow().slice(NV.reached - NV.base) : [], n = NV.route ? NV.route.legs.length : 0, me = A.startC({ here: true }), num = i => A.numC(NV.reached + i + 1, { id: L[i].templeId }), d = new Date(); let cum = { durS: 0, distM: 0 }, stay = 0; // the time he spends at each place counts for the next arrival
+  const times = L.map((s, i) => { const l = T[i]; if (!l || T.length !== L.length) return ''; cum = { durS: cum.durS + l.durS, distM: cum.distM + l.distM }; const h = A.timeLines({ leg: l, cum, first: !i, col: A.legCol(NV.reached - NV.base + i, n), from: i ? num(i - 1) : me, start: me, me: num(i), arr: d.getHours() * 3600 + d.getMinutes() * 60 + cum.durS + stay }); stay += A.stayOf({ id: s.templeId }); return h; });
+  A.sheet(`<div class="row sp shead"><h2>${tx('Places ahead', 'அடுத்து செல்லும் இடங்கள்')}</h2><button class="btn sm" data-act="closeSheet" aria-label="${A.t('close')}">${ic('x')}</button></div>
+    ${L.map((s, i) => `<div class="t nvst"><div class="m"><div class="n">${NV.reached + i + 1}. ${esc(s.label)}</div>${times[i]}${i ? `<button class="btn sm" data-act="navFirst" data-i="${NV.reached + i}">${ic('sort')} ${tx('Go here first', 'முதலில் இங்கே செல்')}</button>` : `<div class="s">${tx('going there now', 'இப்போது அங்கே செல்கிறீர்கள்')}</div>`}</div>${L.length > 1 ? `<button class="trx" data-act="navDrop" data-i="${NV.reached + i}" aria-label="${tx('Leave out', 'தவிர்')}">${ic('x')}</button>` : ''}</div>`).join('')}
     <button class="btn big wide" data-act="navAdd">${ic('plus')} ${tx('Add a stop', 'இடம் சேர்')}</button>`);
 }
 
@@ -168,8 +166,8 @@ function stopsSheet() {
 function end(silent) {
   if (!NV.on) return; unwatch(); awake(false); NV.on = false; NV.simOn = false;
   if (NV.planId) { const p = A.cur.plans.find(x => x.id === NV.planId); if (p) { p.track = { startedAt: NV.startedAt, endedAt: new Date().toISOString(), distM: Math.round(NV.distM) }; A.save(); } }
-  if (NV.puck) { NV.puck.remove(); NV.puck = null; } setLine(null); A.clearOverlay();
-  document.body.classList.remove('nav-on'); $('#navui').hidden = true; if (A.map) A.map.easeTo({ pitch: 0, bearing: 0, duration: 300, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+  if (NV.puck) { NV.puck.remove(); NV.puck = null; } A.clearOverlay();
+  document.body.classList.remove('nav-on'); $('#navui').hidden = true; A.others(); if (A.map) A.map.easeTo({ pitch: 0, bearing: 0, duration: 300, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
   A.closeSheet(); A.watchMe(); if (!silent) { toast(tx('Navigation ended', 'வழிகாட்டுதல் முடிந்தது')); if (NV.back && NV.back !== 'map') A.go(NV.back); else if (A.tripRefresh) A.tripRefresh(); }
 }
 A.navEnd = end;
