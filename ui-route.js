@@ -22,6 +22,7 @@ A.road = o => {
   const G = r && r.legs.length === pts.length - 1 ? P.cutLegs(r.geometry, r.legs, pts) : [], n = G.length, est = r && r.src === 'estimate', time = l => (est ? '≈ ' : '') + P.fmtDur(l.durS); let cum = 0;
   o.legsOn = G.map((coords, i) => { cum += T[i].durS; return { ...P.lineIndex(coords), c: A.legCol(i, n), done: i < (o.done || 0), text: time(T[i]), since: time({ durS: cum }), to: o.stops[i + (o.start ? 0 : 1)] }; });
   o.lines = [...(o.alts || []).map(a => ({ coords: a.route.geometry, sel: 0, i: a.i })), ...(n ? o.legsOn.map(l => ({ coords: l.line, sel: 1, i: o.sel || 0, c: l.done ? '#8d99a5' : l.c })) : r ? [{ coords: r.geometry, sel: 1, i: o.sel || 0, c: A.legCol(0, 1) }] : [])];
+  if (r && r.jams) o.lines.push(...(o.jams || r.jams.map(j => r.geometry.slice(j.a, j.b + 1))).map(coords => ({ coords, sel: 1, i: o.sel || 0, c: '#8a0f0f' }))); // jams, road works, closed roads (only with live traffic)
   const place = (p, cls) => ({ lat: p.lat, lng: p.lng, label: p.label, html: sign(p), cls: 'start ' + cls }); o.pins = o.stops;
   o.stops = [...(o.start && !o.start.here ? [place(o.start, '')] : []), ...o.pins, ...(o.end && !round ? [place(o.end, 'fin')] : []), ...(o.extra || [])]; o.round = round; A.drawOverlay(o);
 };

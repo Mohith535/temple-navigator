@@ -1,15 +1,15 @@
 {
- "version": "1.8.1",
+ "version": "1.9.0",
  "nativeMin": 6,
- "date": "2026-12-27",
+ "date": "2026-12-28",
  "notes": {
-  "ta": "வரைபடத்தில் வழி இப்போது தெளிவாகத் தெரியும்: தொடக்கம் நீலம், முடிவு ஆரஞ்சு. ஒவ்வொரு கோயிலுக்கும் ஆகும் நேரம் வரைபடத்திலேயே இருக்கும். கண் பொத்தானைத் தொட்டால் மற்ற இடங்கள் மறையும்; மீண்டும் தொட்டால் தெரியும். காப்புப் பிரதியில் (நகல்) இப்போது படங்களும் இருக்கும்.",
-  "en": "The road on the map is clearer: blue at the start, orange at the end. The time to each temple stands on the map. The eye button hides all other places; tap again to bring them back. The safe copy now holds your photos too."
+  "ta": "சாலை அடைப்பு இருந்தால் வேறு வழி, புறப்படும் முன் சரிபார்ப்பு, நேரத்துக்குச் சேர நினைவூட்டல், அவசர உதவி",
+  "en": "Another way when a road is blocked, a check before leaving, reminders to be on time, emergency help"
  },
  "files": [
   {
    "p": "app.js",
-   "h": "b28623fee0c1833ca76a6010e80427862db3322d990c5dfcb957a6f64aff145b"
+   "h": "6fc15786dafde6612b0221910bb99fdac7590c8f4e810c24f8dc59f13b204a15"
   },
   {
    "p": "core.js",
@@ -21,7 +21,11 @@
   },
   {
    "p": "guide.js",
-   "h": "3578896359ddd41d88546b3dca450829db91221ff7e31902fd777a992ead98dd"
+   "h": "373e3bbdda97ca9f45a1dc8f83d6f0ed00a69a5f84423bc2b5795d98a04f921c"
+  },
+  {
+   "p": "hazards.txt",
+   "h": "b04cb5b90f724110cf30409ac495f3ae7c35f5892c789e2f7624a689c9d2fd98"
   },
   {
    "p": "icon.svg",
@@ -29,7 +33,7 @@
   },
   {
    "p": "index.html",
-   "h": "919bd1e444803014426726de3a05afc7ca99edb70c8a15e80275699e64efab57"
+   "h": "975b48bf6c97615cd6f20928738534f9c3a618cda8109ac0f2807f878d957acd"
   },
   {
    "p": "lib/maplibre-gl.css",
@@ -65,11 +69,11 @@
   },
   {
    "p": "plan.js",
-   "h": "111b1643800bb3ed85f9b9ea39ac9d3fa9cbc46b089859b645d3c2adabc9eab1"
+   "h": "64c3bc9519ff92ab58cbffb4f0d81c6a95e28deb6ebc04a48284f936c4eaab6e"
   },
   {
    "p": "route.js",
-   "h": "42526a26d047f75214d03c34ffbce1295daea8f725cc51c8316e5404beb5569e"
+   "h": "ba3e3fac5916e49ea9c44226d2982550ae936898d483c8a93ec3db79e4cfa029"
   },
   {
    "p": "store.js",
@@ -77,35 +81,39 @@
   },
   {
    "p": "style.css",
-   "h": "6f8243a31e7d0598c126d64fcdd70dcfc3ebf451512f507dab02f3bfd8998626"
+   "h": "07614e96fd10f3467e3fb49b8ea3f4511986dcc6a41c52d8326b2641f2efdb1b"
   },
   {
    "p": "sw.js",
-   "h": "62904f2840aa500b08b391f0eb2e9bafa9c79200c75867286c7c46c12eff60db"
+   "h": "67f4fad7462967414916e042e81c18f5ba04e0be9d542eade16003f3e4bcf0f6"
   },
   {
    "p": "ui-details.js",
-   "h": "aa798eb35320edfc2b8f2091d59b87aa63812fa156f74e594f60e4ac5a7af516"
+   "h": "95ab1238e1d2e4d753cbbd00289dde4f4e7e98347e7aca2c19b786fb60c9eeb0"
   },
   {
    "p": "ui-find.js",
-   "h": "77103323529ecc0a760f50f87e5a0e0e2387080f7ccc22e14aec7c8ca6ed6e74"
+   "h": "adf293a4f2fb47987bcb76f5bd91266f9a2c110ff486007475f661e7a6b67adb"
   },
   {
    "p": "ui-more.js",
-   "h": "333c58bdbac4169735dae176df4364cc3d57483250a8473c619d5f3a53056c72"
+   "h": "f2c8dd3ac0759e3e23da88845740ff2ff3826fdbe87fde5f0a1fe82e98cf22eb"
   },
   {
    "p": "ui-nav.js",
-   "h": "1a01815da4d233e49b9120638c0d02e29924df2c0e0ae13b7a05a349b746f2e7"
+   "h": "6816352b9c7e7f62e01e94564581a804a3ce5b2d46fb7166b741b8ef77a3c9c3"
   },
   {
    "p": "ui-plan.js",
-   "h": "41eb44b1bc938e05083f59552b09a8bb5cd210a6a3d9f42bf32cb19656238e13"
+   "h": "0488c2b7ffbb0a904ed1f4da49fd455700cd132bdbc2ce9b71c3796ce0b8f9ad"
   },
   {
    "p": "ui-route.js",
-   "h": "ddc110cc9079e86fcdcf1da04b657f804e651d5c174184d01a32fee6ecfb89fa"
+   "h": "42ec28441ad288232b0966a7e36035de4437c6fe82715696e0fc0d05a056131c"
+  },
+  {
+   "p": "ui-safe.js",
+   "h": "87d184bf5412a9f8119059b42e907bde07186f0307cf328e64f7e77daa800e7a"
   },
   {
    "p": "ui-temple.js",
@@ -117,7 +125,7 @@
   },
   {
    "p": "ui-trip.js",
-   "h": "daac032954aaaa0bd094713799c600d36a966886d1b5e73ee6470d5b60e7f0db"
+   "h": "98a68d0a137e0e40d215512205b8c445e0170baa365cbe7ba6d4cbad59532d4e"
   },
   {
    "p": "ui-visit.js",

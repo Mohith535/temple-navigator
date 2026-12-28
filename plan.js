@@ -103,6 +103,15 @@ function buildDay(M, nodes, E, o) {
   return { order, notFit, sim: simulate(M, order, E, o) };
 }
 
+// ---------- being there on time ----------
+/** hours: [['06:00','12:00'], ['16:00','20:00']] as he entered them. → { st: 'open' | 'short' (closes before he leaves) | 'closed', opens, closes } */
+function openAt(hours, arrS, depS) {
+  const H = hours.map(h => h.map(toSec)), on = H.find(h => arrS >= h[0] && arrS < h[1]); if (!on) { const n = H.filter(h => h[0] > arrS).sort((a, b) => a[0] - b[0])[0]; return { st: 'closed', opens: n ? n[0] : null }; }
+  return { st: depS > on[1] || depS < arrS ? 'short' : 'open', closes: on[1] };
+}
+/** The latest time to leave so that he is everywhere in time, ten minutes to spare. L: stops with arr (seconds, when leaving at t0) and byS (wanted). null: no wish. */
+function leaveBy(L, t0, spareS = 600) { let r = null; for (const z of L) if (z.byS != null) { const at = t0 + z.byS - z.arr - spareS; if (!r || at < r.at) r = { at, z }; } return r; }
+
 // ---------- geometry: route corridor ----------
 function lineIndex(line) { const cum = [0]; for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + haversine(line[i - 1][1], line[i - 1][0], line[i][1], line[i][0])); return { line, cum, total: cum[cum.length - 1] }; }
 /** The road cut into its stretches: pts[0] → pts[1], pts[1] → pts[2] … A stretch ends where the road is nearest to the stop and about as far along as the
@@ -185,6 +194,6 @@ function festivalsBetween(temples, from, to) {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-root.Plan = { haversine, PRIORITIES, rank, ymd, parse, addDays, diffDays, hhmm, toSec, fmtDur, lang, lastDone, dueInfo, score, dailyCandidates, EST, estMatrix, simulate, twoOpt, optimizeOrder, buildDay, lineIndex, cutLegs, nearestOnLine, corridor, cheapestInsertion, splitDays, planDays, TAMIL_MONTHS, tamilToGregorian, festivalsBetween };
+root.Plan = { haversine, PRIORITIES, rank, ymd, parse, addDays, diffDays, hhmm, toSec, fmtDur, lang, lastDone, dueInfo, score, dailyCandidates, EST, estMatrix, simulate, openAt, leaveBy, twoOpt, optimizeOrder, buildDay, lineIndex, cutLegs, nearestOnLine, corridor, cheapestInsertion, splitDays, planDays, TAMIL_MONTHS, tamilToGregorian, festivalsBetween };
 if (typeof module !== 'undefined') module.exports = root.Plan;
 })(typeof window !== 'undefined' ? window : globalThis);

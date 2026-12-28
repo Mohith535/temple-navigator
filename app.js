@@ -4,7 +4,7 @@
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '1.8.1'; // the web-code version; publish.js reads it, the update check compares it
+const VERSION = '1.9.0'; // the web-code version; publish.js reads it, the update check compares it
 const K = { demo: 'tn.v1.demo', real: 'tn.v1.real', mode: 'tn.v1.mode', set: 'tn.v1.settings' };
 const PRIORITIES = ['normal', 'high', 'very high', 'critical'], PRIO_TA = { normal: 'சாதாரணம்', high: 'அதிகம்', 'very high': 'மிக அதிகம்', critical: 'மிக அவசரம்' };
 const TXT = {
@@ -536,11 +536,11 @@ addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 const start = () => { init(); MapStyle.SAT.key = S.satKey || ''; chrome(); go('home'); App.afterStart && App.afterStart(); setTimeout(fillAdmin, 6000);
   const idle = f => (window.requestIdleCallback || setTimeout)(f, { timeout: 4000 }); if (D.real.temples.length) setTimeout(() => idle(seedCheck), 2500); else seedCheck(); // the list is a big file: read it later when he already has one
   setTimeout(() => idle(() => loadLib().catch(() => {})), 1500); posQuiet().then(p => { const f = () => { if (p && view === 'home') render(); }; if (!calm('home', f)) f(); });
-  if (!S.satKey && window.Capacitor) fetch('keys.json').then(r => r.ok ? r.json() : null).then(j => { if (j && j.esri) { S.satKey = MapStyle.SAT.key = j.esri; localStorage.setItem(K.set, JSON.stringify(S)); resetMap(); lookBtn(); } }).catch(() => {}); // a key put into the APK (android-build/copy-www.js)
+  if ((!S.satKey || !S.ttKey) && window.Capacitor) fetch('keys.json').then(r => r.ok ? r.json() : null).then(j => { if (j && j.tomtom && !S.ttKey) { S.ttKey = Route.cfg.ttKey = j.tomtom; localStorage.setItem(K.set, JSON.stringify(S)); } if (j && j.esri && !S.satKey) { S.satKey = MapStyle.SAT.key = j.esri; localStorage.setItem(K.set, JSON.stringify(S)); resetMap(); lookBtn(); } }).catch(() => {}); // a key put into the APK (android-build/copy-www.js)
   const native = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   // In the Android app the files come from the phone itself (and from the update folder), so no offline cache: remove any left by an older version.
   if ('serviceWorker' in navigator) { if (native) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {}); else if (location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {}); } };
-window.App = { VERSION, views: {}, TABS, ACT, CTX: {}, start, back, snap, iB, iS, catList, skin, tem, searchIn, SKIN, CATS, ckShort, catChips, pills, head, isSat, lookBtn, whenMap, calm, setHtml, ic, fmtD, clock, LOC, kmTxt, distTxt, getPos, posQuiet, get me() { return me; }, watchMe, resetMap, loadLib, row, OSM_TILES, esc, $, $$, toast, sheet, closeSheet, go, render, chrome, showTemple, refreshTab, nm, short, t, tx, prio, save, K,
+window.App = { VERSION, views: {}, TABS, ACT, CTX: {}, SAFE_OF: {}, start, back, snap, iB, iS, catList, skin, tem, searchIn, SKIN, CATS, ckShort, catChips, pills, head, isSat, lookBtn, whenMap, calm, setHtml, ic, fmtD, clock, LOC, kmTxt, distTxt, getPos, posQuiet, get me() { return me; }, watchMe, resetMap, loadLib, row, OSM_TILES, esc, $, $$, toast, sheet, closeSheet, go, render, chrome, showTemple, refreshTab, nm, short, t, tx, prio, save, K,
   get D() { return D; }, get mode() { return mode; }, get cur() { return cur(); }, get S() { return S; }, saveS: () => localStorage.setItem(K.set, JSON.stringify(S)), get view() { return view; },
   get adminRun() { return adminRun; }, fillAdmin, DEMO_OK, get seedOffer() { return seedOffer; }, useSeed, dropSeed: () => { S.seedId = seedOffer.seedId; seedOffer = null; localStorage.setItem(K.set, JSON.stringify(S)); render(); }, TXT, ckDot, newTemple, setPosition, overviewHtml, get F() { return F; }, setF: f => { F = Object.assign({ q: '' }, f); shown = 40; }, startPlace, drawOverlay, clearOverlay, dirUrl, get map() { return map; }, get mapReady() { return mapReady; }, updateMap, today: () => Plan.ymd(new Date()), PRIORITIES, get placing() { return placing; } };
 })();

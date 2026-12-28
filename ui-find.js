@@ -13,7 +13,7 @@ Object.assign(A.TXT.ta, { speak: 'பேசித் தேடு', zoomIn: 'ப
 
 // ---------- the offline place list ----------
 let pl = null;
-const places = () => pl || (pl = fetch('places.txt').then(r => { if (!r.ok) throw new Error('places'); return r.text(); }).then(t => { Places.load(t); const more = () => { if (Places.prepare(400)) (window.requestIdleCallback || setTimeout)(more); }; more(); }).catch(() => { pl = null; }));
+const places = A.places = () => pl || (pl = fetch('places.txt').then(r => { if (!r.ok) throw new Error('places'); return r.text(); }).then(t => { Places.load(t); const more = () => { if (Places.prepare(400)) (window.requestIdleCallback || setTimeout)(more); }; more(); }).catch(() => { pl = null; }));
 const kmOf = p => A.me && p.lat != null ? Core.haversine(A.me.lat, A.me.lng, p.lat, p.lng) : null;
 
 // ---------- one result ----------
@@ -22,6 +22,7 @@ const ofTemple = x => ({ id: x.id, lat: x.lat, lng: x.lng, label: nm(x), sub: [x
 const ofPlace = p => { const v = p.kind === 'v' ? null : Places.village(p); return { lat: p.lat, lng: p.lng, label: ta() && p.ta ? p.ta : p.name, sub: [kname(p.kind), v && (ta() && v.ta ? v.ta : v.name)].filter(Boolean).join(' · '), icon: K(p.kind)[0], kind: p.kind }; };
 /** What a spot he saves can be: [picture, English, Tamil, the same kind in places.txt]. The first nine are offered as buttons. */
 const SPOTS = { petrol: ['⛽', 'Petrol', 'பெட்ரோல்', 'F'], restaurant: ['🍽️', 'Food', 'உணவகம்', 'R'], tea: ['☕', 'Tea', 'டீக்கடை', 'T'], parking: ['🅿️', 'Parking', 'பார்க்கிங்'], toilet: ['🚻', 'Toilet', 'கழிப்பறை'], hospital: ['🏥', 'Hospital', 'ஆஸ்பத்திரி', 'H'], hotel: ['🛏️', 'Lodge', 'விடுதி', 'L'], repair: ['🔧', 'Repair', 'பழுது கடை', 'E'], house: ['🏡', 'House', 'ஒருவர் வீடு'], home: ['🏠', 'My home', 'என் வீடு'], office: ['🏢', 'Office', 'அலுவலகம்'], other: ['⭐', 'Other', 'மற்றவை'] };
+SPOTS.block = ['🚧', 'Road blocked', 'சாலை அடைப்பு']; // every route avoids it (ui-safe.js)
 A.SPOTS = SPOTS; A.spotKind = k => SPOTS[k] || SPOTS.other; const spotName = k => A.spotKind(k)[ta() ? 2 : 1];
 const ofSaved = p => ({ lat: p.lat, lng: p.lng, label: p.name, sub: `${spotName(p.kind)} · ${L('myPlaces')}`, icon: A.spotKind(p.kind)[0], saved: p.id });
 let F = { cb: null, res: [], q: '', on: null, more: false, cat: '', order: [] };
@@ -43,7 +44,7 @@ A.findUp = () => { if (F.cat) { F.cat = ''; draw(); return true; } return false;
 A.findClose = () => { $('#find').hidden = true; if ($('#sheet').classList.contains('over')) A.closeSheet(); $('#fq').blur(); clearTimeout(F.h); };
 function start() {
   const D = d(), sp = k => D.places.find(p => p.kind === k), rec = (A.S.recent || []).map(r => r.id ? T(r.id) && !T(r.id).archived && ofTemple(T(r.id)) : r).filter(Boolean).slice(0, 4);
-  const near = A.me ? D.temples.filter(x => x.lat != null && !x.archived).map(x => [kmOf(x), x]).sort((a, b) => a[0] - b[0]).slice(0, 6).map(z => ofTemple(z[1])) : [], others = D.places.filter(p => !['home', 'office'].includes(p.kind)), nx = !F.multi && A.nextToday && A.nextToday();
+  const near = A.me ? D.temples.filter(x => x.lat != null && !x.archived).map(x => [kmOf(x), x]).sort((a, b) => a[0] - b[0]).slice(0, 6).map(z => ofTemple(z[1])) : [], others = D.places.filter(p => !['home', 'office', 'block'].includes(p.kind)), nx = !F.multi && A.nextToday && A.nextToday();
   const spot = (k, i) => { const p = sp(k), n = p && F.multi ? nth(ofSaved(p)) : 0; return `<button class="fspot${n ? ' sel' : ''}" data-act="${p ? 'fdSpot' : 'fdSetSpot'}" data-k="${k}"><i>${n ? `<em class="tn">${n}</em>` : i}</i><b>${Le(k + 'P')}</b><span>${p ? A.me ? A.kmTxt(kmOf(p)) : '' : tx('set', 'அமை')}</span></button>`; };
   return `${F.cb ? `${F.here ? `<button class="fr" data-act="fdHere"><i class="fi blue">${ic('loc')}</i><span class="ft"><b>${Le('hereNow')}</b></span></button>` : ''}<button class="fr" data-act="fdMap"><i class="fi red">${ic('pin')}</i><span class="ft"><b>${Le('onMap')}</b></span></button>` : ''}
    <div class="fspots">${spot('home', '🏠')}${spot('office', '🏢')}</div>
@@ -69,7 +70,7 @@ const dress = () => { const h = $('.fhead'); h.classList.toggle('ckh', !!F.cat);
 function draw() {
   dress(); tickBar(); const el = $('#fbody'), q = F.q.trim(); F.res = []; F.tAll = Core.filterTemples(d().temples, { q }); if (!q && !F.cat && !F.only && F.multi !== 't') { el.innerHTML = start(); return; }
   if (/^(geo:|https?:\/\/)/i.test(q) || /^-?\d{1,2}\.\d+\s*[, ]\s*-?\d{1,3}\.\d+$/.test(q)) { el.innerHTML = `<button class="btn primary big wide" data-act="fdLink">${tx('Open this place', 'இந்த இடத்தைத் திற')}</button>`; return; } // a Google Maps link or a pair of coordinates pasted here
-  const D = d(), nq = Core.norm(q), sq = Core.sounds(q).trim(), kd = Places.kindOf(q), sv = D.places.filter(p => Core.norm(p.name).includes(nq) || (sq.length > 2 && Core.sounds(p.name).includes(' ' + sq)) || (kd && A.spotKind(p.kind)[3] === kd)).map(ofSaved);
+  const D = d(), nq = Core.norm(q), sq = Core.sounds(q).trim(), kd = Places.kindOf(q), sv = D.places.filter(p => p.kind !== 'block' && (Core.norm(p.name).includes(nq) || (sq.length > 2 && Core.sounds(p.name).includes(' ' + sq)) || (kd && A.spotKind(p.kind)[3] === kd))).map(ofSaved);
   const tAll = F.tAll, bar = F.cat ? `<div class="fgrp"><b>${esc(L(F.cat === 'mine' ? 'allMine' : 'c_' + F.cat))} · ${tAll.filter(x => Core.inCat(x, F.cat)).length}</b><button class="btn sm" data-act="fdCat" data-k="">${ic('x')} ${tx('All groups', 'எல்லா வகையும்')}</button></div>` : ''; let tm = F.cat ? tAll.filter(x => Core.inCat(x, F.cat)) : tAll; if (A.me) tm = tm.map(x => [x.lat == null ? 1e9 : kmOf(x), x]).sort((a, b) => a[0] - b[0]).map(z => z[1]);
   if (F.multi === 't') { el.innerHTML = bar + ticks([...tm].sort((a, b) => (a.lat == null) - (b.lat == null))); return; } // without GPS too: the ones he can be guided to come first
   if (F.only) { if (F.at && !F.near && Places.size) F.near = hereabouts(F.at); const G = [[], [], []], n = F.more ? 400 : 40; tm.forEach(x => G[x.lat != null ? 2 : F.near && F.near(x) ? 0 : 1].push(x));
@@ -133,7 +134,7 @@ A.acts = (x, only) => { // x: a temple record. only: without Go and Add (while h
 const CTX = A.CTX; Object.assign(CTX, {
   find: x => { const n = F.multi && nth({ id: x.id }); return { only: !!F.cb, top: x.lat == null && !F.only ? '' : `<button class="btn ${F.cb ? 'primary ' : ''}big wide" data-act="fdTake" data-id="${x.id}">${F.cb ? `${ic(n ? 'x' : 'check')} ${n ? tx('Take it off the list', 'பட்டியலிலிருந்து எடு') : tx('Choose this one', 'இதைத் தேர்ந்தெடு')}` : `${ic('map')} ${tx('Show on the map', 'வரைபடத்தில் காட்டு')}`}</button>` }; },
 });
-const card = (x, z = {}) => `${A.head(x)}${z.top || ''}${A.acts(x, z.only)}${A.photo ? A.photo(x) : ''}${A.factsBrief ? A.factsBrief(x) : ''}<button class="btn big wide full" data-act="full" data-id="${x.id}">${ic('info')} ${tx('Full details', 'முழு விவரம்')}</button>`;
+const card = (x, z = {}) => `${A.head(x)}${A.pinWarn(x)}${z.top || ''}${A.acts(x, z.only)}${A.photo ? A.photo(x) : ''}${A.factsBrief ? A.factsBrief(x) : ''}<button class="btn big wide full" data-act="full" data-id="${x.id}">${ic('info')} ${tx('Full details', 'முழு விவரம்')}</button>`;
 /** The small card, over whatever is on the screen. Closing it leaves that screen as it was. */
 A.info = (id, c, n) => { const x = T(id), P = $('#info .panel'); if (!x) return; P.style.cssText = A.skin(Core.colorKey(x)); $('#infoBody').innerHTML = card(x, c && CTX[c] ? CTX[c](x, n) : {}); $('#info').hidden = false; $('#toast').classList.remove('on', 'act'); P.scrollTop = 0; A.thumbs($('#infoBody')); };
 /** The small card over the map: a temple, a found place, or a spot he pressed on. */
@@ -179,10 +180,10 @@ function spotSheet() {
     ${o('spTemple', ic('temple'), tx('A temple from the list', 'பட்டியலில் உள்ள கோயில்'), tx('Search it and put it here', 'தேடி எடுத்து, இங்கே வைக்கவும்'), 'main')}
     ${o('spNew', '➕', tx('A new temple', 'புதிய கோயில்'), tx('Not in the list', 'பட்டியலில் இல்லாதது'))}
     <h3 class="sec">${tx('Another place', 'வேறு இடங்கள்')}</h3><div class="fcat">${Object.keys(SPOTS).slice(0, 9).map(k => `<button data-act="spKind" data-k="${k}"${off}><i>${SPOTS[k][0]}</i>${esc(spotName(k))}</button>`).join('')}</div>
-    ${o('spKind', '✏️', tx('Anything else', 'வேறு எதுவும்'), tx('Type the name yourself', 'பெயரை நீங்களே எழுதலாம்'))}`);
+    ${o('spBlock', '🚧', tx('The road is blocked here', 'இங்கே சாலை அடைப்பு'), tx('Every route goes round it', 'எல்லா வழியும் இதைத் தவிர்க்கும்'))}${o('spKind', '✏️', tx('Anything else', 'வேறு எதுவும்'), tx('Type the name yourself', 'பெயரை நீங்களே எழுதலாம்'))}`);
 }
 A.spotAt = p => { SP = p; spotSheet(); if (!Places.size) places().then(() => { if (SP === p && !$('#sheet').hidden && $('#spW')) spotSheet(); }); };
-A.spotPeek = id => { const p = d().places.find(z => z.id === id); if (p) A.peek(ofSaved(p)); };
+A.spotPeek = id => { const p = d().places.find(z => z.id === id); if (p) p.kind === 'block' ? A.blockSheet(p) : A.peek(ofSaved(p)); };
 const onMap = (p, show) => { A.closeSheet(); A.go('map'); A.fly(p, 16); show(); };
 Object.assign(ACT, {
   spot: async () => {
@@ -195,6 +196,7 @@ Object.assign(ACT, {
     const x = T(s.id), far = x.lat != null ? Core.haversine(SP.lat, SP.lng, x.lat, x.lng) : 0;
     A.sheet(`${A.head(x)}<p class="spq">${tx('Is this temple here?', 'இந்தக் கோயில் இங்கேதான் உள்ளதா?')}</p>${whereH()}${far > 100 ? `<div class="warn">${tx(`It already has a location, ${A.kmTxt(far)} from here. That one will be replaced.`, `இதற்கு ஏற்கெனவே ஓர் இடம் உள்ளது (இங்கிருந்து ${A.kmTxt(far)}). அது இந்த இடத்துக்கு மாறும்.`)}</div>` : ''}<button class="btn primary big wide" data-act="spPut" data-id="${x.id}">${ic('pin')} ${tx('Yes, put it here', 'ஆம், இங்கே வை')}</button><button class="btn big wide" data-act="spTemple">${tx('Another temple', 'வேறு கோயில்')}</button>`, false, Core.colorKey(x)); } }),
   spPut: e => { const x = T(e.dataset.id); putTemple(x.id, SP); onMap(x, () => A.peek({ id: x.id })); },
+  spBlock: () => { const undo = A.snap(), b = A.addBlock(SP); A.closeSheet(); A.go('map'); A.fly(b, 16); A.blockSheet(b); toast(tx('Marked. Routes go round it.', 'குறிக்கப்பட்டது. வழிகள் இதைத் தவிர்க்கும்.'), undo); },
   spNew: () => { A.closeSheet(); A.newTemple({ lat: SP.lat, lng: SP.lng }, SP.name); },
   spKind: e => { const k = e.dataset.k, at = SP, v = Places.size ? Places.village(at) : null; A.ask(`${SPOTS[k][0]} ${k === 'other' ? tx('Name of this place', 'இந்த இடத்தின் பெயர்') : spotName(k)}`, at.name || (k === 'other' ? '' : spotName(k) + (v ? ' – ' + (ta() && v.ta ? v.ta : v.name) : '')), name => {
     const D = d(), p = { id: Core.uid(D, 'pl'), name, kind: k, lat: at.lat, lng: at.lng, notes: '' }; D.places.push(p); A.save(); onMap(p, () => A.spotPeek(p.id)); toast(tx('Saved ✓ It is on the map now', 'சேமிக்கப்பட்டது ✓ வரைபடத்தில் தெரியும்')); }, k === 'other' ? tx('For example: priest\'s house, water tank, big banyan tree', 'எ.கா. பூசாரி வீடு, தண்ணீர் தொட்டி, பெரிய ஆலமரம்') : tx('Change the name if you like, then save', 'வேண்டுமானால் பெயரை மாற்றி, சேமிக்கவும்')); },
