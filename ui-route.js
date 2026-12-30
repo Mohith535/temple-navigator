@@ -80,7 +80,7 @@ let plain = true; // on the map without a road they are only hidden until he lea
 const onRoad = () => !!(A.tripOpen && A.tripOpen()) || A.NV.on || !$('#ovbar').hidden, isOn = () => onRoad() ? !!A.S.others : plain;
 A.others = set => {
   if (set) plain = true; const on = isOn(), v = z => z ? 'visible' : 'none';
-  if (A.mapReady) { for (const l of ['clusters', 'cl-n', 'pts', 'pt-n', 'spots-c', 'spots']) A.map.setLayoutProperty(l, 'visibility', v(on)); for (const [l, sat] of [['b-poi', false], ['b-poi-s', true]]) if (A.map.getLayer(l)) A.map.setLayoutProperty(l, 'visibility', v(on && sat === A.isSat())); }
+  if (A.mapReady) { for (const l of ['clusters', 'cl-n', 'pts-ag', 'pts', 'pt-n', 'spots-c', 'spots']) A.map.setLayoutProperty(l, 'visibility', v(on)); for (const [l, sat] of [['b-poi', false], ['b-poi-s', true]]) if (A.map.getLayer(l)) A.map.setLayoutProperty(l, 'visibility', v(on && sat === A.isSat())); }
   $$('[data-act=others]').forEach(b => { b.classList.toggle('off', !on); A.setHtml(b, A.othIn()); });
 };
 /** What a tap on it will do, in words. */

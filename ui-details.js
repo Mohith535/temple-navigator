@@ -15,7 +15,7 @@ const S = {}; // screen state: what is being edited
 // ---------- texts ----------
 Object.assign(A.TXT.en, {
   navT: 'Temples', okBtn: 'OK',
-  legend: 'Colours', c_mine: 'Inspector (own)', c_okp: 'OKP (Oru Kala Pooja)', c_nirvagam: 'Nirvagam (administration)', c_parampara: 'Parambarai (hereditary)', c_eo: 'EO temple', c_other: 'Other / not matched yet',
+  legend: 'Colours', c_mine: 'Inspector (own)', c_okp: 'OKP (Oru Kala Pooja)', c_nirvagam: 'Nirvagam (administration)', c_parampara: 'Parambarai (hereditary)', c_eo: 'EO temple', c_agamam: 'Aagamam', c_other: 'Other / not matched yet',
   lgGroup: 'Several temples (zoom in)', lgTap: 'Tap a dot to open the temple.', posSet: 'Location set — check it when you are there',
   impReg: 'places will be joined to sheet temples (Registry ID)', impArch: 'Archive {n} places of the old division (Palladam, Tiruppur…) — hidden, not deleted', impDone: '{n} imported · {l} joined to sheet temples · {a} archived',
   pickPh: 'Type a name or village…', noMatch: 'No temple found.', aTemple: 'A temple…', startTemple: 'Start from which temple?', endTemple: 'End at which temple?', startTempleGone: 'That temple has no map location any more — choose another start or end.',
@@ -24,7 +24,7 @@ Object.assign(A.TXT.en, {
   findTemple: 'Find temple', goSomewhere: 'Go to…', needAtt: 'Needs attention', overdue: 'Overdue', missedV: 'Missed visits', fuOpen: 'Follow-ups', myTemples: 'Temples by type', allMine: 'All inspector temples', allTemples: 'All temples',
   dataCheck: 'To check', chkSpotN: '{n} pins saved at a village, not at the temple', noLocN: '{n} temples without a map location', tempN: '{n} temples with a temporary name', unvN: '{n} not checked on site', tours: 'Tours', templesW: 'temples',
   catTitle: 'Who looks after it', catEdit: 'Change', catMine: 'Inspector (my own temple)', catEo: 'Executive Officer (EO)', catNone: 'Neither / not known', eoName: 'EO name / office', schemes: 'Scheme (tick all that apply)',
-  s_okp: 'OKP (Oru Kala Pooja)', s_nirvagam: 'Nirvagam (administration scheme)', s_parampara: 'Parambarai (hereditary trustee)', catSheet: 'Back to what the sheet says', catEdited: 'changed by you on {d}', catSaved: 'Saved — the map colour is updated',
+  s_okp: 'OKP (Oru Kala Pooja)', s_nirvagam: 'Nirvagam (administration scheme)', s_parampara: 'Parambarai (hereditary trustee)', s_agamam: 'Aagamam (in the Aagamam list)', catSheet: 'Back to what the sheet says', catEdited: 'changed by you on {d}', catSaved: 'Saved — the map colour is updated',
   contacts: 'Contacts', addContact: 'Add contact', addRole: 'Add {r}', call: 'Call', wa: 'WhatsApp', phone: 'Phone', phone2: 'Second phone (optional)', cName: 'Name', cRole: 'Who is this?', cLabel: 'Own label (optional, e.g. Accountant)', cRem: 'Note',
   cDel: 'Delete', cDelQ: 'Delete this contact?', noContacts: 'No contacts yet.', sheetText: 'As written in the sheet', needName: 'Enter a name or a phone number.', badPhone: 'The phone number looks wrong (a mobile has 10 digits).', saved: 'Saved', allContacts: 'All contacts ›',
   kumba: 'Kumbabishekam', kLast: 'Last held on', kNext: 'Next (expected)', kAuto: '12 years after the last one', kNextHint: 'Leave “Next” empty and it is taken as 12 years after the last one.', remind: 'Remind me how many days before', remindN: 'reminder {n} days before',
@@ -44,7 +44,7 @@ Object.assign(A.TXT.en, {
 });
 Object.assign(A.TXT.ta, {
   tab_people: 'தொடர்புகள்', tab_fest: 'விவரம்', navT: 'கோயில்', okBtn: 'சரி',
-  legend: 'நிறங்கள்', c_mine: 'ஆய்வர் கோயில்', c_okp: 'OKP (ஒருகால பூஜை)', c_nirvagam: 'நிர்வாகம்', c_parampara: 'பரம்பரை', c_eo: 'செயல் அலுவலர் (EO) கோயில்', c_other: 'மற்றவை / இணைக்கப்படாதவை',
+  legend: 'நிறங்கள்', c_mine: 'ஆய்வர் கோயில்', c_okp: 'OKP (ஒருகால பூஜை)', c_nirvagam: 'நிர்வாகம்', c_parampara: 'பரம்பரை', c_agamam: 'ஆகமம்', c_eo: 'செயல் அலுவலர் (EO) கோயில்', c_other: 'மற்றவை / இணைக்கப்படாதவை',
   lgGroup: 'பல கோயில்கள் (பெரிதாக்கவும்)', lgTap: 'கோயிலைத் திறக்க புள்ளியைத் தொடவும்.', posSet: 'இடம் வைக்கப்பட்டது — அங்கு செல்லும்போது சரிபார்க்கவும்',
   impReg: 'இடங்கள் பட்டியல் கோயில்களுடன் இணைக்கப்படும் (Registry ID)', impArch: 'பழைய பிரிவின் {n} இடங்களைக் காப்பகத்தில் வை (பல்லடம், திருப்பூர்…) — மறைக்கப்படும், அழிக்கப்படாது', impDone: '{n} சேர்க்கப்பட்டன · {l} பட்டியல் கோயில்களுடன் இணைந்தன · {a} காப்பகத்தில்',
   pickPh: 'பெயர் அல்லது கிராமம் தட்டச்சு செய்யவும்…', noMatch: 'கோயில் கிடைக்கவில்லை.', aTemple: 'ஒரு கோயில்…', startTemple: 'எந்தக் கோயிலிலிருந்து தொடங்க?', endTemple: 'எந்தக் கோயிலில் முடிக்க?', startTempleGone: 'அந்தக் கோயிலுக்கு இப்போது வரைபட இடம் இல்லை — வேறு தொடக்கம் அல்லது முடிவைத் தேர்ந்தெடுக்கவும்.',
@@ -53,7 +53,7 @@ Object.assign(A.TXT.ta, {
   findTemple: 'கோயில் தேடு', goSomewhere: 'எங்கே செல்ல…', needAtt: 'கவனிக்க வேண்டியவை', overdue: 'தாமதம்', missedV: 'தவறிய ஆய்வுகள்', fuOpen: 'தொடர் பணிகள்', myTemples: 'வகைவாரியாகக் கோயில்கள்', allMine: 'ஆய்வர் — எல்லாம்', allTemples: 'எல்லாக் கோயில்',
   dataCheck: 'சரிபார்க்க வேண்டியவை', chkSpotN: '{n} குறிகள் கோயிலில் அல்ல, கிராமத்தில் சேமிக்கப்பட்டுள்ளன', noLocN: '{n} கோயில்களுக்கு வரைபட இடம் இல்லை', tempN: '{n} கோயில்களுக்குத் தற்காலிகப் பெயர்', unvN: '{n} நேரில் சரிபார்க்கப்படவில்லை', tours: 'சுற்றுப்பயணங்கள்', templesW: 'கோயில்கள்',
   catTitle: 'பொறுப்பு மற்றும் வகை', catEdit: 'மாற்று', catMine: 'ஆய்வர் (என் நேரடிப் பொறுப்பு)', catEo: 'செயல் அலுவலர் (EO)', catNone: 'இரண்டும் இல்லை / தெரியவில்லை', eoName: 'EO பெயர் / அலுவலகம்', schemes: 'திட்டம் (பொருந்தும் அனைத்தையும் டிக் செய்யவும்)',
-  s_okp: 'OKP (ஒருகால பூஜை)', s_nirvagam: 'நிர்வாகம் (நிர்வாகத் திட்டம்)', s_parampara: 'பரம்பரை (பரம்பரை அறங்காவலர்)', catSheet: 'பட்டியலில் உள்ளபடி மாற்று', catEdited: '{d} அன்று நீங்கள் மாற்றியது', catSaved: 'சேமிக்கப்பட்டது — வரைபட நிறம் மாறியது',
+  s_okp: 'OKP (ஒருகால பூஜை)', s_nirvagam: 'நிர்வாகம் (நிர்வாகத் திட்டம்)', s_parampara: 'பரம்பரை (பரம்பரை அறங்காவலர்)', s_agamam: 'ஆகமம் (ஆகமப் பட்டியலில் உள்ளது)', catSheet: 'பட்டியலில் உள்ளபடி மாற்று', catEdited: '{d} அன்று நீங்கள் மாற்றியது', catSaved: 'சேமிக்கப்பட்டது — வரைபட நிறம் மாறியது',
   contacts: 'தொடர்புகள்', addContact: 'தொடர்பு சேர்', addRole: '{r} சேர்', call: 'அழை', wa: 'வாட்ஸ்அப்', phone: 'தொலைபேசி எண்', phone2: 'இரண்டாவது எண் (இருந்தால்)', cName: 'பெயர்', cRole: 'இவர் யார்?', cLabel: 'சொந்தக் குறிப்புப் பெயர் (இருந்தால், எ.கா. கணக்கர்)', cRem: 'குறிப்பு',
   cDel: 'நீக்கு', cDelQ: 'இந்தத் தொடர்பை நீக்கவா?', noContacts: 'இன்னும் தொடர்புகள் இல்லை.', sheetText: 'பட்டியலில் உள்ளபடி', needName: 'பெயர் அல்லது தொலைபேசி எண்ணை உள்ளிடவும்.', badPhone: 'தொலைபேசி எண் சரியில்லை (கைபேசிக்கு 10 இலக்கங்கள்).', saved: 'சேமிக்கப்பட்டது', allContacts: 'எல்லாத் தொடர்புகளும் ›',
   kumba: 'கும்பாபிஷேகம்', kLast: 'கடைசியாக நடந்த தேதி', kNext: 'அடுத்த தேதி (எதிர்பார்ப்பு)', kAuto: 'கடைசி தேதியிலிருந்து 12 ஆண்டுகள்', kNextHint: '“அடுத்த தேதி” காலியாக இருந்தால், கடைசி தேதியிலிருந்து 12 ஆண்டுகள் எனக் கணக்கிடப்படும்.', remind: 'எத்தனை நாள் முன்பு நினைவூட்ட வேண்டும்', remindN: '{n} நாள் முன்பு நினைவூட்டல்',
@@ -133,10 +133,10 @@ A.careHtml = x => {
     ${[['mine', 'catMine'], ['eo', 'catEo'], ['none', 'catNone']].map(([k, l]) => `<label class="chk big"><input type="radio" name="cat-who" value="${k}"${(c.mine ? 'mine' : c.eo ? 'eo' : 'none') === k ? ' checked' : ''}> ${Le(l)}</label>`).join('')}
     ${U.field('cat-eo', L('eoName'), c.eo && c.eo !== 'EO' ? c.eo : '')}
     <div class="mute" style="margin-top:8px">${Le('schemes')}</div>
-    ${['okp', 'nirvagam', 'parampara'].map(k => `<label class="chk big"><input type="checkbox" id="cat-${k}"${c[k] ? ' checked' : ''}> ${Le('s_' + k)}</label>`).join('')}
+    ${['okp', 'nirvagam', 'parampara', 'agamam'].map(k => `<label class="chk big"><input type="checkbox" id="cat-${k}"${c[k] ? ' checked' : ''}> ${Le('s_' + k)}</label>`).join('')}
     <div class="row" style="margin-top:8px"><button class="btn primary big" style="flex:1" data-act="catSave" data-id="${x.id}">💾 ${Le('save')}</button><button class="btn big" data-act="catCancel" data-id="${x.id}">${Le('cancel')}</button></div>
     ${x.cat ? `<button class="btn wide" data-act="catReset" data-id="${x.id}">↺ ${Le('catSheet')}</button>` : ''}</section>`;
-  const flags = [c.mine ? L('catMine') : c.eo ? L('catEo') + (c.eo !== 'EO' ? ': ' + c.eo : '') : L('catNone'), c.okp && L('s_okp'), c.nirvagam && L('s_nirvagam'), c.parampara && L('s_parampara')].filter(Boolean);
+  const flags = [c.mine ? L('catMine') : c.eo ? L('catEo') + (c.eo !== 'EO' ? ': ' + c.eo : '') : L('catNone'), c.okp && L('s_okp'), c.nirvagam && L('s_nirvagam'), c.parampara && L('s_parampara'), c.agamam && L('s_agamam')].filter(Boolean);
   const cs = x.contacts.filter(z => z.active !== false && digits(z.phone || z.alt)).slice(0, 3);
   return `<section class="sec care"><div class="row sp"><h4><span aria-hidden="true">🏷</span>${Le('catTitle')}</h4><button class="btn sm" data-act="catEdit" data-id="${x.id}">✏ ${Le('catEdit')}</button></div>
     <div class="flags">${flags.map(f => `<span class="flag">${esc(f)}</span>`).join('')}</div>${x.cat && x.cat.edited ? `<div class="mute">${esc(L('catEdited').replace('{d}', fmtD(x.cat.edited)))}</div>` : ''}</section>
@@ -175,7 +175,7 @@ Object.assign(ACT, {
   catCancel: e => { S.cat = null; A.showTemple(e.dataset.id, false, 'overview'); },
   catSave: e => {
     const x = T(e.dataset.id), who = (document.querySelector('[name=cat-who]:checked') || {}).value, eo = $('#cat-eo').value.trim(), ck = k => $('#cat-' + k).checked;
-    x.cat = { mine: who === 'mine', eo: who === 'eo' ? eo || 'EO' : '', okp: ck('okp'), nirvagam: ck('nirvagam'), parampara: ck('parampara'), edited: today() };
+    x.cat = { mine: who === 'mine', eo: who === 'eo' ? eo || 'EO' : '', okp: ck('okp'), nirvagam: ck('nirvagam'), parampara: ck('parampara'), agamam: ck('agamam'), edited: today() };
     S.cat = null; A.save(); A.updateMap(false); toast(L('catSaved')); A.showTemple(x.id, false, 'overview');
   },
   catReset: e => { const x = T(e.dataset.id); delete x.cat; S.cat = null; A.save(); A.updateMap(false); toast(L('catSaved')); A.showTemple(x.id, false, 'overview'); },

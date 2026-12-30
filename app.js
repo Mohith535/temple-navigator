@@ -4,7 +4,7 @@
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '1.9.0'; // the web-code version; publish.js reads it, the update check compares it
+const VERSION = '2.0.0'; // the web-code version; publish.js reads it, the update check compares it
 const K = { demo: 'tn.v1.demo', real: 'tn.v1.real', mode: 'tn.v1.mode', set: 'tn.v1.settings' };
 const PRIORITIES = ['normal', 'high', 'very high', 'critical'], PRIO_TA = { normal: 'சாதாரணம்', high: 'அதிகம்', 'very high': 'மிக அதிகம்', critical: 'மிக அவசரம்' };
 const TXT = {
@@ -37,7 +37,7 @@ const IC = { home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', map: 'M9 4L3 6v14l6-2 
   route: 'M6 21a2 2 0 100-4 2 2 0 000 4zM18 7a2 2 0 100-4 2 2 0 000 4zM8 19h7a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h7', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', down: 'M6 9l6 6 6-6', dl: 'M12 4v11M7 11l5 5 5-5M5 20h14', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', bank: 'M3 9l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 21h18', gem: 'M6 4h12l4 6-10 11L2 10zM2 10h20M8 10l4 11 4-11', people: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 100-6M22 21a6 6 0 00-5-6', list: 'M8 6h13M8 12h13M8 18h13M4 6h.1M4 12h.1M4 18h.1', flag: 'M5 21V4M5 4h12l-2 4 2 4H5', doc: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', help: 'M12 4a8 8 0 100 16 8 8 0 000-16zM10 10a2 2 0 113 1.7c-.7.4-1 .8-1 1.6M12 16v.1' };
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 // the sheet's marks on a temple, in words he knows
-const TAG_TA = { okp: 'OKP', 'sub-temple': 'உபகோயில்', kattalai: 'கட்டளை', administration: 'நிர்வாகம்', 'administration-scheme': 'நிர்வாகத் திட்டம்', hereditary: 'பரம்பரை', litigation: 'வழக்கு', 'village-list': 'கிராமவாரிப் பட்டியல்', 'not-in-list': 'பட்டியலில் சாராதது', 'non-listed': 'நிலுவைப் பட்டியல்', listed: 'பட்டியலில் உள்ளது', 'check location': 'இடம் சரிபார்க்க' };
+const TAG_TA = { okp: 'OKP', agamam: 'ஆகமம்', 'sub-temple': 'உபகோயில்', kattalai: 'கட்டளை', administration: 'நிர்வாகம்', 'administration-scheme': 'நிர்வாகத் திட்டம்', hereditary: 'பரம்பரை', litigation: 'வழக்கு', 'village-list': 'கிராமவாரிப் பட்டியல்', 'not-in-list': 'பட்டியலில் சாராதது', 'non-listed': 'நிலுவைப் பட்டியல்', listed: 'பட்டியலில் உள்ளது', 'check location': 'இடம் சரிபார்க்க' };
 const tagT = g => tx(g, TAG_TA[g] || g);
 const LOC = () => S.lang === 'ta' ? 'ta-IN' : 'en-IN';
 /** 2026-12-26 → "26 டிசம்பர்" (the year only when it is not this year). */
@@ -67,7 +67,7 @@ async function seedCheck() {
   if (!j || !Array.isArray(j.temples) || !j.seedId || S.seedId === j.seedId) return;
   if (!D.real.temples.length) return useSeed(j, false);
   if (S.seedId) { // an earlier list is loaded: only what the sheet has and the phone does not is added (Core.fillFrom); his own changes stay
-    const n = Core.fillFrom(D.real, j.temples); save('real'); S.seedId = j.seedId; localStorage.setItem(K.set, JSON.stringify(S)); if (n) { toast(tx(`Details from the Excel added to ${n} temples`, `Excel-இல் உள்ள விவரம் ${n} கோயில்களுக்குச் சேர்ந்தது`)); if (view === 'home') render(); } return;
+    const n = Core.fillFrom(D.real, j.temples); save('real'); S.seedId = j.seedId; localStorage.setItem(K.set, JSON.stringify(S)); if (n) { toast(tx(`The new list is in: details added to ${n} temples`, `புதிய பட்டியல் சேர்ந்தது: ${n} கோயில்களுக்கு விவரம் கூடியது`)); if (view === 'home') render(); } return;
   }
   seedOffer = j; if (view === 'home') render(); // he already has data: ask first (Home card)
 }
@@ -159,7 +159,7 @@ function readF() { Object.assign(F, { district: $('#fD').value, taluk: $('#fT').
 
 // ---------- a temple's own colour, everywhere it is shown ----------
 // [strong, light, letters on the strong colour]. The category is always written too: colour alone is not enough for everyone.
-const SKIN = { mine: ['#17743a', '#dcf1e3', '#fff'], okp: ['#1257a8', '#dce9f9', '#fff'], nirvagam: ['#f2b705', '#fff0bd', '#2a2100'], parampara: ['#7a4520', '#f1e2d3', '#fff'], eo: ['#c0272d', '#fce1df', '#fff'], other: ['#5a656d', '#e7ebee', '#fff'] };
+const SKIN = { mine: ['#17743a', '#dcf1e3', '#fff'], okp: ['#1257a8', '#dce9f9', '#fff'], nirvagam: ['#f2b705', '#fff0bd', '#2a2100'], parampara: ['#7a4520', '#f1e2d3', '#fff'], eo: ['#c0272d', '#fce1df', '#fff'], agamam: ['#6a1b9a', '#efe3f7', '#fff'], other: ['#5a656d', '#e7ebee', '#fff'] };
 /** The words in a search box while one group of temples is open: "Search OKP temples". */
 const searchIn = k => k ? tx(`Search ${ckShort(k)} temples`, `${k === 'other' ? 'மற்ற' : ckShort(k)} கோயில் தேடு`) : '';
 /** The ⓘ button beside every temple: opens its card (A.info) over the present screen. c: which screen asks, n: its row. */
@@ -169,12 +169,12 @@ const catList = (L, attr, cur) => CATS.map(k => { const n = L.filter(x => Core.i
 /** A temple's name as a button in its category colour (plan, tour, calendar). */
 const tem = (x, pre = '') => `<button class="tem" style="${skin(Core.colorKey(x))}" data-act="open" data-id="${x.id}"><span>${pre}${esc(nm(x))}</span>${iS()}</button>`;
 const skin = k => { const c = SKIN[k] || SKIN.other; return `--ck:${c[0]};--ckt:${c[1]};--cki:${c[2]}`; };
-const CATS = ['mine', 'okp', 'nirvagam', 'parampara', 'eo', 'other'], CK_TA = { mine: 'ஆய்வர்', okp: 'OKP', nirvagam: 'நிர்வாகம்', parampara: 'பரம்பரை', eo: 'EO', other: 'மற்றவை' }, CK_EN = { mine: 'Inspector', okp: 'OKP', nirvagam: 'Nirvagam', parampara: 'Parambarai', eo: 'EO', other: 'Other' };
+const CATS = ['mine', 'okp', 'nirvagam', 'parampara', 'eo', 'agamam', 'other'], CK_TA = { mine: 'ஆய்வர்', okp: 'OKP', nirvagam: 'நிர்வாகம்', parampara: 'பரம்பரை', eo: 'EO', agamam: 'ஆகமம்', other: 'மற்றவை' }, CK_EN = { mine: 'Inspector', okp: 'OKP', nirvagam: 'Nirvagam', parampara: 'Parambarai', eo: 'EO', agamam: 'Aagamam', other: 'Other' };
 const ckShort = k => tx(CK_EN[k], CK_TA[k]);
 /** Coloured buttons for the categories, with their counts. act gets data-k ('' = all). */
 const catChips = (cur, act, L) => `<div class="cchips" role="group"><button class="cc all${cur ? '' : ' on'}" aria-pressed="${!cur}" data-act="${act}" data-k="">${tx('All', 'எல்லாம்')} <b>${L.length}</b></button>${CATS.map(k => { const n = L.filter(x => Core.inCat(x, k)).length; return n || cur === k ? `<button class="cc${cur === k ? ' on' : ''}" aria-pressed="${cur === k}" style="${skin(k)}" data-act="${act}" data-k="${k}">${ckShort(k)} <b>${n}</b></button>` : ''; }).join('')}</div>`;
 /** The categories of one temple as labels: the one that gives the colour is filled. */
-const pills = x => { const ck = Core.colorKey(x), c = Core.catOf(x); return `<span class="pillc" style="${skin(ck)}">${esc(ck === 'other' ? ckShort(ck) : t('c_' + ck))}</span>${['nirvagam', 'parampara', 'okp', 'eo'].filter(k => k !== ck && c[k]).map(k => `<span class="pillc o" style="${skin(k)}">${esc(t('c_' + k))}</span>`).join('')}`; };
+const pills = x => { const ck = Core.colorKey(x), c = Core.catOf(x); return `<span class="pillc" style="${skin(ck)}">${esc(ck === 'other' ? ckShort(ck) : t('c_' + ck))}</span>${['nirvagam', 'parampara', 'okp', 'agamam', 'eo'].filter(k => k !== ck && c[k]).map(k => `<span class="pillc o" style="${skin(k)}">${esc(t('c_' + k))}</span>`).join('')}`; };
 
 // ---------- list ----------
 const kmTxt = m => Guide.dist(m, S.lang, true);
@@ -201,7 +201,7 @@ function renderList() {
 }
 
 // ---------- map ----------
-// One colour per temple (Core.colorKey): inspector's own green, OKP blue, நிர்வாகம் yellow, பரம்பரை brown, EO red, not linked grey.
+// One colour per temple (Core.colorKey): inspector's own green, OKP blue, நிர்வாகம் yellow, பரம்பரை brown, EO red, ஆகமம் violet, not linked grey.
 const CK = Object.keys(Core.COLORS), COLOR = ['match', ['get', 'ck'], ...CK.flatMap(k => [k, Core.COLORS[k]]), Core.COLORS.other];
 const ckDot = (k, big) => `<span class="dot${big ? ' big' : ''}" style="background:${Core.COLORS[k]}${k === 'nirvagam' ? ';box-shadow:inset 0 0 0 2px #4a3800' : ''}"></span>`;
 // The map library (784 KB) is loaded when the map is first opened, or quietly after Home is on the screen: it used to hold up every start.
@@ -229,7 +229,9 @@ async function ensureMap() {
     map.addLayer({ id: 'ov-arr', type: 'symbol', source: 'ov', filter: ['has', 'c'], layout: { 'symbol-placement': 'line', 'symbol-spacing': 64, 'icon-image': 'L|arr|x', 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-offset': [0, -OFFPX] } }, first);
     map.addSource('temples', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 42, clusterMaxZoom: 12 });
     map.addLayer({ id: 'clusters', type: 'circle', source: 'temples', filter: ['has', 'point_count'], paint: { 'circle-color': '#14614a', 'circle-radius': ['step', ['get', 'point_count'], 18, 10, 23, 50, 28], 'circle-stroke-width': 3, 'circle-stroke-color': '#ffffff' } });
-    map.addLayer({ id: 'pts', type: 'circle', source: 'temples', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': COLOR, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['case', ['==', ['get', 'ck'], 'other'], 5, 7], 14, ['case', ['==', ['get', 'sp'], 1], 13, ['==', ['get', 'ck'], 'other'], 8, 11]], 'circle-stroke-width': 2.5, 'circle-stroke-color': ['case', ['==', ['get', 'ck'], 'nirvagam'], '#4a3800', '#ffffff'] } });
+    const rad = e => ['interpolate', ['linear'], ['zoom'], 9, ['case', ['==', ['get', 'ck'], 'other'], 5 + e, 7 + e], 14, ['case', ['==', ['get', 'sp'], 1], 13 + e, ['==', ['get', 'ck'], 'other'], 8 + e, 11 + e]];
+    map.addLayer({ id: 'pts-ag', type: 'circle', source: 'temples', filter: ['==', ['get', 'ag'], 1], paint: { 'circle-color': Core.COLORS.agamam, 'circle-radius': rad(5.5) } }); // an ஆகமம் temple whose pin has another colour wears a violet ring
+    map.addLayer({ id: 'pts', type: 'circle', source: 'temples', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': COLOR, 'circle-radius': rad(0), 'circle-stroke-width': 2.5, 'circle-stroke-color': ['case', ['==', ['get', 'ck'], 'nirvagam'], '#4a3800', '#ffffff'] } });
     // counts and temple names are map pictures too (MapStyle.label): they move with the map instead of jumping after it
     map.addLayer({ id: 'cl-n', type: 'symbol', source: 'temples', filter: ['has', 'point_count'], layout: { 'icon-image': ['concat', 'L|num|', ['to-string', ['get', 'point_count']]], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
     map.addLayer({ id: 'pt-n', type: 'symbol', source: 'temples', minzoom: 12, filter: ['!', ['has', 'point_count']], layout: { 'icon-image': tplImg(), 'icon-anchor': 'top', 'icon-offset': [0, 12], 'icon-padding': 1 } });
@@ -271,7 +273,7 @@ function wipe() { OM.splice(0).forEach(m => m.remove()); pendingOverlay = null; 
 function clearOverlay() { wipe(); App.roadOff(); }
 function updateMap(fit) {
   if (!map || !mapReady) return;
-  const L = list().filter(x => x.lat != null), fc = { type: 'FeatureCollection', features: L.map(x => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lng, x.lat] }, properties: { id: x.id, nm: short(x), ck: Core.colorKey(x), sp: x.special ? 1 : 0 } })) };
+  const L = list().filter(x => x.lat != null), ckm = x => F.ck === 'agamam' ? 'agamam' : Core.colorKey(x), fc = { type: 'FeatureCollection', features: L.map(x => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lng, x.lat] }, properties: { id: x.id, nm: short(x), ck: ckm(x), ag: Core.catOf(x).agamam && ckm(x) !== 'agamam' ? 1 : 0, sp: x.special ? 1 : 0 } })) };
   map.getSource('temples').setData(fc);
   map.getSource('spots').setData({ type: 'FeatureCollection', features: cur().places.filter(p => p.lat != null).map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { id: p.id, ic: App.spotKind(p.kind)[0], nm: String(p.name || '').replace(/~/g, '-') } })) });
   if (fit && L.length) { if (L.length === 1) map.flyTo({ center: [L[0].lng, L[0].lat], zoom: 15 }); else { const b = new maplibregl.LngLatBounds(); L.forEach(x => b.extend([x.lng, x.lat])); map.fitBounds(b, { padding: { top: 120, bottom: 90, left: 40, right: 80 }, maxZoom: 16, duration: 500 }); } }

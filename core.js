@@ -438,20 +438,21 @@ function foldContacts(list) {
  *  any other officer name means an Executive Officer (EO) looks after it. Edited in the temple card → stored in t.cat. */
 function catFrom(t) {
   const off = squash(t.officer), g = t.tags || [], mine = !!t.direct || /^ஆய்வர்/.test(off);
-  return { mine, eo: !mine && off ? off : '', okp: g.includes('okp'), nirvagam: g.some(x => /^administration/.test(x)), parampara: g.includes('hereditary') };
+  return { mine, eo: !mine && off ? off : '', okp: g.includes('okp'), nirvagam: g.some(x => /^administration/.test(x)), parampara: g.includes('hereditary'), agamam: g.includes('agamam') };
 }
-const catOf = t => t.cat || catFrom(t);
-// Inspector's own: நிர்வாகம் yellow, பரம்பரை brown (both win over OKP), OKP blue, otherwise green. EO: red, but an EO temple with OKP is blue.
+// a card he edited before 2.0 does not know ஆகமம் yet: that one still comes from the list
+const catOf = t => !t.cat ? catFrom(t) : 'agamam' in t.cat ? t.cat : { ...t.cat, agamam: (t.tags || []).includes('agamam') };
+// Inspector's own: நிர்வாகம் yellow, பரம்பரை brown (both win over OKP), OKP blue, ஆகமம் violet, otherwise green. EO: red, but an EO temple with OKP is blue.
 function colorKey(t) {
   const c = catOf(t);
-  if (c.mine) return c.nirvagam ? 'nirvagam' : c.parampara ? 'parampara' : c.okp ? 'okp' : 'mine';
+  if (c.mine) return c.nirvagam ? 'nirvagam' : c.parampara ? 'parampara' : c.okp ? 'okp' : c.agamam ? 'agamam' : 'mine';
   if (c.okp) return 'okp'; if (c.eo) return 'eo';
-  return c.nirvagam ? 'nirvagam' : c.parampara ? 'parampara' : 'other';
+  return c.nirvagam ? 'nirvagam' : c.parampara ? 'parampara' : c.agamam ? 'agamam' : 'other';
 }
 // The Home tiles and the filter list a category the way the sheet does: an EO-run நிர்வாகம் temple is red on the map
 // but is still one of the நிர்வாகம் temples. Only "other" (no category at all) goes by colour.
 const inCat = (t, k) => k === 'other' ? colorKey(t) === 'other' : !!catOf(t)[k];
-const COLORS = { mine: '#1e8e3e', okp: '#1565c0', nirvagam: '#f2b705', parampara: '#8d5524', eo: '#d32f2f', other: '#8a8f98' };
+const COLORS = { mine: '#1e8e3e', okp: '#1565c0', nirvagam: '#f2b705', parampara: '#8d5524', eo: '#d32f2f', agamam: '#6a1b9a', other: '#8a8f98' };
 const uid = (d, p) => p + (++d.seq.x).toString(36) + Date.now().toString(36).slice(-4);
 const nextId = d => 'T-' + String(++d.seq.id).padStart(4, '0');
 const nextTemp = d => 'TEMP-' + String(++d.seq.temp).padStart(3, '0');
@@ -471,6 +472,8 @@ function fillFrom(d, temples) {
   for (const s of temples) {
     const t = s.itms ? idx.get('i' + +s.itms) : s.tmId ? idx.get('i' + +s.tmId.replace(/^TM0*/i, '')) : null; if (!t) continue; let ch = false;
     for (const k of ['cls', 'sheetNote']) if (!t[k] && s[k]) { t[k] = s[k]; ch = true; }
+    if (s.tags.includes('agamam') && !t.tags.includes('agamam')) { t.tags.push('agamam'); ch = true; }
+    if ((!t.village || t.villageGuessed) && s.village && !s.villageGuessed) { t.village = s.village; t.villageGuessed = false; invalidate(t); ch = true; }
     addSources(t, s.sources.filter(z => z.type === 'registry' && z.row)); if (ch) n++;
   }
   return n;
@@ -693,8 +696,11 @@ function clearMapAdmin(t) { for (const k of t.fromMap || []) t[k] = ''; t.fromMa
 
 // ---------- search / filter ----------
 function hay(t) { return t._h || (t._h = norm([t.id, t.tempId, t.itms, t.tmId, t.nameTa, t.nameEn, (t.aliases || []).join(' '), t.village, t.taluk, t.district, t.address].join(' '))); }
+/** The group a typed or spoken word names: "OKP", "ஆகமம்", "aagamam", "nirvagam". Not by sound: அக்கம்மா sounds like ஆகமம். */
+const GROUPS = { okp: /^(okp|ஓகேபி)$/, nirvagam: /^(நிர்வாக|nirva+ga)/, parampara: /^(பரம்பரை|param[pb]ar)/, agamam: /^(ஆகம|a+gama)/, eo: /^eo$/ };
+const groupOf = w => Object.keys(GROUPS).find(k => GROUPS[k].test(norm(w))) || '';
 function filterTemples(list, f) {
-  const toks = norm(f.q).split(' ').filter(Boolean), snd = toks.map(sound);
+  const toks = norm(f.q).split(' ').filter(Boolean), snd = toks.map(sound), grp = toks.map(groupOf);
   return list.filter(t => {
     if (!f.archived && t.archived) return false;
     if (f.district && (t.district || '') !== (f.district === '∅' ? '' : f.district)) return false;
@@ -707,7 +713,7 @@ function filterTemples(list, f) {
     if (f.special && !t.special) return false;
     if (f.unverified && t.locVerified && t.nameVerified) return false;
     if (f.noloc && t.lat != null) return false;
-    if (toks.length) { const h = hay(t); if (!toks.every((x, i) => h.includes(x) || (snd[i].length > 2 && (t._k || (t._k = sounds(h))).includes(' ' + snd[i])))) return false; } // by letters, or by sound ("ayyanar" finds அய்யனார்)
+    if (toks.length) { const h = hay(t); if (!toks.every((x, i) => grp[i] ? inCat(t, grp[i]) : h.includes(x) || (snd[i].length > 2 && (t._k || (t._k = sounds(h))).includes(' ' + snd[i])))) return false; } // by letters, or by sound ("ayyanar" finds அய்யனார்)
     return true;
   });
 }
@@ -720,7 +726,7 @@ function completeness(t) { return Math.round(100 * CHECKS.filter(([, f]) => f(t)
 const missing = t => CHECKS.filter(([, f]) => !f(t)).map(([k]) => k);
 
 root.Core = { norm, stripStop, hasTamil, sound, sounds, dice, haversine, validLL, maskDigits, unzip, readXlsx, parseRegistry, parseAddress, parseKml, pinsFromCsv, pinsFromJson, parseUpload,
-  newData, ensure, uid, nextId, nextTemp, blank, mergeRegistry, fillFrom, planPins, applyPins, suggest, mergePin, filterTemples, invalidate, uniq, completeness, missing, label, DUP_M, CHECK_TAG, ADMIN, adminKey, needsAdmin, applyAdmin, clearMapAdmin,
+  newData, ensure, uid, nextId, nextTemp, blank, mergeRegistry, fillFrom, planPins, applyPins, suggest, mergePin, filterTemples, groupOf, invalidate, uniq, completeness, missing, label, DUP_M, CHECK_TAG, ADMIN, adminKey, needsAdmin, applyAdmin, clearMapAdmin,
   parseCsv, fold, tidyTaluks, parseContacts, ROLES, catFrom, catOf, colorKey, inCat, COLORS, linkPins, planArchive, applyArchive, pinsFromRows, DETAILS, matchScore, matchQueue, joinTwins, parseShared };
 if (typeof module !== 'undefined') module.exports = root.Core;
 })(typeof window !== 'undefined' ? window : globalThis);

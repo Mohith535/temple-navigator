@@ -1,19 +1,19 @@
 {
- "version": "1.9.0",
+ "version": "2.0.0",
  "nativeMin": 6,
- "date": "2026-12-28",
+ "date": "2026-12-30",
  "notes": {
-  "ta": "சாலை அடைப்பு இருந்தால் வேறு வழி, புறப்படும் முன் சரிபார்ப்பு, நேரத்துக்குச் சேர நினைவூட்டல், அவசர உதவி",
-  "en": "Another way when a road is blocked, a check before leaving, reminders to be on time, emergency help"
+  "ta": "ஆகமம் கோயில்களைத் தனியாகத் தேடலாம் (மகன் அனுப்பும் புதிய செயலியை நிறுவிய பிறகு 45 கோயில்களும் தெரியும்). தேடலில் OKP, நிர்வாகம் என எழுதினாலும் அந்த வகை வரும்.",
+  "en": "Aagamam temples as a group of their own (the 45 temples appear after installing the new app file). Typing OKP or Nirvagam in the search opens that group."
  },
  "files": [
   {
    "p": "app.js",
-   "h": "6fc15786dafde6612b0221910bb99fdac7590c8f4e810c24f8dc59f13b204a15"
+   "h": "fb6fc1c493dff1cc722b762915baf8e07013c46a8edb79374c8d82afa20909e2"
   },
   {
    "p": "core.js",
-   "h": "b719ffa1ecae3c5db45052b214389a290def3916bf9b5149c2e3ebe80b62f911"
+   "h": "6c30773f0f7380461dae60e28dd6bce8789dfc742b418f11bec7bc9e6b7cb8d6"
   },
   {
    "p": "demo.js",
@@ -81,23 +81,23 @@
   },
   {
    "p": "style.css",
-   "h": "07614e96fd10f3467e3fb49b8ea3f4511986dcc6a41c52d8326b2641f2efdb1b"
+   "h": "db33ca353776a7fd293ce3076ee1abf3a68473a2bed9a3eef8c2f410902728ba"
   },
   {
    "p": "sw.js",
-   "h": "67f4fad7462967414916e042e81c18f5ba04e0be9d542eade16003f3e4bcf0f6"
+   "h": "31fe3984e7ef1b18a6be088983faad79aa447da474ea3c58e0910cc516b68ed3"
   },
   {
    "p": "ui-details.js",
-   "h": "95ab1238e1d2e4d753cbbd00289dde4f4e7e98347e7aca2c19b786fb60c9eeb0"
+   "h": "5754f8edc3712ab4987129073ac771bb77b4d37cd38ce07c4078c2cf3aa7caaa"
   },
   {
    "p": "ui-find.js",
-   "h": "adf293a4f2fb47987bcb76f5bd91266f9a2c110ff486007475f661e7a6b67adb"
+   "h": "d36dbaf678c960c826dedd006c23f72889a74c7e78bc3deef204726eaa20b484"
   },
   {
    "p": "ui-more.js",
-   "h": "f2c8dd3ac0759e3e23da88845740ff2ff3826fdbe87fde5f0a1fe82e98cf22eb"
+   "h": "857e5e71a85d3dbf5b469bfbe7c56c892d84ae322172be05937f1be69283bda2"
   },
   {
    "p": "ui-nav.js",
@@ -105,15 +105,15 @@
   },
   {
    "p": "ui-plan.js",
-   "h": "0488c2b7ffbb0a904ed1f4da49fd455700cd132bdbc2ce9b71c3796ce0b8f9ad"
+   "h": "11ca9d21dcc085de0b9b5ce18a78b277fcff11f3b49159485625c039f030bedc"
   },
   {
    "p": "ui-route.js",
-   "h": "42ec28441ad288232b0966a7e36035de4437c6fe82715696e0fc0d05a056131c"
+   "h": "0052ac3769b91a623a3a33860b17e556a5230802f1275ff468ca332aeb02d2a7"
   },
   {
    "p": "ui-safe.js",
-   "h": "87d184bf5412a9f8119059b42e907bde07186f0307cf328e64f7e77daa800e7a"
+   "h": "89f8b770c617effbc0c340593ee2f2668553124c4a9c520288ea63c49870132c"
   },
   {
    "p": "ui-temple.js",
